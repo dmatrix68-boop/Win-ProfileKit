@@ -26,9 +26,9 @@ public static class AiEnvironment
         if (FindPackage("Microsoft.Copilot_") is { } copilot)
             apps.Add(new("Microsoft Copilot", "desktop", copilot, "MCP: profilekit mcp config (manual)"));
 
-        if (FindExecutable("claude") is { } claude) apps.Add(new("Claude Code", "cli", claude, "ai discover --provider claude-code"));
-        if (FindExecutable("codex") is { } codex) apps.Add(new("Codex CLI", "cli", codex, "MCP: profilekit mcp config (manual)"));
-        if (FindExecutable("copilot") is { } ghcp) apps.Add(new("GitHub Copilot CLI", "cli", ghcp, "MCP: profilekit mcp config (manual)"));
+        if (FindAgent(AiProviders.ClaudeCode) is { } claude) apps.Add(new("Claude Code", "cli", claude, "ai discover --provider claude-code"));
+        if (FindAgent(AiProviders.Codex) is { } codex) apps.Add(new("Codex CLI (ChatGPT)", "cli", codex, "ai discover --provider codex"));
+        if (FindAgent(AiProviders.Copilot) is { } ghcp) apps.Add(new("GitHub Copilot CLI", "cli", ghcp, "ai discover --provider copilot"));
         return apps;
     }
 
@@ -87,6 +87,26 @@ public static class AiEnvironment
         return changed;
     }
 
+    /// <summary>Pfad der Kommandozeile zu einer KI-Stufe (claude, codex, copilot) oder null.</summary>
+    public static string? FindAgent(string provider) => provider switch
+    {
+        AiProviders.ClaudeCode => FindExecutable("claude"),
+        AiProviders.Codex => FindExecutable("codex"),
+        // Aliase unter WindowsApps gehören zu Store-Apps (z. B. Microsoft Copilot) – nicht die GitHub Copilot CLI
+        AiProviders.Copilot => FindExecutable("copilot") is { } p && !p.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) ? p : null,
+        _ => null,
+    };
+
+    /// <summary>Was auf diesem Rechner verfügbar ist – für <see cref="ProviderSelector"/>.</summary>
+    public static AiAvailability Availability(IReadOnlyList<string>? ollamaModels, bool openRouterKey) => new()
+    {
+        ClaudeCodePath = FindAgent(AiProviders.ClaudeCode),
+        CodexPath = FindAgent(AiProviders.Codex),
+        CopilotPath = FindAgent(AiProviders.Copilot),
+        OllamaModels = ollamaModels,
+        OpenRouterKey = openRouterKey,
+    };
+
     public static string? FindExecutable(string name)
     {
         var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
@@ -133,22 +153,150 @@ public static class AiEnvironment
 }
 
 /// <summary>
-/// Stufe 1b: Claude Code ohne Oberfläche (<c>claude -p</c>) mit dem eigenen MCP-Server. Claude Code darf nur
-/// die profilekit-Werkzeuge sowie Websuche/-abruf nutzen; Shell, Dateizugriff und Bearbeiten sind gesperrt.
+/// Stufe 1b: KI-Anwendungen mit Kommandozeile, die profilekit ohne Oberfläche startet – jeweils nur mit dem eigenen
+/// MCP-Server (lesende Werkzeuge, Vorschläge nur über <c>propose_rule</c>). Die Aufgabe geht über stdin bzw. als
+/// Argument, nie über eine Shell; Arbeitsordner ist ein leerer Temp-Ordner.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class ClaudeCodeRunner(string claudePath, string profileKitExe)
+public abstract class AgentCliRunner(string executable, string profileKitExe)
 {
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(15);
 
+    protected string Executable { get; } = executable;
+    protected string ProfileKitExe { get; } = profileKitExe;
+
+    /// <summary>Name für Meldungen, z. B. „Claude Code“.</summary>
+    public abstract string DisplayName { get; }
+
+    /// <summary>Startet die Anwendung und liefert Exitcode und Textausgabe.</summary>
+    public abstract (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null);
+
+    public static AgentCliRunner For(string provider, string profileKitExe) => provider switch
+    {
+        AiProviders.ClaudeCode => new ClaudeCodeRunner(Find("claude", AiProviders.ClaudeCode), profileKitExe),
+        AiProviders.Codex => new CodexRunner(Find("codex", AiProviders.Codex), profileKitExe),
+        AiProviders.Copilot => new CopilotCliRunner(Find("copilot", AiProviders.Copilot), profileKitExe),
+        _ => throw new ArgumentOutOfRangeException(nameof(provider), provider, null),
+    };
+
+    private static string Find(string name, string provider) =>
+        AiEnvironment.FindAgent(provider) ?? throw new InvalidOperationException(ProfileKit.Core.Text.Localizer.T(provider switch
+        {
+            AiProviders.Codex => "sel-no-codex",
+            AiProviders.Copilot => "sel-no-copilot",
+            _ => "sel-no-claude",
+        }));
+
+    /// <summary>
+    /// Startet ein Programm ohne Shell. npm-Starter (<c>.cmd</c>) werden möglichst zu <c>node &lt;skript&gt;</c> aufgelöst,
+    /// sonst über <c>cmd /d /c</c> gestartet – dann darf kein Argument Zeilenumbrüche enthalten.
+    /// </summary>
+    protected (int ExitCode, string Output) Start(IReadOnlyList<string> args, string? stdin, Action<string>? onLine, string? npmPackage = null, string? npmBin = null)
+    {
+        var fileName = Executable;
+        var prefix = new List<string>();
+        if (Executable.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || Executable.EndsWith(".bat", StringComparison.OrdinalIgnoreCase))
+        {
+            if (npmPackage is not null && ResolveNpmShim(Executable, npmPackage, npmBin ?? Path.GetFileNameWithoutExtension(Executable)) is { } shim)
+            {
+                fileName = shim.Node;
+                prefix.Add(shim.Script);
+            }
+            else
+            {
+                if (args.Any(a => a.Contains('\n') || a.Contains('\r')))
+                    throw new InvalidOperationException($"{DisplayName}: {Executable} could not be resolved to node + script; multi-line arguments cannot be passed through cmd.exe.");
+                fileName = "cmd.exe";
+                prefix.AddRange(["/d", "/c", Executable]);
+            }
+        }
+
+        var workDir = Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "agent-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(workDir);
+        try
+        {
+            var psi = new ProcessStartInfo(fileName)
+            {
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                WorkingDirectory = workDir,
+            };
+            foreach (var a in prefix.Concat(args)) psi.ArgumentList.Add(a);
+
+            using var process = Process.Start(psi) ?? throw new InvalidOperationException($"{DisplayName} could not be started.");
+            var output = new System.Text.StringBuilder();
+            process.OutputDataReceived += (_, e) => { if (e.Data is null) return; output.AppendLine(e.Data); onLine?.Invoke(e.Data); };
+            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) onLine?.Invoke(e.Data); };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            if (stdin is not null) process.StandardInput.Write(stdin);
+            process.StandardInput.Close();
+
+            if (!process.WaitForExit(Timeout))
+            {
+                try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                throw new TimeoutException($"{DisplayName} did not finish within {Timeout.TotalMinutes:0} minutes.");
+            }
+            process.WaitForExit();
+            return (process.ExitCode, output.ToString());
+        }
+        finally
+        {
+            try { Directory.Delete(workDir, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>npm legt global <c>&lt;name&gt;.cmd</c> an, das <c>node node_modules\&lt;paket&gt;\&lt;bin&gt;</c> startet.</summary>
+    internal static (string Node, string Script)? ResolveNpmShim(string cmdPath, string package, string bin)
+    {
+        var dir = Path.GetDirectoryName(cmdPath)!;
+        var packageDir = Path.Combine([dir, "node_modules", .. package.Split('/')]);
+        var manifest = Path.Combine(packageDir, "package.json");
+        if (!File.Exists(manifest)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(manifest));
+            var binNode = doc.RootElement.TryGetProperty("bin", out var b) ? b : default;
+            var relative = binNode.ValueKind switch
+            {
+                System.Text.Json.JsonValueKind.String => binNode.GetString(),
+                System.Text.Json.JsonValueKind.Object when binNode.TryGetProperty(bin, out var entry) => entry.GetString(),
+                _ => null,
+            };
+            if (relative is null) return null;
+            var script = Path.GetFullPath(Path.Combine(packageDir, relative));
+            var node = File.Exists(Path.Combine(dir, "node.exe")) ? Path.Combine(dir, "node.exe") : AiEnvironment.FindExecutable("node");
+            return File.Exists(script) && node is not null ? (node, script) : null;
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or InvalidOperationException) { return null; }
+    }
+
+    protected string WriteTempFile(string content)
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"profilekit-mcp-{Guid.NewGuid():N}.json");
+        File.WriteAllText(file, content);
+        return file;
+    }
+}
+
+/// <summary>
+/// Claude Code (<c>claude -p</c>): nur die profilekit-Werkzeuge sowie Websuche/-abruf; Shell, Dateizugriff und
+/// Bearbeiten sind gesperrt.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class ClaudeCodeRunner(string claudePath, string profileKitExe) : AgentCliRunner(claudePath, profileKitExe)
+{
     public static readonly string[] AllowedTools = ["mcp__" + McpClientConfig.ServerName, "WebSearch", "WebFetch"];
     public static readonly string[] DisallowedTools = ["Bash", "PowerShell", "Edit", "Write", "MultiEdit", "NotebookEdit", "Read", "Glob", "Grep", "Task"];
 
-    /// <summary>Startet Claude Code und liefert dessen Textausgabe.</summary>
-    public (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    public override string DisplayName => "Claude Code";
+
+    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
     {
-        var config = Path.Combine(Path.GetTempPath(), $"profilekit-mcp-{Guid.NewGuid():N}.json");
-        File.WriteAllText(config, McpClientConfig.AddServer(null, profileKitExe, ["mcp", "--agent", "claude-code"]));
+        var config = WriteTempFile(McpClientConfig.AddServer(null, ProfileKitExe, ["mcp", "--agent", "claude-code"]));
         try
         {
             var args = new List<string>
@@ -160,36 +308,60 @@ public sealed class ClaudeCodeRunner(string claudePath, string profileKitExe)
                 "--disallowedTools", string.Join(',', DisallowedTools),
             };
             if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
+            // Aufgabe über stdin – keine Probleme mit Anführungszeichen und Längenbegrenzung der Kommandozeile
+            return Start(args, prompt, onLine, "@anthropic-ai/claude-code", "claude");
+        }
+        finally
+        {
+            try { File.Delete(config); } catch (IOException) { }
+        }
+    }
+}
 
-            var isScript = claudePath.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || claudePath.EndsWith(".bat", StringComparison.OrdinalIgnoreCase);
-            var psi = new ProcessStartInfo(isScript ? "cmd.exe" : claudePath)
+/// <summary>
+/// OpenAI Codex CLI (<c>codex exec</c>, Anmeldung mit dem ChatGPT-Konto). Der MCP-Server wird per <c>-c</c> übergeben,
+/// <c>~/.codex/config.toml</c> bleibt unverändert. Die Sandbox ist schreibgeschützt; die eingebaute Shell lässt sich bei
+/// Codex nicht abschalten, kann aber nichts verändern.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class CodexRunner(string codexPath, string profileKitExe) : AgentCliRunner(codexPath, profileKitExe)
+{
+    public override string DisplayName => "Codex CLI";
+
+    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    {
+        var args = new List<string> { "exec", "--skip-git-repo-check", "--sandbox", "read-only" };
+        foreach (var o in McpClientConfig.CodexOverrides(ProfileKitExe, ["mcp", "--agent", "codex"])) { args.Add("-c"); args.Add(o); }
+        if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
+        args.Add("-");   // Aufgabe von stdin lesen
+        return Start(args, prompt, onLine, "@openai/codex", "codex");
+    }
+}
+
+/// <summary>
+/// GitHub Copilot CLI (<c>copilot -p</c>). Erlaubt sind nur die Werkzeuge des profilekit-Servers; Shell und
+/// Schreiben sind ausdrücklich gesperrt. Die Aufgabe geht als Argument (ohne Shell, siehe <see cref="AgentCliRunner.Start"/>).
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class CopilotCliRunner(string copilotPath, string profileKitExe) : AgentCliRunner(copilotPath, profileKitExe)
+{
+    public override string DisplayName => "GitHub Copilot CLI";
+
+    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    {
+        var config = WriteTempFile(McpClientConfig.CopilotConfig(ProfileKitExe, ["mcp", "--agent", "copilot"]));
+        try
+        {
+            var args = new List<string>
             {
-                UseShellExecute = false,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
+                "-p", prompt,
+                "--additional-mcp-config", "@" + config,
+                "--allow-tool", McpClientConfig.ServerName,
+                "--deny-tool", "shell",
+                "--deny-tool", "write",
             };
-            if (isScript) { psi.ArgumentList.Add("/d"); psi.ArgumentList.Add("/c"); psi.ArgumentList.Add(claudePath); }
-            foreach (var a in args) psi.ArgumentList.Add(a);
-
-            using var process = Process.Start(psi) ?? throw new InvalidOperationException("Claude Code could not be started.");
-            var output = new System.Text.StringBuilder();
-            process.OutputDataReceived += (_, e) => { if (e.Data is null) return; output.AppendLine(e.Data); onLine?.Invoke(e.Data); };
-            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) onLine?.Invoke(e.Data); };
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-            // Prompt über stdin – keine Probleme mit Anführungszeichen und Längenbegrenzung der Kommandozeile
-            process.StandardInput.Write(prompt);
-            process.StandardInput.Close();
-
-            if (!process.WaitForExit(Timeout))
-            {
-                try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
-                throw new TimeoutException($"Claude Code did not finish within {Timeout.TotalMinutes:0} minutes.");
-            }
-            process.WaitForExit();
-            return (process.ExitCode, output.ToString());
+            if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
+            return Start(args, stdin: null, onLine, "@github/copilot", "copilot");
         }
         finally
         {

@@ -4,6 +4,7 @@ using ProfileKit.Core.Agent;
 using ProfileKit.Core.Catalog;
 using ProfileKit.Core.Mcp;
 using ProfileKit.Core.Packaging;
+using ProfileKit.Core.Planning;
 using ProfileKit.Core.Winget;
 using ProfileKit.Windows;
 using static ProfileKit.Core.Text.Localizer;
@@ -175,6 +176,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             Console.WriteLine($"  {DecisionLabel(item.Decision),-22} {item.ModuleId,-24} {item.Package.WingetId ?? item.Package.Name}{(item.Detail is null ? "" : $"  ({item.Detail})")}");
 
         var todo = plan.Where(i => i.Decision == BatchDecision.Discover).ToList();
+        // --only: Auswahl aus dem Trockenlauf (Modul-IDs oder Muster, durch Komma getrennt)
+        if (args.Get("only") is { } only)
+        {
+            var filter = new ModuleFilter(only);
+            todo = todo.Where(i => filter.Matches(i.ModuleId)).ToList();
+        }
         if (args.Get("limit") is { } lim && int.TryParse(lim, out var limit)) todo = todo.Take(Math.Max(limit, 0)).ToList();
         Console.WriteLine(T("batch-todo", todo.Count));
         if (todo.Count == 0 || args.Has("dry-run")) return ExitCodes.Ok;
@@ -242,14 +249,14 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var language = Language;
         var choice = session.Choice;
 
-        if (choice.Provider == AiProviders.ClaudeCode)
+        if (AiProviders.IsAgentCli(choice.Provider))
         {
-            var claude = AiEnvironment.FindExecutable("claude")!;
+            var runner = AgentCliRunner.For(choice.Provider, ExePath);
             var prompt = Prompts.System(language) + "\n\n" + Prompts.DiscoverTask(program, wingetId, moduleId, language);
-            var (code, output) = new ClaudeCodeRunner(claude, ExePath).Run(prompt, choice.Model);
+            var (code, output) = runner.Run(prompt, choice.Model);
             Console.WriteLine();
             Console.WriteLine(output.Trim());
-            if (code != 0) Console.Error.WriteLine(T("warning", $"claude exit code {code}"));
+            if (code != 0) Console.Error.WriteLine(T("warning", $"{runner.DisplayName}: exit code {code}"));
         }
         else
         {
@@ -355,12 +362,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         };
     }
 
-    private static AiAvailability Availability(AiSettings settings, IReadOnlyList<string>? ollama, bool openRouterKey) => new()
-    {
-        ClaudeCodePath = AiEnvironment.FindExecutable("claude"),
-        OllamaModels = ollama,
-        OpenRouterKey = openRouterKey,
-    };
+    private static AiAvailability Availability(AiSettings settings, IReadOnlyList<string>? ollama, bool openRouterKey) =>
+        AiEnvironment.Availability(ollama, openRouterKey);
 
     private static void PrintProposal(Proposal p, bool brief = false)
     {

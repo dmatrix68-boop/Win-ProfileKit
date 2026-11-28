@@ -29,10 +29,10 @@ public sealed partial class OverviewPage : Page
         var settings = AiSettings.Load(Data.AiSettingsPath);
         var ollama = await AiEnvironment.ProbeOllamaAsync(Http, settings.OllamaUrl, CancellationToken.None);
         var hasKey = await Task.Run(() => CredentialStore.Read(CredentialStore.OpenRouterTarget) is { Length: > 0 });
-        var claude = await Task.Run(() => AiEnvironment.FindExecutable("claude"));
+        var available = await Task.Run(() => AiEnvironment.Availability(ollama, hasKey));
         try
         {
-            var choice = ProviderSelector.Choose(settings, new AiAvailability { ClaudeCodePath = claude, OllamaModels = ollama, OpenRouterKey = hasKey }, null, null);
+            var choice = ProviderSelector.Choose(settings, available, null, null);
             AiText.Text = Localizer.T("ui-overview-ai", choice.Provider + (choice.Model is null ? "" : " · " + choice.Model));
         }
         catch (InvalidOperationException ex)

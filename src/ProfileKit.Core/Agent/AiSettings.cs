@@ -8,10 +8,17 @@ public static class AiProviders
 {
     public const string Auto = "auto";
     public const string ClaudeCode = "claude-code";
+    /// <summary>OpenAI Codex CLI (<c>codex exec</c>) – die Kommandozeile zu ChatGPT.</summary>
+    public const string Codex = "codex";
+    /// <summary>GitHub Copilot CLI (<c>copilot -p</c>).</summary>
+    public const string Copilot = "copilot";
     public const string Ollama = "ollama";
     public const string OpenRouter = "openrouter";
 
-    public static readonly string[] All = [Auto, ClaudeCode, Ollama, OpenRouter];
+    public static readonly string[] All = [Auto, ClaudeCode, Codex, Copilot, Ollama, OpenRouter];
+
+    /// <summary>KI-Anwendungen mit Kommandozeile, die profilekit selbst startet (Stufe 1).</summary>
+    public static bool IsAgentCli(string provider) => provider is ClaudeCode or Codex or Copilot;
 }
 
 /// <summary>KI-Einstellungen (<c>%LOCALAPPDATA%\Win-ProfileKit\ai.json</c>). Der OpenRouter-Key liegt NICHT hier, sondern in der Anmeldeinformationsverwaltung.</summary>
@@ -38,6 +45,8 @@ public sealed record AiSettings
 public sealed record AiAvailability
 {
     public string? ClaudeCodePath { get; init; }
+    public string? CodexPath { get; init; }
+    public string? CopilotPath { get; init; }
     public IReadOnlyList<string>? OllamaModels { get; init; }   // null = Ollama nicht erreichbar
     public bool OpenRouterKey { get; init; }
 }
@@ -57,6 +66,8 @@ public static class ProviderSelector
         if (provider == AiProviders.Auto)
         {
             if (available.ClaudeCodePath is not null) return new(AiProviders.ClaudeCode, modelOverride, T("sel-reason-claude"));
+            if (available.CodexPath is not null) return new(AiProviders.Codex, modelOverride, T("sel-reason-codex"));
+            if (available.CopilotPath is not null) return new(AiProviders.Copilot, modelOverride, T("sel-reason-copilot"));
             if (available.OllamaModels is { Count: > 0 }) return OllamaChoice(settings, available, modelOverride, T("sel-reason-ollama"));
             if (available.OpenRouterKey && (modelOverride ?? settings.OpenRouterModel) is not null)
                 return OpenRouterChoice(settings, available, modelOverride, T("sel-reason-openrouter"));
@@ -68,6 +79,12 @@ public static class ProviderSelector
             AiProviders.ClaudeCode => available.ClaudeCodePath is not null
                 ? new(provider, modelOverride, T("sel-reason-selected"))
                 : throw new InvalidOperationException(T("sel-no-claude")),
+            AiProviders.Codex => available.CodexPath is not null
+                ? new(provider, modelOverride, T("sel-reason-selected"))
+                : throw new InvalidOperationException(T("sel-no-codex")),
+            AiProviders.Copilot => available.CopilotPath is not null
+                ? new(provider, modelOverride, T("sel-reason-selected"))
+                : throw new InvalidOperationException(T("sel-no-copilot")),
             AiProviders.Ollama => OllamaChoice(settings, available, modelOverride, T("sel-reason-selected")),
             _ => OpenRouterChoice(settings, available, modelOverride, T("sel-reason-selected")),
         };

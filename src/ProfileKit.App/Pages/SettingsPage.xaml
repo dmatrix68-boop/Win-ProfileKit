@@ -21,6 +21,8 @@
             <ComboBox x:Name="ProviderBox" Header="{l:Loc Key=ui-ai-provider}" MinWidth="240">
                 <x:String>auto</x:String>
                 <x:String>claude-code</x:String>
+                <x:String>codex</x:String>
+                <x:String>copilot</x:String>
                 <x:String>ollama</x:String>
                 <x:String>openrouter</x:String>
             </ComboBox>

@@ -27,7 +27,7 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
 * **KI-Suche**: `ai discover --app <Programm>` lässt eine KI die Speicherorte ermitteln – über
-  Claude Code, eine lokale Ollama-Installation oder OpenRouter. Über `mcp install` steht dieselbe
+  Claude Code, Codex CLI (ChatGPT-Konto), GitHub Copilot CLI, eine lokale Ollama-Installation oder OpenRouter. Über `mcp install` steht dieselbe
   Funktion direkt in Claude Desktop zur Verfügung. Die KI kann nur lesen, Zugangsdaten und
   Lizenzdateien bekommt sie nie zu sehen; ihre Ergebnisse sind Vorschläge, die du mit
   `ai accept` übernimmst.
@@ -41,7 +41,8 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
 (Programme ankreuzen, „Installierte markieren“; die Liste zeigt je Quelle nur Programme, zu denen dort
 Einstellungen existieren), Sammeln aller installierten Programme – auch direkt auf eine Netzwerkfreigabe
 (`\\NAS\Profile\…` als Zielordner), Profil anwenden (aktueller, anderer, neuer Benutzer
-oder Default-Profil, mit Trockenlauf), Lernmodus, KI-Suche mit Stapelmodus und Vorschlagsliste sowie
+oder Default-Profil, mit Trockenlauf), Lernmodus, KI-Suche (Claude Code, ChatGPT/Codex CLI, GitHub Copilot CLI,
+Ollama oder OpenRouter – umschaltbar) mit Stapelmodus, Auswahl aus dem Trockenlauf und Vorschlagsliste sowie
 die Einstellungen für KI-Stufen, OpenRouter-Key und Claude Desktop. Alle Aktionen laufen über
 `profilekit.exe`, deren Ausgabe im Protokoll unten erscheint. Ohne Administratorrechte bietet die
 Oberfläche einen Neustart als Administrator an. Fensterposition und -größe bleiben zwischen den Starts

@@ -267,7 +267,19 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   Konfiguration für andere Clients aus (ChatGPT, Copilot, Codex, Cursor … – dort manuell eintragen).
 * Stufe 1b: `claude -p` mit eigener MCP-Konfiguration (`--strict-mcp-config`); erlaubt sind nur die
   Win-ProfileKit-Werkzeuge sowie Websuche/-abruf, Shell und Dateiwerkzeuge von Claude Code sind gesperrt.
-  Codex CLI und Copilot CLI werden erkannt, aber noch nicht automatisch gesteuert.
+  Ebenso gesteuert werden **Codex CLI** (`codex exec`, Anmeldung mit dem ChatGPT-Konto; MCP-Server per `-c`,
+  Sandbox `read-only` – die eingebaute Shell lässt sich bei Codex nicht abschalten, kann aber nichts
+  verändern) und **GitHub Copilot CLI** (`copilot -p`, `--additional-mcp-config`, erlaubt nur die
+  profilekit-Werkzeuge, `shell` und `write` gesperrt). Reihenfolge bei „auto“: Claude Code → Codex →
+  Copilot → Ollama → OpenRouter. Arbeitsordner ist ein leerer Temp-Ordner; npm-Starter (`.cmd`) werden
+  zu `node <skript>` aufgelöst, damit die Aufgabe nicht durch `cmd.exe` muss.
+* Nicht steuerbar sind Desktop-Apps (ChatGPT-App, Microsoft-Copilot-App) und **Microsoft 365 Copilot**:
+  Letzteres läuft in der Microsoft-Cloud, bietet keine lokale Kommandozeile und bindet MCP-Server nur als
+  aus dem Internet erreichbaren Dienst (Copilot Studio) ein – den lokalen, nur lesenden stdio-Server
+  dafür ins Netz zu stellen, ist ausgeschlossen.
+* Oberfläche: Die KI-Stufe wird auf der Seite „KI-Suche“ gewählt (mit Zustand je Stufe) und gilt sofort als
+  Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste; angekreuzte Programme
+  gehen per `--only` in den Stapellauf (offene Vorschläge zusätzlich mit `--retry`).
 * Stufen 2/3: eigener Agenten-Ablauf über die OpenAI-kompatible Chat-Completions-API
   (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), eine Erinnerung, falls das Modell
   ohne Vorschlag aufhört. Modelle werden live abgefragt (`profilekit ai models`), keines ist fest
@@ -276,7 +288,8 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   nacheinander alle Pakete ohne Regel und ohne offenen Vorschlag. Übersprungen werden außerdem
   Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps) und Modul-ID-Konflikte.
   Aus der OEM-Projektdatei werden nur `apps.items` gelesen; winget-IDs nur für Manager/Quelle winget.
-  `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge.
+  `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge,
+  `--only <id,…>` beschränkt den Lauf auf die genannten Module (Muster erlaubt).
 * Einstellungen in `%LOCALAPPDATA%\Win-ProfileKit\ai.json`, OpenRouter-Key in der
   Windows-Anmeldeinformationsverwaltung (`Win-ProfileKit/OpenRouter`). Vor der ersten Nutzung von
   OpenRouter ist eine ausdrückliche Zustimmung nötig (`--accept-cloud`), widerrufbar.
@@ -362,7 +375,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 |---|---|
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
 | **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅ |
-| **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
+| **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
 | **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |
 

@@ -4,27 +4,92 @@ using Microsoft.UI.Xaml.Controls;
 using ProfileKit.App.Services;
 using ProfileKit.Core.Agent;
 using ProfileKit.Core.Text;
+using ProfileKit.Windows;
 
 namespace ProfileKit.App.Pages;
 
 public sealed partial class AiPage : Page
 {
+    private static readonly HttpClient Http = new();
     private readonly ObservableCollection<SelectableItem> _proposals = [];
+    private readonly ObservableCollection<SelectableItem> _plan = [];
+    private AiAvailability? _available;
+    private bool _loadingProviders;
 
     public AiPage()
     {
         InitializeComponent();
         ProposalList.ItemsSource = _proposals;
-        Loaded += (_, _) =>
+        PlanList.ItemsSource = _plan;
+        Loaded += async (_, _) =>
         {
-            var settings = AiSettings.Load(Data.AiSettingsPath);
-            ProviderBox.SelectedItem = settings.Provider;
-            if (ProviderBox.SelectedIndex < 0) ProviderBox.SelectedIndex = 0;
             RefreshProposals();
+            await LoadProvidersAsync();
         };
     }
 
-    private string Provider => ProviderBox.SelectedItem as string ?? AiProviders.Auto;
+    private string Provider => (ProviderBox.SelectedItem as ComboBoxItem)?.Tag as string ?? AiProviders.Auto;
+
+    // ------------------------------------------------------------ KI-Auswahl
+
+    /// <summary>Füllt die Auswahl mit allen Stufen samt Zustand (gefunden, läuft, Key vorhanden …).</summary>
+    private async Task LoadProvidersAsync()
+    {
+        _loadingProviders = true;
+        ProviderRing.IsActive = true;
+        var settings = AiSettings.Load(Data.AiSettingsPath);
+        var ollama = await AiEnvironment.ProbeOllamaAsync(Http, settings.OllamaUrl, CancellationToken.None);
+        _available = await Task.Run(() => AiEnvironment.Availability(ollama, CredentialStore.Read(CredentialStore.OpenRouterTarget) is { Length: > 0 }));
+
+        ProviderBox.Items.Clear();
+        foreach (var provider in AiProviders.All)
+            ProviderBox.Items.Add(new ComboBoxItem { Content = ProviderLabel(provider, settings, _available), Tag = provider });
+        ProviderBox.SelectedIndex = Math.Max(0, Array.IndexOf(AiProviders.All, settings.Provider));
+        ProviderRing.IsActive = false;
+        _loadingProviders = false;
+        UpdateProviderInfo();
+    }
+
+    private static string ProviderLabel(string provider, AiSettings settings, AiAvailability a)
+    {
+        string Missing(bool ok) => ok ? string.Empty : Localizer.T("ui-ai-prov-missing");
+        return provider switch
+        {
+            AiProviders.ClaudeCode => Localizer.T("ui-ai-prov-claude") + Missing(a.ClaudeCodePath is not null),
+            AiProviders.Codex => Localizer.T("ui-ai-prov-codex") + Missing(a.CodexPath is not null),
+            AiProviders.Copilot => Localizer.T("ui-ai-prov-copilot") + Missing(a.CopilotPath is not null),
+            AiProviders.Ollama => Localizer.T("ui-ai-prov-ollama") + Missing(a.OllamaModels is { Count: > 0 }),
+            AiProviders.OpenRouter => Localizer.T("ui-ai-prov-openrouter") + Missing(a.OpenRouterKey),
+            _ => Localizer.T("ui-ai-prov-auto"),
+        };
+    }
+
+    /// <summary>Zeigt, was mit der Auswahl tatsächlich verwendet würde – oder was dafür fehlt.</summary>
+    private void UpdateProviderInfo()
+    {
+        if (_available is null) return;
+        var settings = AiSettings.Load(Data.AiSettingsPath);
+        try
+        {
+            var model = string.IsNullOrWhiteSpace(ModelBox.Text) ? null : ModelBox.Text.Trim();
+            var choice = ProviderSelector.Choose(settings, _available, Provider, model);
+            ProviderInfo.Text = Localizer.T("ui-ai-prov-use", choice.Provider + (choice.Model is null ? "" : " · " + choice.Model), choice.Reason)
+                                + (choice.Provider == AiProviders.OpenRouter ? " " + Localizer.T("ui-ai-prov-cloud") : string.Empty);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ProviderInfo.Text = ex.Message;
+        }
+    }
+
+    /// <summary>Die Auswahl gilt sofort als Standard (auch für die Kommandozeile und den Stapellauf).</summary>
+    private void Provider_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingProviders || ProviderBox.SelectedItem is null) return;
+        var settings = AiSettings.Load(Data.AiSettingsPath);
+        if (settings.Provider != Provider) (settings with { Provider = Provider }).Save(Data.AiSettingsPath);
+        UpdateProviderInfo();
+    }
 
     private void RefreshProposals()
     {
@@ -41,7 +106,15 @@ public sealed partial class AiPage : Page
     {
         var args = new List<string> { "--provider", Provider };
         if (!string.IsNullOrWhiteSpace(ModelBox.Text)) { args.Add("--model"); args.Add(ModelBox.Text.Trim()); }
-        if (Provider == AiProviders.OpenRouter && !AiSettings.Load(Data.AiSettingsPath).OpenRouterConsent)
+        // auch bei „Automatisch“ fragen, wenn die Wahl auf OpenRouter fällt
+        var settings = AiSettings.Load(Data.AiSettingsPath);
+        var resolved = Provider;
+        if (_available is not null)
+        {
+            try { resolved = ProviderSelector.Choose(settings, _available, Provider, null).Provider; }
+            catch (InvalidOperationException) { /* die CLI meldet, was fehlt */ }
+        }
+        if (resolved == AiProviders.OpenRouter && !settings.OpenRouterConsent)
         {
             if (!await App.Window!.ConfirmAsync(Localizer.T("ui-cloud-title"), Localizer.T("ai-cloud-warning"), Localizer.T("ui-cloud-accept")))
                 return null;
@@ -70,30 +143,139 @@ public sealed partial class AiPage : Page
     {
         var file = BatchFileBox.Text.Trim();
         if (file.Length == 0) return ["--installed"];
-        // OEM-Projekt oder winget-Export am Inhalt erkennen
-        var isOem = file.EndsWith(".oemproj.json", StringComparison.OrdinalIgnoreCase)
-                    || (File.Exists(file) && File.ReadAllText(file).Contains("\"apps\"", StringComparison.Ordinal));
-        return [isOem ? "--from-oemproj" : "--from-winget", file];
+        return [IsOemProject(file) ? "--from-oemproj" : "--from-winget", file];
     }
 
+    /// <summary>OEM-Projekt oder winget-Export am Namen bzw. Inhalt erkennen.</summary>
+    private static bool IsOemProject(string file) =>
+        file.EndsWith(".oemproj.json", StringComparison.OrdinalIgnoreCase)
+        || (File.Exists(file) && File.ReadAllText(file).Contains("\"apps\"", StringComparison.Ordinal));
+
+    // ------------------------------------------------- Trockenlauf und Auswahl
+
+    /// <summary>
+    /// Trockenlauf: plant den Stapel wie <c>ai discover --dry-run</c> und zeigt das Ergebnis als Liste. Was die KI
+    /// untersuchen würde, ist vorausgewählt; offene Vorschläge lassen sich erneut wählen, der Rest ist nur Anzeige.
+    /// </summary>
     private async void BatchPlan_Click(object sender, RoutedEventArgs e)
     {
-        var args = new List<string> { "ai", "discover" };
-        args.AddRange(BatchSource());
-        args.Add("--dry-run");
-        await App.Window!.RunCliAsync(args);
+        var file = BatchFileBox.Text.Trim();
+        PlanButton.IsEnabled = false;
+        PlanRing.IsActive = true;
+        try
+        {
+            var plan = await Task.Run(() =>
+            {
+                IReadOnlyList<SourcePackage> packages =
+                    file.Length == 0 ? PackageSources.FromInventory(new WingetClient().ListInstalled())
+                    : IsOemProject(file) ? PackageSources.FromOemProject(File.ReadAllText(file))
+                    : PackageSources.FromWingetExport(File.ReadAllText(file));
+                var skipFile = Path.Combine(AppPaths.Home, "rules", "no-settings.list");
+                var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
+                return BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip);
+            });
+            ShowPlan(plan);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
+                                       or System.Text.Json.JsonException or InvalidDataException or TimeoutException
+                                       or System.ComponentModel.Win32Exception)
+        {
+            await App.Window!.ShowMessageAsync(Localizer.T("ui-ai-batch"), ex.Message);
+        }
+        finally
+        {
+            PlanButton.IsEnabled = true;
+            PlanRing.IsActive = false;
+        }
     }
 
+    private void ShowPlan(IReadOnlyList<BatchItem> plan)
+    {
+        foreach (var item in _plan) item.PropertyChanged -= PlanItem_Changed;
+        _plan.Clear();
+        // Zu untersuchende zuerst, dann offene Vorschläge, dann der Rest
+        foreach (var item in plan.OrderBy(i => i.Decision switch { BatchDecision.Discover => 0, BatchDecision.HasProposal => 1, _ => 2 })
+                                 .ThenBy(i => i.Package.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var entry = new SelectableItem
+            {
+                Id = item.ModuleId,
+                Title = item.Package.Name,
+                Subtitle = $"{DecisionLabel(item.Decision)} · {item.ModuleId}" + (item.Package.WingetId is null ? "" : " · " + item.Package.WingetId)
+                           + (item.Detail is null ? "" : $" ({item.Detail})"),
+                IsSelectable = item.Decision is BatchDecision.Discover or BatchDecision.HasProposal,
+                Tag = item.Decision,
+                IsSelected = item.Decision == BatchDecision.Discover,
+            };
+            entry.PropertyChanged += PlanItem_Changed;
+            _plan.Add(entry);
+        }
+        PlanPanel.Visibility = Visibility.Visible;
+        PlanRow.Height = new GridLength(1.3, GridUnitType.Star);
+        UpdatePlanCount();
+    }
+
+    private void PlanItem_Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SelectableItem.IsSelected)) UpdatePlanCount();
+    }
+
+    private void UpdatePlanCount() =>
+        PlanCount.Text = Localizer.T("ui-ai-batch-count", _plan.Count(p => p.IsSelected), _plan.Count(p => p.IsSelectable), _plan.Count);
+
+    private void PlanSelectOpen_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var p in _plan) p.IsSelected = p.Tag is BatchDecision.Discover;
+    }
+
+    private void PlanSelectNone_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var p in _plan) p.IsSelected = false;
+    }
+
+    private void PlanDiscard_Click(object sender, RoutedEventArgs e)
+    {
+        _plan.Clear();
+        PlanPanel.Visibility = Visibility.Collapsed;
+        PlanRow.Height = new GridLength(0);
+    }
+
+    private static string DecisionLabel(BatchDecision d) => d switch
+    {
+        BatchDecision.Discover => Localizer.T("batch-discover"),
+        BatchDecision.HasRule => Localizer.T("batch-hasrule"),
+        BatchDecision.HasProposal => Localizer.T("batch-hasproposal"),
+        BatchDecision.NoSettings => Localizer.T("batch-nosettings"),
+        _ => Localizer.T("batch-conflict"),
+    };
+
+    /// <summary>
+    /// Stapellauf. Mit Trockenlauf-Liste nur die angekreuzten Programme (<c>--only</c>; offene Vorschläge mit
+    /// <c>--retry</c>), sonst wie bisher alle zu untersuchenden.
+    /// </summary>
     private async void BatchRun_Click(object sender, RoutedEventArgs e)
     {
+        var selected = _plan.Where(p => p.IsSelected && p.IsSelectable).ToList();
+        if (_plan.Count > 0 && selected.Count == 0)
+        {
+            await App.Window!.ShowMessageAsync(Localizer.T("ui-ai-batch"), Localizer.T("ui-ai-batch-none"));
+            return;
+        }
         if (await CommonArgsAsync() is not { } common) return;
         var args = new List<string> { "ai", "discover" };
         args.AddRange(BatchSource());
+        if (selected.Count > 0)
+        {
+            args.Add("--only");
+            args.Add(string.Join(',', selected.Select(p => p.Id)));
+            if (selected.Any(p => p.Tag is BatchDecision.HasProposal)) args.Add("--retry");
+        }
         var limit = LimitBox.Value;
         if (!double.IsNaN(limit) && limit > 0) { args.Add("--limit"); args.Add(((int)limit).ToString(System.Globalization.CultureInfo.InvariantCulture)); }
         args.AddRange(common);
         await App.Window!.RunCliAsync(args);
         RefreshProposals();
+        if (_plan.Count > 0) PlanDiscard_Click(sender, e);   // Plan ist durch die neuen Vorschläge überholt
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshProposals();
