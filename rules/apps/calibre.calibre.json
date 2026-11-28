@@ -1,0 +1,39 @@
+{
+  "id": "calibre.calibre",
+  "displayName": "calibre",
+  "wingetId": "calibre.calibre",
+  "files": [
+    {
+      "path": "%APPDATA%\\calibre"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\calibre",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "caches\\**",
+    "metadata-sources-cache.json",
+    "viewer-webengine.json"
+  ],
+  "redact": [
+    {
+      "file": "smtp.py.json",
+      "json": [
+        "relay_password"
+      ]
+    }
+  ],
+  "processes": [
+    "calibre",
+    "calibre-debug",
+    "calibre-server",
+    "calibre-parallel",
+    "calibre-smtp"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\calibre (gui.json, global.py.json, Konvertierung, Schriften, Ressourcen, Plugins, Anmerkungen des Viewers) und HKCU\\Software\\calibre. smtp.py.json: relay_password wird entfernt. Ausgeschlossen: caches, Metadaten-Cache, WebEngine-Daten. Die Bibliothek selbst liegt woanders und wird nicht kopiert. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

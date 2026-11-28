@@ -1,0 +1,29 @@
+{
+  "id": "erez-c137.netspeedtray",
+  "displayName": "NetSpeedTray",
+  "wingetId": "erez-c137.NetSpeedTray",
+  "files": [
+    {
+      "path": "%APPDATA%\\NetSpeedTray"
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "cache\\**",
+    "speed_history.db*",
+    "*.bak.*"
+  ],
+  "redact": [
+    {
+      "file": "NetSpeedTray_Config.json",
+      "json": [
+        "lhm_password_protected"
+      ]
+    }
+  ],
+  "processes": [
+    "NetSpeedTray"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\NetSpeedTray\\NetSpeedTray_Config.json (Farben, Grafik, Hardware-Monitoring, Latenz, Datenlimit). lhm_password_protected wird entfernt. Ausgeschlossen: Cache, Logs, Verlaufsdatenbank, Sicherungskopien. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

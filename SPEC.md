@@ -289,7 +289,9 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste; angekreuzte Programme
   gehen per `--only` in den Stapellauf (offene Vorschläge zusätzlich mit `--retry`).
 * Stufen 2/3: eigener Agenten-Ablauf über die OpenAI-kompatible Chat-Completions-API
-  (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), eine Erinnerung, falls das Modell
+  (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), Timeout je Modellaufruf bei Ollama
+  einstellbar (`ollamaTimeoutSeconds`, Standard 300 s, 0 = unbegrenzt; Oberfläche: Einstellungen,
+  CLI: `ai config --ollama-timeout`), bei OpenRouter 5 Minuten, eine Erinnerung, falls das Modell
   ohne Vorschlag aufhört. Modelle werden live abgefragt (`profilekit ai models`), keines ist fest
   verdrahtet; OpenRouter-Modelle werden auf Tool-Unterstützung gefiltert.
 * Stapelmodus: `ai discover --from-oemproj <Datei> | --from-winget <Datei> | --installed` untersucht

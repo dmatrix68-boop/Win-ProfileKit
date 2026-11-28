@@ -1,0 +1,18 @@
+{
+  "id": "rizonesoft.notepad3",
+  "displayName": "Notepad3 (Rizonesoft)",
+  "wingetId": "Rizonesoft.Notepad3",
+  "files": [
+    {
+      "path": "%APPDATA%\\Rizonesoft\\Notepad3"
+    }
+  ],
+  "excludes": [
+    "grepWin\\**"
+  ],
+  "processes": [
+    "Notepad3"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\Rizonesoft\\Notepad3: Notepad3.ini, minipath.ini, Themes, Favoriten. Das mitgelieferte grepWin bleibt draußen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

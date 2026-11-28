@@ -1,0 +1,55 @@
+{
+  "id": "logitech.logitune",
+  "displayName": "LogiTune",
+  "wingetId": "Logitech.LogiTune",
+  "files": [
+    {
+      "path": "%APPDATA%\\logitune"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Logitech\\LogiTune",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "Code Cache\\**",
+    "CrashDumps\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "GPUCache\\**",
+    "GPUPersistentCache\\**",
+    "GrShaderCache\\**",
+    "ShaderCache\\**",
+    "blob_storage\\**",
+    "dumps\\**",
+    "logs\\**",
+    "UILogs\\**",
+    "LogiTuneLogs\\**",
+    "sentry\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "Local Storage\\**",
+    "Shared Dictionary\\**",
+    "SharedStorage",
+    "Local State",
+    "DIPS",
+    "DIPS-wal",
+    "declarative_performance_observer.db",
+    "declarative_performance_observer.db-journal",
+    "lockfile",
+    ".machine-id.dat",
+    ".install-seed.dat",
+    "window-config.json.tmp-*",
+    "*.log",
+    "workAccount-config.json"
+  ],
+  "processes": [
+    "LogiTune"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\logitune: Fenster-, Kalender- und App-Anpassungen sowie backend-settings. workAccount-config.json (verschlüsselte Kontodaten) bleibt draußen. Ausgeschlossen: Caches, Logs, Browserdaten, Geräte-IDs. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

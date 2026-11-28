@@ -1,0 +1,20 @@
+{
+  "id": "somepythonthings.elevenclock",
+  "displayName": "ElevenClock",
+  "wingetId": "SomePythonThings.ElevenClock",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\.elevenclock"
+    }
+  ],
+  "excludes": [
+    "ElevenClockRunning*",
+    "announcement.png",
+    ".nomedia"
+  ],
+  "processes": [
+    "elevenclock"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen als einzelne Dateien in %USERPROFILE%\\.elevenclock (z. B. EnableSeconds, PreferredLanguage, eigene Schrift) inkl. Übersetzungen. Ausgeschlossen: Laufzeit-Sperrdatei und heruntergeladene Ankündigungen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

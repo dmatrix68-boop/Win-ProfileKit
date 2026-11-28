@@ -1,0 +1,39 @@
+{
+  "id": "easeus.partitionmaster",
+  "displayName": "EaseUS Partition Master",
+  "wingetId": "EaseUS.PartitionMaster",
+  "files": [
+    {
+      "path": "%APPDATA%\\epm_user.ini"
+    },
+    {
+      "path": "%PROGRAMFILES%\\EaseUS\\EaseUS Partition Master\\bin\\config.ini"
+    },
+    {
+      "path": "%PROGRAMDATA%\\EaseUS\\EPM\\showguide.ini"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\EaseUS\\EaseUS Partition Master",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKLM\\SOFTWARE\\EaseUS\\EPM",
+      "values": [
+        "Language"
+      ],
+      "recurse": false
+    }
+  ],
+  "processes": [
+    "EPMUI",
+    "EPMConsole",
+    "AISprite",
+    "SplashWindow",
+    "DiskHealthAuto"
+  ],
+  "origin": "Catalog",
+  "notes": "Benutzeroptionen in %APPDATA%\\epm_user.ini, Design/Layout in bin\\config.ini im Programmordner, Assistentenstatus in %PROGRAMDATA%\\EaseUS\\EPM\\showguide.ini, Update-/Popup-Optionen in HKCU\\Software\\EaseUS\\EaseUS Partition Master und die Oberflächensprache als HKLM-Wert Language. Weitere HKLM-Werte sind Installationsdaten. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

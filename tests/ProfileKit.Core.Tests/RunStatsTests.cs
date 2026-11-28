@@ -105,3 +105,41 @@ public class RunStatsTests
         Assert.Null(AgentCliOutput.ParseCodex("Reading prompt from stdin...", old));
     }
 }
+
+public class OllamaTimeoutTests
+{
+    private sealed class SlowHandler(TimeSpan delay) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            await Task.Delay(delay, ct);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"choices":[{"message":{"content":"ok"}}],"usage":{"prompt_tokens":1,"completion_tokens":1}}"""),
+            };
+        }
+    }
+
+    [Fact]
+    public void Setting_defaults_and_unlimited()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(300), new AiSettings().OllamaTimeout);
+        Assert.Null(new AiSettings { OllamaTimeoutSeconds = 0 }.OllamaTimeout);
+        Assert.Equal(TimeSpan.FromSeconds(AiSettings.MaxOllamaTimeoutSeconds), new AiSettings { OllamaTimeoutSeconds = 999_999 }.OllamaTimeout);
+        // ältere ai.json ohne den Wert
+        Assert.Equal(300, JsonSerializer.Deserialize<AiSettings>("""{"provider":"ollama"}""", ProfileKit.Core.Packaging.Json.Options)!.OllamaTimeoutSeconds);
+    }
+
+    [Fact]
+    public async Task Slow_answer_raises_timeout_with_hint()
+    {
+        using var http = new HttpClient(new SlowHandler(TimeSpan.FromSeconds(5))) { Timeout = Timeout.InfiniteTimeSpan };
+        var client = OpenAiCompatibleChatClient.ForOllama(http, null, "m", TimeSpan.FromMilliseconds(100));
+        var ex = await Assert.ThrowsAsync<TimeoutException>(() => client.CompleteAsync([ChatMessage.User("x")], [], CancellationToken.None));
+        Assert.Contains("ollama:m", ex.Message);
+
+        using var fast = new HttpClient(new SlowHandler(TimeSpan.Zero));
+        var ok = await OpenAiCompatibleChatClient.ForOllama(fast, null, "m", TimeSpan.FromSeconds(5)).CompleteAsync([ChatMessage.User("x")], [], CancellationToken.None);
+        Assert.Equal("ok", ok.Content);
+    }
+}

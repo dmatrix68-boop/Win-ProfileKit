@@ -1,0 +1,40 @@
+{
+  "id": "plex.plex",
+  "displayName": "Plex",
+  "wingetId": "Plex.Plex",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Plex"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\plex.tv\\Plex",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "cache\\**",
+    "Logs\\**",
+    "QtWebEngine\\**",
+    "Plex Media Server\\Logs\\**"
+  ],
+  "redact": [
+    {
+      "file": "plex.ini",
+      "ini": [
+        "web.clientID",
+        "web.anonymousClientID",
+        "users.email",
+        "users.authToken",
+        "users.pin"
+      ]
+    }
+  ],
+  "processes": [
+    "Plex"
+  ],
+  "origin": "Catalog",
+  "notes": "Plex Desktop: %LOCALAPPDATA%\\Plex (plex.ini mit Geräte- und Nutzererlebnis-Einstellungen, mpv.conf, Tastenbelegung, Shader, Skripte) und HKCU\\Software\\plex.tv\\Plex. Entfernt: Client-IDs, E-Mail, authToken, PIN. Ausgeschlossen: Cache, Logs, WebEngine-Daten. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

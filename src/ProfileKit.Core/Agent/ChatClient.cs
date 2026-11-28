@@ -57,11 +57,14 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
     public string Name { get; }
     private string? ApiKey { get; }
 
-    public static OpenAiCompatibleChatClient ForOllama(HttpClient http, string? url, string model) =>
-        new(http, (url ?? OllamaDefaultUrl).TrimEnd('/') + "/v1", model, apiKey: null, name: "ollama:" + model);
+    /// <summary>Höchstdauer eines Aufrufs; null = unbegrenzt (bzw. Timeout des HttpClient).</summary>
+    public TimeSpan? RequestTimeout { get; init; }
 
-    public static OpenAiCompatibleChatClient ForOpenRouter(HttpClient http, string apiKey, string model) =>
-        new(http, OpenRouterUrl, model, apiKey, name: "openrouter:" + model, requestUsageAccounting: true);
+    public static OpenAiCompatibleChatClient ForOllama(HttpClient http, string? url, string model, TimeSpan? timeout = null) =>
+        new(http, (url ?? OllamaDefaultUrl).TrimEnd('/') + "/v1", model, apiKey: null, name: "ollama:" + model) { RequestTimeout = timeout };
+
+    public static OpenAiCompatibleChatClient ForOpenRouter(HttpClient http, string apiKey, string model, TimeSpan? timeout = null) =>
+        new(http, OpenRouterUrl, model, apiKey, name: "openrouter:" + model, requestUsageAccounting: true) { RequestTimeout = timeout };
 
     public async Task<ChatResponse> CompleteAsync(IReadOnlyList<ChatMessage> messages, IReadOnlyList<AgentTool> tools, CancellationToken ct)
     {
@@ -76,8 +79,20 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
         if (ApiKey is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiKey);
         request.Headers.TryAddWithoutValidation("X-Title", "Win-ProfileKit");
 
-        using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
-        var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        if (RequestTimeout is { } limit) timeout.CancelAfter(limit);
+        HttpResponseMessage response;
+        string text;
+        try
+        {
+            response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+            text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && RequestTimeout is { } t)
+        {
+            throw new TimeoutException(Text.Localizer.T("ai-request-timeout", Name, (int)t.TotalSeconds));
+        }
+        using var _ = response;
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException($"{Name}: HTTP {(int)response.StatusCode} – {Shorten(text)}");
         return ParseResponse(text) with { Elapsed = watch.Elapsed };

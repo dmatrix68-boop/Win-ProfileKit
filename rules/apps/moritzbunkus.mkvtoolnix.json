@@ -1,0 +1,22 @@
+{
+  "id": "moritzbunkus.mkvtoolnix",
+  "displayName": "MKVToolNix",
+  "wingetId": "MoritzBunkus.MKVToolNix",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\bunkus.org\\mkvtoolnix-gui"
+    }
+  ],
+  "excludes": [
+    "cache\\**",
+    "jobQueue\\**"
+  ],
+  "processes": [
+    "mkvtoolnix-gui",
+    "mkvmerge",
+    "mkvinfo",
+    "mkvextract"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle GUI-Einstellungen in %LOCALAPPDATA%\\bunkus.org\\mkvtoolnix-gui\\mkvtoolnix-gui.ini (Mux-Optionen, Sprachen, Fenster). Ausgeschlossen: Cache und Job-Warteschlange. HKCU\\Software\\bunkus.org enthält nur die Installer-Sprache. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

@@ -1,0 +1,36 @@
+{
+  "id": "zafaco.breitbandmessung",
+  "displayName": "Breitbandmessung",
+  "wingetId": "zafaco.Breitbandmessung",
+  "files": [
+    {
+      "path": "%APPDATA%\\Breitbandmessung"
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "Code Cache\\**",
+    "Crashpad\\**",
+    "DawnCache\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "GPUCache\\**",
+    "Network\\**",
+    "Service Worker\\**",
+    "Session Storage\\**",
+    "Shared Dictionary\\**",
+    "blob_storage\\**",
+    "sentry\\**",
+    "WebStorage\\**",
+    "IndexedDB\\**",
+    "Local State",
+    "SharedStorage",
+    "SharedStorage-wal",
+    ".updaterId"
+  ],
+  "processes": [
+    "Breitbandmessung"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\Breitbandmessung: Preferences und Local Storage (App-Einstellungen). Ausgeschlossen: Messhistorie (IndexedDB), Caches, Cookies, Local State, Updater-ID. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

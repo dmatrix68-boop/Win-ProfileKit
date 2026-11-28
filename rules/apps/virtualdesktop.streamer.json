@@ -1,0 +1,28 @@
+{
+  "id": "virtualdesktop.streamer",
+  "displayName": "Virtual Desktop Streamer",
+  "wingetId": "VirtualDesktop.Streamer",
+  "files": [
+    {
+      "path": "%PROGRAMDATA%\\Virtual Desktop\\StreamerSettings.json"
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "NvidiaSettings.bin"
+  ],
+  "redact": [
+    {
+      "file": "StreamerSettings.json",
+      "json": [
+        "ProtectedComputerID",
+        "Accounts"
+      ]
+    }
+  ],
+  "processes": [
+    "VirtualDesktop.Streamer"
+  ],
+  "origin": "Catalog",
+  "notes": "Maschinenweit %PROGRAMDATA%\\Virtual Desktop\\StreamerSettings.json (Codec, Gerätename, Videoordner, Autostart). Entfernt: geschützte Computer-ID und verschlüsselte Konten. Ausgeschlossen: Logs, NvidiaSettings.bin. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

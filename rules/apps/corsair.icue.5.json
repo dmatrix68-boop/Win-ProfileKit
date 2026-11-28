@@ -1,0 +1,37 @@
+{
+  "id": "corsair.icue.5",
+  "displayName": "Corsair iCUE 5",
+  "wingetId": "Corsair.iCUE.5",
+  "files": [
+    {
+      "path": "%APPDATA%\\Corsair\\CUE5"
+    }
+  ],
+  "excludes": [
+    "data_cache\\**",
+    "hw_config.json",
+    "DataCollectionConfig.json",
+    "*.cueprofileorder.*",
+    "*.log",
+    "logs\\**",
+    "cache\\**"
+  ],
+  "redact": [
+    {
+      "file": "config.cuecfg",
+      "xml": [
+        "/config/map[@name='DataCollectionSettings']",
+        "/config/map[@name='LastDir']",
+        "/config/map[@name='Storage Locations']",
+        "/config/map[@name='SwUpdate']",
+        "/config/map[@name='Update']"
+      ]
+    }
+  ],
+  "processes": [
+    "iCUE",
+    "iCUEDevicePluginHost"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\Corsair\\CUE5: config.cuecfg (XML: Sprache, Autostart, Geräteeinstellungen), Profile, Hardware-Profile, Bibliotheken, Widgets, EQ-Presets, Sensoren, Assets. Aus config.cuecfg entfernt: Telemetrie, letzte Ordner, Speicherorte, Update-Einstellungen. Ausgeschlossen: Cache-Datenbank, hw_config.json (Hardware-Kennungen dieses PCs), Telemetrie-Vorgabe, temporäre Dateien, Logs. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

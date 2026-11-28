@@ -1,0 +1,57 @@
+{
+  "id": "nvidia.geforcenow",
+  "displayName": "NVIDIA GeForce NOW",
+  "wingetId": "Nvidia.GeForceNow",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\storage.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\sharedstorage.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\overrides.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\Share\\ShareSettings.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\Share\\GallerySettings.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\CEF\\data\\configs\\config.json"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW\\CEF\\data\\configs\\GEAR.json"
+    }
+  ],
+  "excludes": [
+    "CEF\\**",
+    "CefCache\\**",
+    "logs\\**",
+    "GfeSDK\\**",
+    "Mall\\**",
+    "Share\\Highlights\\**",
+    "selfupdate.log",
+    "selfupdate.log.bak"
+  ],
+  "redact": [
+    {
+      "file": "sharedstorage.json",
+      "json": [
+        "session",
+        "starfleetSession",
+        "gfnTelemetry",
+        "userConsentInfo",
+        "networkConfig"
+      ]
+    }
+  ],
+  "processes": [
+    "GeForceNOW",
+    "GeForceNOWContainer",
+    "GeForceNOWStreamer"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %LOCALAPPDATA%\\NVIDIA Corporation\\GeForceNOW: storage.json (Fenster), sharedstorage.json (App-Einstellungen), overrides.json, Overlay-/Galerie-Einstellungen, CEF-Konfiguration. Entfernt: Sitzungs- und Starfleet-Tokens, Telemetrie, Einwilligungen, Netzwerkkonfiguration. Ausgeschlossen: CEF-Caches, Logs, Highlights. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

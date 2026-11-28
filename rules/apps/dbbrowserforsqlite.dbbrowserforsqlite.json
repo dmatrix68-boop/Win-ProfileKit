@@ -1,0 +1,18 @@
+{
+  "id": "dbbrowserforsqlite.dbbrowserforsqlite",
+  "displayName": "DB Browser for SQLite",
+  "wingetId": "DBBrowserForSQLite.DBBrowserForSQLite",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\sqlitebrowser",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "processes": [
+    "DB Browser for SQLite",
+    "DB Browser for SQLCipher"
+  ],
+  "origin": "Catalog",
+  "notes": "Qt-Einstellungen (QSettings) in HKCU\\Software\\sqlitebrowser (Sprache, Editor, Export, Docks); die SQLCipher-Variante nutzt denselben Schlüssel. Hinweis: General\\recentFileList würde mitkopiert. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

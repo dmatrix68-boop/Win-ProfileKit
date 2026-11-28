@@ -1,0 +1,31 @@
+{
+  "id": "gog.galaxy",
+  "displayName": "GOG GALAXY",
+  "wingetId": "GOG.Galaxy",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\GOG.com\\Galaxy\\Configuration"
+    }
+  ],
+  "excludes": [
+    "Applications\\**",
+    "plugins\\**"
+  ],
+  "redact": [
+    {
+      "file": "Configuration\\config.json",
+      "json": [
+        "username",
+        "userId",
+        "**.userPresence_*",
+        "**.subscriptionVisibility_*"
+      ]
+    }
+  ],
+  "processes": [
+    "GOG Galaxy",
+    "GOG Galaxy Notifications Renderer"
+  ],
+  "origin": "Catalog",
+  "notes": "Hauptdatei %LOCALAPPDATA%\\GOG.com\\Galaxy\\Configuration\\config.json (Sprache, Design, Benachrichtigungen, Bandbreite, Fenster). Entfernt: Benutzername, Benutzer-ID und benutzerbezogene Felder. Nicht übernommen: Registry (nur Konto-ID bzw. refreshToken), Spiel-Caches, Plugins. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

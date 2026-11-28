@@ -1,0 +1,35 @@
+{
+  "id": "nvidia.nsight.compute",
+  "displayName": "NVIDIA Nsight Compute",
+  "wingetId": "Nvidia.Nsight.Compute",
+  "files": [
+    {
+      "path": "%APPDATA%\\NVIDIA Corporation\\NVIDIA Nsight Compute.ini"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\NVIDIA Nsight Compute\\.default.ncu-proj"
+    }
+  ],
+  "excludes": [
+    "Monitor\\**"
+  ],
+  "redact": [
+    {
+      "file": "NVIDIA Nsight Compute.ini",
+      "ini": [
+        "CorePlugin.Privacy.UUID"
+      ]
+    },
+    {
+      "file": ".default.ncu-proj",
+      "json": [
+        "uuid"
+      ]
+    }
+  ],
+  "processes": [
+    "ncu-gui"
+  ],
+  "origin": "Catalog",
+  "notes": "Hauptdatei %APPDATA%\\NVIDIA Corporation\\NVIDIA Nsight Compute.ini (Profil, Schriften/Farben, Verbindung) und das Standardprojekt .default.ncu-proj (Launcher-Optionen). Entfernt: Analyse-UUID und Projekt-UUID. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

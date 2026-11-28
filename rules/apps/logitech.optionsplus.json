@@ -1,0 +1,51 @@
+{
+  "id": "logitech.optionsplus",
+  "displayName": "Logi Options+",
+  "wingetId": "Logitech.OptionsPlus",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\LogiOptionsPlus"
+    },
+    {
+      "path": "%APPDATA%\\logioptionsplus\\config.json"
+    }
+  ],
+  "excludes": [
+    "devio_cache\\**",
+    "icon_cache\\**",
+    "sentry_db_logioptionsplus_agent\\**",
+    "sentry_db_logioptionsplus_updater\\**",
+    "dfu\\**",
+    "flow\\**",
+    "Cache\\**",
+    "Code Cache\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "GPUCache\\**",
+    "GPUPersistentCache\\**",
+    "GrShaderCache\\**",
+    "ShaderCache\\**",
+    "blob_storage\\**",
+    "IndexedDB\\**",
+    "Local Storage\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "Shared Dictionary\\**",
+    "WebStorage\\**",
+    "Extension State\\**",
+    "declarative_performance_observer.db*",
+    "DIPS",
+    "Local State",
+    "Preferences",
+    "SharedStorage*",
+    "*.log"
+  ],
+  "processes": [
+    "logioptionsplus",
+    "logioptionsplus_agent",
+    "logioptionsplus_appbroker",
+    "logioptionsplus_updater"
+  ],
+  "origin": "Catalog",
+  "notes": "%LOCALAPPDATA%\\LogiOptionsPlus: settings.db (Geräteprofile), macros.db, Datenschutz-/Spracheinstellungen, cc_config.json (Design, Sprache); %APPDATA%\\logioptionsplus\\config.json (App-Einstellungen). Ausgeschlossen: Caches, Crash-Datenbanken, Firmware-Downloads, Browserdaten. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

@@ -27,6 +27,18 @@ public sealed record AiSettings
     public string Provider { get; init; } = AiProviders.Auto;
     public string? OllamaUrl { get; init; }
     public string? OllamaModel { get; init; }
+
+    /// <summary>
+    /// Wie lange ein einzelner Modellaufruf bei Ollama dauern darf (Sekunden, 0 = unbegrenzt). Große lokale Modelle
+    /// brauchen mit viel Kontext deutlich länger als die früher fest eingestellten 5 Minuten.
+    /// </summary>
+    public int OllamaTimeoutSeconds { get; init; } = DefaultOllamaTimeoutSeconds;
+
+    public const int DefaultOllamaTimeoutSeconds = 300;
+    public const int MaxOllamaTimeoutSeconds = 7200;
+
+    /// <summary>Timeout für einen Ollama-Aufruf; null = unbegrenzt.</summary>
+    public TimeSpan? OllamaTimeout => OllamaTimeoutSeconds <= 0 ? null : TimeSpan.FromSeconds(Math.Min(OllamaTimeoutSeconds, MaxOllamaTimeoutSeconds));
     public string? OpenRouterModel { get; init; }
 
     /// <summary>Der Benutzer hat bestätigt, dass Pfade und Dateiinhalte an OpenRouter gehen dürfen.</summary>

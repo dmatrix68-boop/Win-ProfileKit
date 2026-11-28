@@ -21,7 +21,14 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
     private static string ExePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "profilekit.exe");
     private static string Version => typeof(AiCommands).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+    /// <summary>
+    /// Ohne festes Gesamt-Timeout: Ollama-Aufrufe begrenzt <see cref="AiSettings.OllamaTimeoutSeconds"/> je Aufruf,
+    /// alle übrigen Anfragen (OpenRouter, Modelllisten) die Begrenzung in <see cref="SendTimeout"/>.
+    /// </summary>
+    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+
+    /// <summary>Begrenzung für Anfragen ohne eigene Einstellung (wie bisher 5 Minuten).</summary>
+    private static readonly TimeSpan SendTimeout = TimeSpan.FromMinutes(5);
 
     // ------------------------------------------------------------------- mcp
 
@@ -94,8 +101,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var provider = args.Get("provider") ?? AiProviders.OpenRouter;
         IReadOnlyList<ModelCatalog.ModelInfo> models = provider switch
         {
-            AiProviders.Ollama => ModelCatalog.OllamaAsync(Http, settings.OllamaUrl, CancellationToken.None).GetAwaiter().GetResult(),
-            AiProviders.OpenRouter => ModelCatalog.OpenRouterAsync(Http, CancellationToken.None).GetAwaiter().GetResult(),
+            AiProviders.Ollama => ModelCatalog.OllamaAsync(Http, settings.OllamaUrl, new CancellationTokenSource(SendTimeout).Token).GetAwaiter().GetResult(),
+            AiProviders.OpenRouter => ModelCatalog.OpenRouterAsync(Http, new CancellationTokenSource(SendTimeout).Token).GetAwaiter().GetResult(),
             _ => throw new CliException("--provider ollama | openrouter"),
         };
         var filter = args.Get("filter");
@@ -118,6 +125,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         }
         if (args.Get("ollama-url") is { } url) s = s with { OllamaUrl = url };
         if (args.Get("ollama-model") is { } om) s = s with { OllamaModel = om };
+        if (args.Get("ollama-timeout") is { } ot)
+        {
+            if (!int.TryParse(ot, out var seconds) || seconds < 0)
+                throw new CliException("--ollama-timeout <Sekunden> (0 = unbegrenzt)");
+            s = s with { OllamaTimeoutSeconds = Math.Min(seconds, AiSettings.MaxOllamaTimeoutSeconds) };
+        }
         if (args.Get("openrouter-model") is { } orm) s = s with { OpenRouterModel = orm };
         if (args.Get("max-steps") is { } ms && int.TryParse(ms, out var steps)) s = s with { MaxSteps = Math.Clamp(steps, 5, 100) };
         if (args.Has("accept-cloud")) s = s with { OpenRouterConsent = true };
@@ -275,8 +288,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         {
             using var user = UserTarget.OpenCurrent();
             IChatClient client = choice.Provider == AiProviders.Ollama
-                ? OpenAiCompatibleChatClient.ForOllama(Http, session.Settings.OllamaUrl, choice.Model!)
-                : OpenAiCompatibleChatClient.ForOpenRouter(Http, session.OpenRouterKey!, choice.Model!);
+                ? OpenAiCompatibleChatClient.ForOllama(Http, session.Settings.OllamaUrl, choice.Model!, session.Settings.OllamaTimeout)
+                : OpenAiCompatibleChatClient.ForOpenRouter(Http, session.OpenRouterKey!, choice.Model!, SendTimeout);
             var context = CreateContext(user, client.Name);
             var runner = new AgentRunner(client, AgentTools.Create(context), context)
             {

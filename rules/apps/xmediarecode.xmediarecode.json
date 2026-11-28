@@ -1,0 +1,22 @@
+{
+  "id": "xmediarecode.xmediarecode",
+  "displayName": "XMedia Recode",
+  "wingetId": "XMediaRecode.XMediaRecode",
+  "files": [
+    {
+      "path": "%APPDATA%\\XMedia Recode"
+    },
+    {
+      "path": "%PROGRAMDATA%\\XMedia Recode"
+    }
+  ],
+  "excludes": [
+    "xmr.log\\**",
+    "*.log"
+  ],
+  "processes": [
+    "XMedia Recode"
+  ],
+  "origin": "Catalog",
+  "notes": "XMediaRecode.json (Voreinstellungen, Codec-Parameter, Fenster, Pfade) und Fav.ini in %APPDATA%\\XMedia Recode (ältere/32-Bit-Version) bzw. %PROGRAMDATA%\\XMedia Recode (64-Bit-Version). Logs ausgeschlossen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

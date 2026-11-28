@@ -1,0 +1,31 @@
+{
+  "id": "microsoft.powershell",
+  "displayName": "Microsoft PowerShell (pwsh 7)",
+  "wingetId": "Microsoft.PowerShell",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\Documents\\PowerShell"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\PowerShell\\PowerShellGet"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Microsoft\\PowerShell",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*history*",
+    "*.log",
+    "Modules\\**"
+  ],
+  "processes": [
+    "pwsh",
+    "powershell"
+  ],
+  "origin": "Catalog",
+  "notes": "Profile und Skripte in %USERPROFILE%\\Documents\\PowerShell, registrierte Paketquellen (PSRepositories.xml) und die Ausführungsrichtlinie des Benutzers in HKCU\\Software\\Microsoft\\PowerShell. Ausgeschlossen: Verlauf, Logs, installierte Module (werden neu installiert). Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

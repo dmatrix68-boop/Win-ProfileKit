@@ -1,0 +1,22 @@
+{
+  "id": "peterpawlowski.foobar2000",
+  "displayName": "foobar2000",
+  "wingetId": "PeterPawlowski.foobar2000",
+  "files": [
+    {
+      "path": "%APPDATA%\\foobar2000"
+    }
+  ],
+  "excludes": [
+    "crash reports\\**",
+    "component-updates\\**",
+    "index-data\\**",
+    "cddb\\**",
+    "database.dat"
+  ],
+  "processes": [
+    "foobar2000"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\foobar2000: configuration (Kern- und Komponenteneinstellungen), Theme, Playlists, Bibliotheksordner, eigene Komponenten. Ausgeschlossen: Crash-Reports, Komponenten-Updates, Index- und Medienbibliotheks-Datenbank, CDDB-Cache. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

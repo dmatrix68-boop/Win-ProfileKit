@@ -14,8 +14,8 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
 ## Funktionen (Phase 1)
 
 * **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
-  aktuell 30 Programme (u. a. PowerToys, Windows Terminal, Total Commander und WinRAR inkl.
-  Keyfile, Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk) und Windows-Module
+  aktuell 101 Programme (u. a. PowerToys, Windows Terminal, Total Commander und WinRAR inkl.
+  Keyfile, Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat, calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module
   für Maus, Design, Zwischenablageverlauf, Explorer und Taskleiste. Noch offene Programme:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
 * **Erfassen** vom aktuellen oder einem anderen Benutzer; Pfade werden neutral gespeichert

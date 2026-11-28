@@ -1,0 +1,35 @@
+{
+  "id": "nlitesoft.ntlite",
+  "displayName": "NTLite",
+  "wingetId": "Nlitesoft.NTLite",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\NTLite\\settings.xml"
+    },
+    {
+      "path": "%PROGRAMFILES%\\NTLite\\license.dat",
+      "kind": "Keyfile"
+    },
+    {
+      "path": "%PROGRAMFILES%\\NTLite\\Presets"
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "cache.db"
+  ],
+  "redact": [
+    {
+      "file": "settings.xml",
+      "xml": [
+        "//*[local-name()='LicenseKey']"
+      ]
+    }
+  ],
+  "processes": [
+    "NTLite",
+    "NTLCLI"
+  ],
+  "origin": "Catalog",
+  "notes": "Portable Installation in %PROGRAMFILES%\\NTLite: settings.xml (Sprache, Fenster, Abfragen) und eigene Presets. Der LicenseKey in settings.xml wird entfernt, die Lizenzdatei license.dat neben dem Programm als Keyfile übernommen. Ausgeschlossen: Cache. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

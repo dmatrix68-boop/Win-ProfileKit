@@ -1,0 +1,44 @@
+{
+  "id": "google.geminidesktop",
+  "displayName": "Gemini",
+  "wingetId": "Google.GeminiDesktop",
+  "files": [
+    {
+      "path": "%APPDATA%\\gemini"
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "Code Cache\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "GPUCache\\**",
+    "GPUPersistentCache\\**",
+    "GrShaderCache\\**",
+    "ShaderCache\\**",
+    "Shared Dictionary\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "blob_storage\\**",
+    "Local Storage\\**",
+    "Extension State\\**",
+    "flags\\**",
+    "declarative_performance_observer.db",
+    "declarative_performance_observer.db-journal",
+    "Local State"
+  ],
+  "redact": [
+    {
+      "file": "settings.json",
+      "json": [
+        "localDeviceId"
+      ]
+    }
+  ],
+  "processes": [
+    "Gemini",
+    "GeminiAppLauncher"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\gemini: settings.json (Tastenkürzel, Autostart, Minichat) und Preferences (Rechtschreibung). Entfernt: Geräte-ID. Ausgeschlossen: Caches, Cookies, Local/Session Storage (Chats), Local State. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

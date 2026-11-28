@@ -1,0 +1,15 @@
+{
+  "id": "wisecleaner.wisememoryoptimizer",
+  "displayName": "Wise Memory Optimizer",
+  "wingetId": "WiseCleaner.WiseMemoryOptimizer",
+  "files": [
+    {
+      "path": "%APPDATA%\\Wise Memory Optimzer"
+    }
+  ],
+  "processes": [
+    "WiseMemoryOptimzer"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\Wise Memory Optimzer\\MemoryConfig.ini (Sprache, automatische Optimierung, Autostart, Dunkelmodus, Fenster; Ordnername vom Hersteller so geschrieben). Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

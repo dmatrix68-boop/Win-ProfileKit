@@ -1,0 +1,60 @@
+{
+  "id": "techsmith.camtasia",
+  "displayName": "Camtasia",
+  "wingetId": "TechSmith.Camtasia",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\TechSmith\\Camtasia"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\TechSmith\\Camtasia Studio\\License",
+      "kind": "Keyfile"
+    },
+    {
+      "path": "%APPDATA%\\Techsmith\\features.json"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\TechSmith\\Camtasia",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\TechSmith\\Features\\CamtasiaEditor",
+      "values": [],
+      "recurse": false
+    },
+    {
+      "key": "HKCU\\Software\\TechSmith\\Features\\CamtasiaRecorder",
+      "values": [],
+      "recurse": false
+    },
+    {
+      "key": "HKCU\\Software\\TechSmith\\TSC2\\CamtasiaRecorder.exe",
+      "values": [],
+      "recurse": false
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "Logs\\**",
+    "*Cache*\\**",
+    "Cache\\**",
+    "Thumbnails\\**",
+    "CrashReports\\**",
+    "Crash*\\**",
+    "EBWebView\\**",
+    "WebView2\\**",
+    "Revulytics\\**",
+    "*.sinfo",
+    "*.cache",
+    "*.tmp"
+  ],
+  "processes": [
+    "CamtasiaStudio",
+    "CamtasiaRecorder"
+  ],
+  "origin": "Catalog",
+  "notes": "Registry HKCU\\Software\\TechSmith\\Camtasia (Editor, Recorder, PowerPoint-Add-in, Export, Fenster), Feature-Flags (features.json und Features-Schlüssel), Recorder-Codec. %LOCALAPPDATA%\\TechSmith\\Camtasia: Tastenkürzel, Export-Presets, Vorlagen, Effekte (inkl. Medien, daher groß). Lizenz: *.lic im License-Ordner als Keyfile; Fingerprint-/Cache-Dateien und Logs ausgeschlossen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen; Ausschlüsse im Katalog ergänzt."
+}

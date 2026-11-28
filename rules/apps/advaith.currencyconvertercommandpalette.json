@@ -1,0 +1,28 @@
+{
+  "id": "advaith.currencyconvertercommandpalette",
+  "displayName": "Currency Converter for Command Palette",
+  "wingetId": "advaith.CurrencyConverterCommandPalette",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\AdvaithAJ.CurrencyConverterforCommandPalette_v0yv46xh6p59a\\RoamingState"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\AdvaithAJ.CurrencyConverterforCommandPalette_v0yv46xh6p59a\\Settings\\settings.dat"
+    }
+  ],
+  "excludes": [
+    "AC\\**",
+    "LocalCache\\**",
+    "SystemAppData\\**",
+    "TempState\\**",
+    "AppData\\**",
+    "LocalState\\**",
+    "Settings\\*.LOG*",
+    "Settings\\roaming.lock"
+  ],
+  "processes": [
+    "CurrencyConverterExtension"
+  ],
+  "origin": "Catalog",
+  "notes": "Erweiterung für die Befehlspalette (MSIX). RoamingState\\currency_alias.json enthält die eigenen Währungs-Aliase, Settings\\settings.dat den App-Zustand. Caches und Protokolle der Settings-Datenbank ausgeschlossen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

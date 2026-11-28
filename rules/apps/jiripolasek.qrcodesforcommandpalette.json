@@ -1,0 +1,23 @@
+{
+  "id": "jiripolasek.qrcodesforcommandpalette",
+  "displayName": "QRCodes for Command Palette",
+  "wingetId": "JiriPolasek.QRCodesforCommandPalette",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\JiriPolasek.QRCodesforCommandPalette_15b1mzc2p8w76\\Settings"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\JiriPolasek.QRCodesforCommandPalette_15b1mzc2p8w76\\LocalCache\\Local\\QRCodesExtension"
+    }
+  ],
+  "excludes": [
+    "*.LOG1",
+    "*.LOG2",
+    "roaming.lock"
+  ],
+  "processes": [
+    "JPSoftworks.QRCodesExtension"
+  ],
+  "origin": "Catalog",
+  "notes": "Erweiterung für die Befehlspalette (MSIX). Settings\\settings.dat und LocalCache\\Local\\QRCodesExtension (eigene QR-Codes mit Vorschaubildern). Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

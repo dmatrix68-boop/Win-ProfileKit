@@ -1,0 +1,23 @@
+{
+  "id": "cryptomator.cryptomator",
+  "displayName": "Cryptomator",
+  "wingetId": "Cryptomator.Cryptomator",
+  "files": [
+    {
+      "path": "%APPDATA%\\Cryptomator\\settings.json"
+    }
+  ],
+  "redact": [
+    {
+      "file": "settings.json",
+      "json": [
+        "licenseKey"
+      ]
+    }
+  ],
+  "processes": [
+    "Cryptomator"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\Cryptomator\\settings.json (Tresorliste mit Pfaden/Laufwerksbuchstaben, Design, Tray, Mount-Anbieter, Fenster). licenseKey (Supporter-Zertifikat mit E-Mail) wird entfernt. Nicht übernommen: keychain.json und windowsHelloKeychain.json (DPAPI-verschlüsselte Tresorkennwörter), Logs. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

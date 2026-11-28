@@ -1,0 +1,16 @@
+{
+  "id": "smartmontools.smartmontools",
+  "displayName": "smartmontools",
+  "wingetId": "smartmontools.smartmontools",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\smartmontools\\bin\\smartd.conf"
+    }
+  ],
+  "processes": [
+    "smartd",
+    "smartctl"
+  ],
+  "origin": "Catalog",
+  "notes": "Einzige Konfiguration %PROGRAMFILES%\\smartmontools\\bin\\smartd.conf. Eine smartd_mailer.conf.ps1 mit SMTP-Zugangsdaten wird nicht übernommen. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

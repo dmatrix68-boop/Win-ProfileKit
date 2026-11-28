@@ -1,0 +1,29 @@
+{
+  "id": "codingwonderssoftware.dismtools.preview",
+  "displayName": "DISMTools Preview",
+  "wingetId": "CodingWondersSoftware.DISMTools.Preview",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\DISMTools\\Preview\\settings.ini"
+    },
+    {
+      "path": "%PROGRAMFILES%\\DISMTools\\Preview\\userdata"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\DISMTools\\Preview",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "logs\\**"
+  ],
+  "processes": [
+    "DISMTools"
+  ],
+  "origin": "Catalog",
+  "notes": "DISMTools (Preview) speichert in settings.ini im Programmordner (primär, wenn SaveOnSettingsIni=1; enthält u. a. die Sprache) und gespiegelt in HKCU\\Software\\DISMTools\\Preview. userdata: eigene Themes und Skripte. Schreiben in %PROGRAMFILES% braucht Adminrechte. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

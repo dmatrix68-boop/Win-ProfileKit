@@ -1,0 +1,36 @@
+{
+  "id": "raspberrypifoundation.raspberrypiimager",
+  "displayName": "Raspberry Pi Imager",
+  "wingetId": "RaspberryPiFoundation.RaspberryPiImager",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Raspberry Pi\\Imager",
+      "values": [
+        "beep",
+        "eject",
+        "telemetry",
+        "x",
+        "y"
+      ],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Raspberry Pi\\Imager\\imagecustomization",
+      "values": [
+        "keyboardLayout",
+        "sshEnabled",
+        "sshUserName",
+        "timezone",
+        "wifiCountry",
+        "wifiSSID"
+      ],
+      "recurse": true
+    }
+  ],
+  "processes": [
+    "rpi-imager",
+    "rpi-imager-callback-relay"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in HKCU\\Software\\Raspberry Pi\\Imager (Ton, Auswerfen, Telemetrie, Fenster) und imagecustomization (Tastatur, SSH, WLAN-Land/SSID, Zeitzone). Die Werte sshUserPassword und wifiPassword werden bewusst nicht übernommen (nur einzeln genannte Werte). Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

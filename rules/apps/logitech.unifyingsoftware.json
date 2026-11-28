@@ -1,0 +1,15 @@
+{
+  "id": "logitech.unifyingsoftware",
+  "displayName": "Logitech Unifying Software",
+  "wingetId": "Logitech.UnifyingSoftware",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Logitech\\Unifying"
+    }
+  ],
+  "processes": [
+    "DJCUHost"
+  ],
+  "origin": "Catalog",
+  "notes": "Nur HKCU\\Software\\Logitech\\Unifying (DisablePopupMode). Updater-Zustände der Unify*-Komponenten und HKLM-Installationsdaten bleiben draußen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

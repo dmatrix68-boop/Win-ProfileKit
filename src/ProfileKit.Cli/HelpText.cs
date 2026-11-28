@@ -53,7 +53,7 @@ internal static class HelpText
           ai reject <id>|all              Vorschlag(e) verwerfen
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           verfügbare Modelle (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--openrouter-model …]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
                 [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai key set [--stdin] | ai key remove
                                           OpenRouter-Key in der Anmeldeinformationsverwaltung
@@ -116,7 +116,7 @@ internal static class HelpText
           ai reject <id>|all              discard proposal(s)
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           available models (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--openrouter-model …]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
                 [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai key set [--stdin] | ai key remove
                                           OpenRouter key in Windows Credential Manager

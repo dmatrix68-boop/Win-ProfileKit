@@ -1,0 +1,21 @@
+{
+  "id": "descript.descript",
+  "displayName": "Descript",
+  "wingetId": "Descript.Descript",
+  "files": [
+    {
+      "path": "%APPDATA%\\Descript\\Preferences"
+    },
+    {
+      "path": "%APPDATA%\\Descript\\config.json"
+    },
+    {
+      "path": "%APPDATA%\\Descript\\Settings"
+    }
+  ],
+  "processes": [
+    "Descript"
+  ],
+  "origin": "Catalog",
+  "notes": "Fast alles liegt im Descript-Konto und kommt nach der Anmeldung zurück. Lokal nur %APPDATA%\\Descript\\Preferences (Rechtschreibsprachen), config.json und Settings. Nicht übernommen: Kontodaten/Projekt-Cache, Cookies, Local State, Caches. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}
