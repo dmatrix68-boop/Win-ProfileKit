@@ -259,7 +259,7 @@ $uncShare = Join-Path $Work 'uncshare'
 # Lebender HKLM-Schlüssel, der NICHT ins Profil darf (fremder Rechner, SOFTWARE dort gesperrt)
 reg add "HKLM\SOFTWARE\ProfileKitSmokeHKLM" /v Mode /d "eigener-rechner" /f | Out-Null
 & $Exe collect --remote '\\localhost\C$' --user $user --out $uncShare --only smoke.test --rules $rules --lang de 2>&1 | Tee-Object -Variable uncLog | Out-Host
-Assert-True ($LASTEXITCODE -in 0, 2) "Netzwerkquelle \\localhost\C$: Exitcode $LASTEXITCODE"
+Assert-True ($LASTEXITCODE -in 0, 2) "Netzwerkquelle \\localhost\C`$: Exitcode $LASTEXITCODE"
 $uncProfile = Get-ChildItem $uncShare -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($uncProfile) {
     $uncManifest = Get-Content (Join-Path $uncProfile.FullName 'profile.json') -Raw | ConvertFrom-Json
