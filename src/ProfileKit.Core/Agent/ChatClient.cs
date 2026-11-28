@@ -14,7 +14,14 @@ public sealed record ChatMessage(string Role, string? Content, IReadOnlyList<Too
     public static ChatMessage Tool(string callId, string text) => new("tool", text, ToolCallId: callId);
 }
 
-public sealed record ChatResponse(string? Content, IReadOnlyList<ToolCall> ToolCalls, string? FinishReason = null);
+public sealed record ChatResponse(string? Content, IReadOnlyList<ToolCall> ToolCalls, string? FinishReason = null)
+{
+    /// <summary>Token-Verbrauch laut Antwort (<c>usage</c>), falls gemeldet.</summary>
+    public TokenUsage? Usage { get; init; }
+
+    /// <summary>Gemessene Antwortzeit des Modells.</summary>
+    public TimeSpan Elapsed { get; init; }
+}
 
 /// <summary>Chat-Modell mit Tool-Calling.</summary>
 public interface IChatClient
@@ -34,9 +41,11 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
 
     private readonly HttpClient _http;
     private readonly Uri _baseUrl;
+    private readonly bool _requestUsage;
 
-    public OpenAiCompatibleChatClient(HttpClient http, string baseUrl, string model, string? apiKey, string name)
+    public OpenAiCompatibleChatClient(HttpClient http, string baseUrl, string model, string? apiKey, string name, bool requestUsageAccounting = false)
     {
+        _requestUsage = requestUsageAccounting;
         _http = http;
         _baseUrl = new Uri(baseUrl.TrimEnd('/') + "/");
         Model = model;
@@ -52,11 +61,14 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
         new(http, (url ?? OllamaDefaultUrl).TrimEnd('/') + "/v1", model, apiKey: null, name: "ollama:" + model);
 
     public static OpenAiCompatibleChatClient ForOpenRouter(HttpClient http, string apiKey, string model) =>
-        new(http, OpenRouterUrl, model, apiKey, name: "openrouter:" + model);
+        new(http, OpenRouterUrl, model, apiKey, name: "openrouter:" + model, requestUsageAccounting: true);
 
     public async Task<ChatResponse> CompleteAsync(IReadOnlyList<ChatMessage> messages, IReadOnlyList<AgentTool> tools, CancellationToken ct)
     {
         var body = BuildRequest(Model, messages, tools);
+        // OpenRouter: Kosten und Token-Details in der Antwort mitliefern
+        if (_requestUsage) body["usage"] = new JsonObject { ["include"] = true };
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_baseUrl, "chat/completions"))
         {
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
@@ -68,7 +80,7 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
         var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException($"{Name}: HTTP {(int)response.StatusCode} – {Shorten(text)}");
-        return ParseResponse(text);
+        return ParseResponse(text) with { Elapsed = watch.Elapsed };
     }
 
     public static JsonObject BuildRequest(string model, IReadOnlyList<ChatMessage> messages, IReadOnlyList<AgentTool> tools)
@@ -135,7 +147,23 @@ public sealed class OpenAiCompatibleChatClient : IChatClient
             }
         }
         var finish = choice.TryGetProperty("finish_reason", out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null;
-        return new ChatResponse(content, calls, finish);
+        return new ChatResponse(content, calls, finish) { Usage = ParseUsage(root) };
+    }
+
+    /// <summary>
+    /// <c>usage</c> der OpenAI-kompatiblen Antwort: prompt/completion_tokens, ggf. <c>prompt_tokens_details.cached_tokens</c>
+    /// und bei OpenRouter <c>cost</c> (USD).
+    /// </summary>
+    public static TokenUsage? ParseUsage(JsonElement root)
+    {
+        if (!root.TryGetProperty("usage", out var u) || u.ValueKind != JsonValueKind.Object) return null;
+        static long Long(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) ? n : 0;
+        var prompt = Long(u, "prompt_tokens");
+        var completion = Long(u, "completion_tokens");
+        var cached = u.TryGetProperty("prompt_tokens_details", out var d) && d.ValueKind == JsonValueKind.Object ? Long(d, "cached_tokens") : 0;
+        decimal? cost = u.TryGetProperty("cost", out var c) && c.ValueKind == JsonValueKind.Number && c.TryGetDecimal(out var dc) ? dc : null;
+        return prompt + completion == 0 && cost is null ? null : new TokenUsage(prompt, completion, cached, cost);
     }
 
     private static string Shorten(string s) => s.Length <= 400 ? s : s[..400] + "…";

@@ -277,6 +277,14 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   Letzteres läuft in der Microsoft-Cloud, bietet keine lokale Kommandozeile und bindet MCP-Server nur als
   aus dem Internet erreichbaren Dienst (Copilot Studio) ein – den lokalen, nur lesenden stdio-Server
   dafür ins Netz zu stellen, ist ausgeschlossen.
+* Kennzahlen: Nach jedem Modellaufruf (Ollama, OpenRouter) Kontext- und Ausgabe-Token sowie ≈ Token/s
+  (Ausgabe-Token geteilt durch die gemessene Antwortzeit, bei Ollama inkl. Einlesen des Kontexts); am Ende
+  jedes Laufs eine Statistik (Modell-/Werkzeugaufrufe, Token, Cache, größter Kontext, Geschwindigkeit,
+  Modellzeit, Gesamtdauer, Kosten), im Stapelmodus zusätzlich die Summe. Quellen: `usage` der Chat-API
+  (OpenRouter mit `usage.include` für Kosten), Claude Code `--output-format stream-json`
+  (Token, Kosten, API-Dauer), Codex `exec --json` (Token je Runde). Die Copilot CLI meldet ihren Verbrauch
+  selbst als Text; dort nur die Dauer. Die Oberfläche zeigt die laufenden Werte in der Statuszeile
+  (CLI-Zeilen `##status …`, nur mit `PROFILEKIT_STATUS=1`).
 * Oberfläche: Die KI-Stufe wird auf der Seite „KI-Suche“ gewählt (mit Zustand je Stufe) und gilt sofort als
   Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste; angekreuzte Programme
   gehen per `--only` in den Stapellauf (offene Vorschläge zusätzlich mit `--retry`).

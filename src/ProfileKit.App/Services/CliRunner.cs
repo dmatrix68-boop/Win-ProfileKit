@@ -35,6 +35,8 @@ public sealed class CliRunner
             WorkingDirectory = AppPaths.Home,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        // Laufende Kennzahlen (z. B. Token/s) als „##status …“-Zeilen für die Statuszeile
+        psi.Environment["PROFILEKIT_STATUS"] = "1";
 
         Line?.Invoke("> profilekit " + string.Join(' ', args.Select(Quote)), false);
         var process = Process.Start(psi) ?? throw new InvalidOperationException("profilekit.exe konnte nicht gestartet werden.");

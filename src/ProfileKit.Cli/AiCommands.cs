@@ -190,6 +190,7 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         if (s is null) return ExitCodes.Partial;
 
         var results = new List<(BatchItem Item, string Outcome, bool Ok)>();
+        RunStats? total = null;
         for (var i = 0; i < todo.Count; i++)
         {
             var item = todo[i];
@@ -197,7 +198,13 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             Console.WriteLine(T("batch-item", i + 1, todo.Count, item.Package.Name));
             try
             {
+                LastStats = null;
                 var fresh = DiscoverOne(s, item.Package.Name, item.Package.WingetId, item.ModuleId);
+                if (LastStats is { } runStats)
+                {
+                    if (total is null) { total = new RunStats { Runs = 0 }; }
+                    total.Add(runStats);
+                }
                 foreach (var p in fresh) PrintProposal(p, brief: true);
                 results.Add(fresh.Count > 0 ? (item, T("batch-ok", string.Join(", ", fresh.Select(p => p.Rule.Id))), true) : (item, T("ai-no-proposal"), false));
             }
@@ -211,6 +218,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         Console.WriteLine();
         Console.WriteLine(T("batch-summary", results.Count(r => r.Ok), results.Count));
         foreach (var (item, outcome, ok) in results) Console.WriteLine($"  {(ok ? "✓" : "✗")} {item.ModuleId,-24} {outcome}");
+        if (total is { Runs: > 1 })
+        {
+            Console.WriteLine();
+            foreach (var line in total.Summary(T("stats-batch"))) Console.WriteLine(line);
+            Status(total.StatusLine());
+        }
         Console.WriteLine(T("batch-next"));
         return results.All(r => r.Ok) ? ExitCodes.Ok : ExitCodes.Partial;
     }
@@ -249,13 +262,13 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var language = Language;
         var choice = session.Choice;
 
+        RunStats stats;
         if (AiProviders.IsAgentCli(choice.Provider))
         {
             var runner = AgentCliRunner.For(choice.Provider, ExePath);
             var prompt = Prompts.System(language) + "\n\n" + Prompts.DiscoverTask(program, wingetId, moduleId, language);
-            var (code, output) = runner.Run(prompt, choice.Model);
-            Console.WriteLine();
-            Console.WriteLine(output.Trim());
+            int code;
+            (code, stats) = runner.Run(prompt, choice.Model, PrintEvent, line => Console.WriteLine(line));
             if (code != 0) Console.Error.WriteLine(T("warning", $"{runner.DisplayName}: exit code {code}"));
         }
         else
@@ -270,14 +283,24 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
                 MaxSteps = session.Settings.MaxSteps,
                 OnToolCall = (tool, arguments, error) =>
                     Console.WriteLine(T("ai-tool", tool, Shorten(arguments)) + (error ? "  ✗" : "")),
+                OnModelCall = (step, response, sofar) =>
+                {
+                    Console.WriteLine(RunStats.StepLine(step, response.Usage, response.Elapsed));
+                    Status(sofar.StatusLine());
+                },
             };
             var result = runner.RunAsync(Prompts.System(language), Prompts.DiscoverTask(program, wingetId, moduleId, language), CancellationToken.None)
                 .GetAwaiter().GetResult();
             Console.WriteLine();
             if (!string.IsNullOrWhiteSpace(result.Summary)) Console.WriteLine(result.Summary.Trim());
             if (result.HitStepLimit) Console.Error.WriteLine(T("warning", T("ai-steplimit", result.Steps)));
+            stats = result.Stats;
         }
 
+        Console.WriteLine();
+        foreach (var line in stats.Summary(choice.Provider + (choice.Model is null ? "" : " · " + choice.Model))) Console.WriteLine(line);
+        Status(stats.StatusLine());
+        LastStats = stats;
         return Proposals.List().Where(p => p.CreatedUtc >= started).ToList();
     }
 
@@ -347,6 +370,27 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
     }
 
     // --------------------------------------------------------------- helpers
+
+    /// <summary>Statistik des letzten <see cref="DiscoverOne"/> (für die Summe im Stapelmodus).</summary>
+    private RunStats? LastStats { get; set; }
+
+    /// <summary>Die Oberfläche setzt PROFILEKIT_STATUS=1 und zeigt „##status …“-Zeilen in ihrer Statuszeile statt im Protokoll.</summary>
+    private static readonly bool StatusLines = Environment.GetEnvironmentVariable("PROFILEKIT_STATUS") == "1";
+
+    private static void Status(string text)
+    {
+        if (StatusLines) Console.WriteLine("##status " + text);
+    }
+
+    /// <summary>Ereignis einer KI-Kommandozeile ausgeben (Text, Werkzeug, Shell-Befehl, Fehler) und die Statuszeile nachführen.</summary>
+    private static void PrintEvent(AgentEvent ev, RunStats stats)
+    {
+        if (ev.Tool is not null) Console.WriteLine(T("ai-tool", ev.Tool, Shorten(ev.ToolArguments ?? "")));
+        if (ev.Command is not null) Console.WriteLine("  $ " + ev.Command);
+        if (!string.IsNullOrWhiteSpace(ev.Text)) Console.WriteLine(ev.Text.Trim());
+        if (ev.Error is not null) Console.Error.WriteLine(T("error", ev.Error));
+        if (ev.StatsChanged) Status(stats.StatusLine());
+    }
 
     private AgentContext CreateContext(UserTarget user, string agentName)
     {

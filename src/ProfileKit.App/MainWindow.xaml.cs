@@ -24,7 +24,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += AppWindow_Changed;
         Closed += (_, _) => SavePlacement();
         AdminBar.IsOpen = !Elevation.IsAdministrator();
-        _runner.Line += (line, isError) => DispatcherQueue.TryEnqueue(() => AppendLog(isError ? "! " + line : line));
+        _runner.Line += (line, isError) => DispatcherQueue.TryEnqueue(() => OnCliLine(line, isError));
         Nav.SelectedItem = Nav.MenuItems[0];
     }
 
@@ -95,10 +95,12 @@ public sealed partial class MainWindow : Window
         BusyRing.IsActive = true;
         CancelButton.IsEnabled = true;
         StatusText.Text = Localizer.T("ui-running");
+        _liveStatus = null;
         try
         {
             var code = await _runner.RunAsync(all, stdin);
-            StatusText.Text = Localizer.T("ui-done", code);
+            // letzte Kennzahlen stehen lassen, bis der nächste Lauf beginnt
+            StatusText.Text = Localizer.T("ui-done", code) + (_liveStatus is null ? string.Empty : "  ·  " + _liveStatus);
             AppendLog(Localizer.T("ui-done", code));
             AppendLog(string.Empty);
             return code;
@@ -114,6 +116,21 @@ public sealed partial class MainWindow : Window
             BusyRing.IsActive = false;
             CancelButton.IsEnabled = false;
         }
+    }
+
+    private const string StatusPrefix = "##status ";
+    private string? _liveStatus;
+
+    /// <summary>„##status …“ von der CLI (Token/s, Schritte) geht in die Statuszeile, alles andere ins Protokoll.</summary>
+    private void OnCliLine(string line, bool isError)
+    {
+        if (!isError && line.StartsWith(StatusPrefix, StringComparison.Ordinal))
+        {
+            _liveStatus = line[StatusPrefix.Length..].Trim();
+            if (_runner.IsRunning) StatusText.Text = Localizer.T("ui-running") + "  ·  " + _liveStatus;
+            return;
+        }
+        AppendLog(isError ? "! " + line : line);
     }
 
     public void AppendLog(string line)

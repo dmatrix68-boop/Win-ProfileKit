@@ -168,8 +168,14 @@ public abstract class AgentCliRunner(string executable, string profileKitExe)
     /// <summary>Name für Meldungen, z. B. „Claude Code“.</summary>
     public abstract string DisplayName { get; }
 
-    /// <summary>Startet die Anwendung und liefert Exitcode und Textausgabe.</summary>
-    public abstract (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null);
+    /// <summary>
+    /// Startet die Anwendung. <paramref name="onEvent"/> erhält ausgewertete Ereignisse (Text, Werkzeuge, Statistik),
+    /// <paramref name="onRaw"/> alle übrigen Zeilen. Liefert Exitcode und Statistik des Laufs.
+    /// </summary>
+    public abstract (int ExitCode, RunStats Stats) Run(string prompt, string? model, Action<AgentEvent, RunStats> onEvent, Action<string> onRaw);
+
+    /// <summary>Wertet eine Zeile der Standardausgabe aus; null = unverändert ausgeben.</summary>
+    protected virtual AgentEvent? ParseLine(string line, RunStats stats) => null;
 
     public static AgentCliRunner For(string provider, string profileKitExe) => provider switch
     {
@@ -191,8 +197,12 @@ public abstract class AgentCliRunner(string executable, string profileKitExe)
     /// Startet ein Programm ohne Shell. npm-Starter (<c>.cmd</c>) werden möglichst zu <c>node &lt;skript&gt;</c> aufgelöst,
     /// sonst über <c>cmd /d /c</c> gestartet – dann darf kein Argument Zeilenumbrüche enthalten.
     /// </summary>
-    protected (int ExitCode, string Output) Start(IReadOnlyList<string> args, string? stdin, Action<string>? onLine, string? npmPackage = null, string? npmBin = null)
+    protected (int ExitCode, RunStats Stats) Start(IReadOnlyList<string> args, string? stdin, Action<AgentEvent, RunStats> onEvent, Action<string> onRaw,
+        string? npmPackage = null, string? npmBin = null)
     {
+        var stats = new RunStats();
+        var watch = Stopwatch.StartNew();
+        var gate = new object();
         var fileName = Executable;
         var prefix = new List<string>();
         if (Executable.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || Executable.EndsWith(".bat", StringComparison.OrdinalIgnoreCase))
@@ -227,9 +237,16 @@ public abstract class AgentCliRunner(string executable, string profileKitExe)
             foreach (var a in prefix.Concat(args)) psi.ArgumentList.Add(a);
 
             using var process = Process.Start(psi) ?? throw new InvalidOperationException($"{DisplayName} could not be started.");
-            var output = new System.Text.StringBuilder();
-            process.OutputDataReceived += (_, e) => { if (e.Data is null) return; output.AppendLine(e.Data); onLine?.Invoke(e.Data); };
-            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) onLine?.Invoke(e.Data); };
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is null) return;
+                lock (gate)
+                {
+                    if (ParseLine(e.Data, stats) is { } ev) onEvent(ev, stats);
+                    else onRaw(e.Data);
+                }
+            };
+            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (gate) onRaw(e.Data); };
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             if (stdin is not null) process.StandardInput.Write(stdin);
@@ -241,7 +258,8 @@ public abstract class AgentCliRunner(string executable, string profileKitExe)
                 throw new TimeoutException($"{DisplayName} did not finish within {Timeout.TotalMinutes:0} minutes.");
             }
             process.WaitForExit();
-            return (process.ExitCode, output.ToString());
+            if (stats.WallTime == TimeSpan.Zero) stats.WallTime = watch.Elapsed;
+            return (process.ExitCode, stats);
         }
         finally
         {
@@ -294,7 +312,11 @@ public sealed class ClaudeCodeRunner(string claudePath, string profileKitExe) : 
 
     public override string DisplayName => "Claude Code";
 
-    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    private readonly AgentCliOutput.ClaudeState _state = new();
+
+    protected override AgentEvent? ParseLine(string line, RunStats stats) => AgentCliOutput.ParseClaude(line, stats, _state);
+
+    public override (int ExitCode, RunStats Stats) Run(string prompt, string? model, Action<AgentEvent, RunStats> onEvent, Action<string> onRaw)
     {
         var config = WriteTempFile(McpClientConfig.AddServer(null, ProfileKitExe, ["mcp", "--agent", "claude-code"]));
         try
@@ -306,10 +328,13 @@ public sealed class ClaudeCodeRunner(string claudePath, string profileKitExe) : 
                 "--strict-mcp-config",
                 "--allowedTools", string.Join(',', AllowedTools),
                 "--disallowedTools", string.Join(',', DisallowedTools),
+                // laufende Ereignisse mit Werkzeugaufrufen, Token und am Ende Kosten/Dauer
+                "--output-format", "stream-json",
+                "--verbose",
             };
             if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
             // Aufgabe über stdin – keine Probleme mit Anführungszeichen und Längenbegrenzung der Kommandozeile
-            return Start(args, prompt, onLine, "@anthropic-ai/claude-code", "claude");
+            return Start(args, prompt, onEvent, onRaw, "@anthropic-ai/claude-code", "claude");
         }
         finally
         {
@@ -328,13 +353,16 @@ public sealed class CodexRunner(string codexPath, string profileKitExe) : AgentC
 {
     public override string DisplayName => "Codex CLI";
 
-    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    protected override AgentEvent? ParseLine(string line, RunStats stats) => AgentCliOutput.ParseCodex(line, stats);
+
+    public override (int ExitCode, RunStats Stats) Run(string prompt, string? model, Action<AgentEvent, RunStats> onEvent, Action<string> onRaw)
     {
-        var args = new List<string> { "exec", "--skip-git-repo-check", "--sandbox", "read-only" };
+        // --json: Ereignisse als JSON-Zeilen inkl. Token-Verbrauch je Runde
+        var args = new List<string> { "exec", "--json", "--skip-git-repo-check", "--sandbox", "read-only" };
         foreach (var o in McpClientConfig.CodexOverrides(ProfileKitExe, ["mcp", "--agent", "codex"])) { args.Add("-c"); args.Add(o); }
         if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
         args.Add("-");   // Aufgabe von stdin lesen
-        return Start(args, prompt, onLine, "@openai/codex", "codex");
+        return Start(args, prompt, onEvent, onRaw, "@openai/codex", "codex");
     }
 }
 
@@ -347,7 +375,8 @@ public sealed class CopilotCliRunner(string copilotPath, string profileKitExe) :
 {
     public override string DisplayName => "GitHub Copilot CLI";
 
-    public override (int ExitCode, string Output) Run(string prompt, string? model, Action<string>? onLine = null)
+    /// <remarks>Copilot meldet seinen Verbrauch selbst als Text am Ende; der landet unverändert im Protokoll.</remarks>
+    public override (int ExitCode, RunStats Stats) Run(string prompt, string? model, Action<AgentEvent, RunStats> onEvent, Action<string> onRaw)
     {
         var config = WriteTempFile(McpClientConfig.CopilotConfig(ProfileKitExe, ["mcp", "--agent", "copilot"]));
         try
@@ -361,7 +390,7 @@ public sealed class CopilotCliRunner(string copilotPath, string profileKitExe) :
                 "--deny-tool", "write",
             };
             if (!string.IsNullOrEmpty(model)) { args.Add("--model"); args.Add(model); }
-            return Start(args, stdin: null, onLine, "@github/copilot", "copilot");
+            return Start(args, stdin: null, onEvent, onRaw, "@github/copilot", "copilot");
         }
         finally
         {
