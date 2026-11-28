@@ -1,0 +1,26 @@
+{
+  "id": "nvidia.icat",
+  "displayName": "NVIDIA ICAT",
+  "wingetId": "Nvidia.ICAT",
+  "files": [
+    {
+      "path": "%APPDATA%\\icat"
+    }
+  ],
+  "excludes": [
+    "Network\\**",
+    "Local State",
+    ".updaterId",
+    "blob_storage\\**",
+    "shared_proto_db\\**",
+    "VideoDecodeStats\\**",
+    "temp_files\\**",
+    "error_logs\\**",
+    "Session Storage\\**"
+  ],
+  "processes": [
+    "ICAT"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\icat: Preferences und Local Storage. Ausgeschlossen: Cookies (Network), Local State, Updater-ID, Caches, Fehlerprotokolle. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

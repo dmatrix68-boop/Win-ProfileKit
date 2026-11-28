@@ -1,0 +1,43 @@
+{
+  "id": "github.copilot",
+  "displayName": "GitHub Copilot CLI",
+  "wingetId": "GitHub.Copilot",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\.copilot"
+    }
+  ],
+  "excludes": [
+    "data.db",
+    "data.db-shm",
+    "data.db-wal",
+    "data.db.open-lock",
+    "session-store.db",
+    "session-store.db-shm",
+    "session-store.db-wal",
+    "session-state\\**",
+    "logs\\**",
+    "media-cache\\**",
+    "repo-metadata-cache.db",
+    "repo-metadata-cache.db-shm",
+    "repo-metadata-cache.db-wal",
+    "run\\**",
+    "canvas-catalog-probe\\**",
+    "*.lock"
+  ],
+  "redact": [
+    {
+      "file": "config.json",
+      "json": [
+        "**.*token*",
+        "**.*Token*",
+        "**.*secret*"
+      ]
+    }
+  ],
+  "processes": [
+    "copilot"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %USERPROFILE%\\.copilot: settings.json (Marketplaces, aktivierte Plugins), config.json (vertrauenswürdige Ordner), installierte Plugins/Erweiterungen. Vorsorglich entfernt: Felder mit token in config.json. Ausgeschlossen: Chat-/Sitzungsdatenbanken, Logs, Caches, Lock-Dateien. Die Anmeldung erfolgt auf dem Ziel neu. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

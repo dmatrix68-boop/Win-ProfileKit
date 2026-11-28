@@ -1,0 +1,30 @@
+{
+  "id": "amazon.games",
+  "displayName": "Amazon Games",
+  "wingetId": "Amazon.Games",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Amazon Games\\Data\\Global.settings"
+    }
+  ],
+  "redact": [
+    {
+      "file": "Global.settings",
+      "json": [
+        "Username",
+        "EncryptedPassword",
+        "MachineKey",
+        "PreviousStartupArgs",
+        "IncompatibilityAlertHistory",
+        "HardwareReportCount"
+      ]
+    }
+  ],
+  "processes": [
+    "Amazon Games",
+    "Amazon Games UI",
+    "Amazon Games Services"
+  ],
+  "origin": "Catalog",
+  "notes": "Launcher-Einstellungen in %LOCALAPPDATA%\\Amazon Games\\Data\\Global.settings (JSON: AutoLogin, Schließverhalten, Bildrate, Rendermodus). Entfernt: Benutzername, verschlüsseltes Kennwort, MachineKey und Verlaufsfelder. Nicht übernommen: Spiele-/Berechtigungsdatenbanken, Logs; HKCU\\Software\\Amazon\\Amazon Games enthält nur eine Geräte-ID. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

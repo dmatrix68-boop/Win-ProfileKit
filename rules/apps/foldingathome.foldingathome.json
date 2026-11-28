@@ -1,0 +1,24 @@
+{
+  "id": "foldingathome.foldingathome",
+  "displayName": "Folding@home",
+  "wingetId": "FoldingAtHome.FoldingAtHome",
+  "files": [
+    {
+      "path": "%PROGRAMDATA%\\FAHClient\\config.xml"
+    }
+  ],
+  "redact": [
+    {
+      "file": "config.xml",
+      "xml": [
+        "//passkey"
+      ]
+    }
+  ],
+  "processes": [
+    "FAHClient",
+    "FAHControl"
+  ],
+  "origin": "Catalog",
+  "notes": "Maschinenweite Konfiguration %PROGRAMDATA%\\FAHClient\\config.xml (User, Team, Proxy, Energie, Slots). Der Passkey wird entfernt. Nicht übernommen: automatische Sicherungen (configs), Work-Unit-Datenbank, Logs, Arbeitsdaten. Slots sind an die GPU-Ausstattung gebunden. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

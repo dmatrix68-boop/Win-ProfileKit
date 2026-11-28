@@ -1,0 +1,27 @@
+{
+  "id": "ollama.ollama",
+  "displayName": "Ollama",
+  "wingetId": "Ollama.Ollama",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\.ollama\\config.json"
+    },
+    {
+      "path": "%USERPROFILE%\\.ollama\\onboarding-v1.completed"
+    }
+  ],
+  "excludes": [
+    "cache\\**",
+    "models\\**",
+    "backup\\**",
+    "id_ed25519",
+    "id_ed25519.pub",
+    "history"
+  ],
+  "processes": [
+    "ollama",
+    "ollama app"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %USERPROFILE%\\.ollama\\config.json (Integrationen, letzte Auswahl) und die Onboarding-Markierung. Ausgeschlossen: Modelle (neu laden), Cache, Sicherungen, der SSH-Schlüssel id_ed25519 (privat) und der Befehlsverlauf. Umgebungsvariablen wie OLLAMA_MODELS werden nicht erfasst. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

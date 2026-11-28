@@ -1,0 +1,20 @@
+{
+  "id": "microsoft.coreutils",
+  "displayName": "Coreutils for Windows",
+  "wingetId": "Microsoft.Coreutils",
+  "registry": [
+    {
+      "key": "HKLM\\SOFTWARE\\Microsoft\\coreutils",
+      "values": [
+        "DefaultFind",
+        "DefaultSort"
+      ],
+      "recurse": false
+    }
+  ],
+  "processes": [
+    "coreutils"
+  ],
+  "origin": "Catalog",
+  "notes": "Coreutils for Windows hat nur zwei maschinenweite Einstellungen: DefaultFind und DefaultSort in HKLM\\SOFTWARE\\Microsoft\\coreutils (welche find/sort-Variante Vorrang hat). Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

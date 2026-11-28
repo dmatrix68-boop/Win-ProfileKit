@@ -1,0 +1,18 @@
+{
+  "id": "discord",
+  "displayName": "Discord",
+  "wingetId": "XPDC2RH70K22MN",
+  "files": [
+    {
+      "path": "%APPDATA%\\discord\\settings.json"
+    },
+    {
+      "path": "%APPDATA%\\discord\\quotes.json"
+    }
+  ],
+  "processes": [
+    "Discord"
+  ],
+  "origin": "Catalog",
+  "notes": "Discord (Microsoft-Store-Paket). Nur %APPDATA%\\discord\\settings.json (Fenster, Hintergrund, Audio-Subsystem) und quotes.json. Kontoeinstellungen kommen nach der Anmeldung vom Server; Cookies, Local Storage und Caches bleiben draußen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

@@ -23,6 +23,7 @@ public sealed partial class SettingsPage : Page
         if (ProviderBox.SelectedIndex < 0) ProviderBox.SelectedIndex = 0;
         OllamaUrlBox.Text = s.OllamaUrl ?? string.Empty;
         OllamaModelBox.Text = s.OllamaModel ?? string.Empty;
+        OllamaTimeoutBox.Value = s.OllamaTimeoutSeconds;
         OpenRouterModelBox.Text = s.OpenRouterModel ?? string.Empty;
         MaxStepsBox.Value = s.MaxSteps;
         ConsentSwitch.IsOn = s.OpenRouterConsent;
@@ -54,6 +55,9 @@ public sealed partial class SettingsPage : Page
             Provider = ProviderBox.SelectedItem as string ?? AiProviders.Auto,
             OllamaUrl = N(OllamaUrlBox.Text),
             OllamaModel = N(OllamaModelBox.Text),
+            OllamaTimeoutSeconds = double.IsNaN(OllamaTimeoutBox.Value)
+                ? AiSettings.DefaultOllamaTimeoutSeconds
+                : Math.Clamp((int)OllamaTimeoutBox.Value, 0, AiSettings.MaxOllamaTimeoutSeconds),
             OpenRouterModel = N(OpenRouterModelBox.Text),
             MaxSteps = double.IsNaN(MaxStepsBox.Value) ? 30 : Math.Clamp((int)MaxStepsBox.Value, 5, 100),
             OpenRouterConsent = ConsentSwitch.IsOn,

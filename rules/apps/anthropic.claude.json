@@ -1,0 +1,66 @@
+{
+  "id": "anthropic.claude",
+  "displayName": "Claude (Desktop)",
+  "wingetId": "Anthropic.Claude",
+  "files": [
+    {
+      "path": "%APPDATA%\\Claude\\claude_desktop_config.json"
+    },
+    {
+      "path": "%APPDATA%\\Claude\\config.json"
+    },
+    {
+      "path": "%APPDATA%\\Claude\\window-state.json"
+    },
+    {
+      "path": "%APPDATA%\\Claude\\ccd-session-presets.json"
+    },
+    {
+      "path": "%APPDATA%\\Claude\\Claude Extensions Settings"
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "*.bak",
+    "*.bak-*"
+  ],
+  "redact": [
+    {
+      "file": "config.json",
+      "json": [
+        "oauth:*",
+        "dxt:allowlistCache*",
+        "lastKnownAccountUuid",
+        "bootSideSessions",
+        "sshTransportFlagLastAnswer"
+      ]
+    },
+    {
+      "file": "claude_desktop_config.json",
+      "json": [
+        "preferences.chromeExtension",
+        "preferences.remoteChatFolderGrants",
+        "preferences.bypassPermissionsGateByAccount",
+        "mcpServers.*.env.*KEY*",
+        "mcpServers.*.env.*TOKEN*",
+        "mcpServers.*.env.*SECRET*",
+        "mcpServers.*.env.*PASSWORD*"
+      ]
+    },
+    {
+      "file": "*.json",
+      "json": [
+        "**.*api_key*",
+        "**.*apiKey*",
+        "**.*token*",
+        "**.*secret*",
+        "**.*password*"
+      ]
+    }
+  ],
+  "processes": [
+    "claude"
+  ],
+  "origin": "Catalog",
+  "notes": "Claude Desktop (Electron) speichert in %APPDATA%\\Claude: claude_desktop_config.json (MCP-Server, Einstellungen), config.json (Sprache, Design, Skalierung, Fensterposition), window-state.json, ccd-session-presets.json und die Einstellungen der Desktop-Erweiterungen. Entfernt: OAuth-Token-Caches, DPAPI-verschlüsselte Allowlist, Konto-ID, Umgebungsvariablen mit KEY/TOKEN/SECRET/PASSWORD sowie API-Schlüssel in den Erweiterungseinstellungen. Die Erweiterungen selbst werden auf dem Ziel neu installiert. Nicht übernommen: Chromium-Profil (Cookies, Storage), Geräte-ID, Sitzungen, Logs. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

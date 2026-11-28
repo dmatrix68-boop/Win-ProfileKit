@@ -1,0 +1,15 @@
+{
+  "id": "github.cli",
+  "displayName": "GitHub CLI",
+  "wingetId": "GitHub.cli",
+  "files": [
+    {
+      "path": "%APPDATA%\\GitHub CLI\\config.yml"
+    }
+  ],
+  "processes": [
+    "gh"
+  ],
+  "origin": "Catalog",
+  "notes": "Nur %APPDATA%\\GitHub CLI\\config.yml (Git-Protokoll, Editor, Aliase, Browser). hosts.yml enthält die Anmeldung und bleibt draußen – auf dem Ziel 'gh auth login'. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

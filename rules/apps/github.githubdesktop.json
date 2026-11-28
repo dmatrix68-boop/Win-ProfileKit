@@ -1,0 +1,39 @@
+{
+  "id": "github.githubdesktop",
+  "displayName": "GitHub Desktop",
+  "wingetId": "GitHub.GitHubDesktop",
+  "files": [
+    {
+      "path": "%APPDATA%\\GitHub Desktop"
+    }
+  ],
+  "excludes": [
+    ".guid",
+    ".update-id",
+    "Local State",
+    "DIPS",
+    "SharedStorage",
+    "declarative_performance_observer.db",
+    "declarative_performance_observer.db-journal",
+    "Cache\\**",
+    "Code Cache\\**",
+    "GPUCache\\**",
+    "GPUPersistentCache\\**",
+    "GrShaderCache\\**",
+    "ShaderCache\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "blob_storage\\**",
+    "logs\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "Shared Dictionary\\**",
+    "WebStorage\\**",
+    "*.log"
+  ],
+  "processes": [
+    "GitHubDesktop"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\GitHub Desktop: window-state.json, Preferences, Local Storage und IndexedDB (App-Einstellungen, Repository-Liste). Die Anmeldung liegt im Windows-Anmeldeinformationsspeicher und bleibt draußen. Ausgeschlossen: Caches, Logs, Cookies (Network), Session Storage, Local State, Geräte-/Update-IDs. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

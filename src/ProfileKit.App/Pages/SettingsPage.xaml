@@ -21,11 +21,15 @@
             <ComboBox x:Name="ProviderBox" Header="{l:Loc Key=ui-ai-provider}" MinWidth="240">
                 <x:String>auto</x:String>
                 <x:String>claude-code</x:String>
+                <x:String>codex</x:String>
+                <x:String>copilot</x:String>
                 <x:String>ollama</x:String>
                 <x:String>openrouter</x:String>
             </ComboBox>
             <TextBox x:Name="OllamaUrlBox" Header="{l:Loc Key=ui-settings-ollama-url}" PlaceholderText="http://localhost:11434" />
             <TextBox x:Name="OllamaModelBox" Header="{l:Loc Key=ui-settings-ollama-model}" PlaceholderText="qwen3" />
+            <NumberBox x:Name="OllamaTimeoutBox" Header="{l:Loc Key=ui-settings-ollama-timeout}" Minimum="0" Maximum="7200" SmallChange="60" LargeChange="300"
+                       SpinButtonPlacementMode="Compact" ToolTipService.ToolTip="{l:Loc Key=ui-settings-ollama-timeout-hint}" />
             <TextBox x:Name="OpenRouterModelBox" Header="{l:Loc Key=ui-settings-openrouter-model}" PlaceholderText="provider/model" />
             <NumberBox x:Name="MaxStepsBox" Header="{l:Loc Key=ui-settings-max-steps}" Minimum="5" Maximum="100" SpinButtonPlacementMode="Compact" />
             <StackPanel Orientation="Horizontal" Spacing="8">

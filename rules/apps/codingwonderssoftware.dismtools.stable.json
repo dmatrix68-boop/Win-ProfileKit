@@ -1,0 +1,29 @@
+{
+  "id": "codingwonderssoftware.dismtools.stable",
+  "displayName": "DISMTools (Stable)",
+  "wingetId": "CodingWondersSoftware.DISMTools.Stable",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\DISMTools\\Stable\\settings.ini"
+    },
+    {
+      "path": "%PROGRAMFILES%\\DISMTools\\Stable\\userdata"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\DISMTools\\Stable",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "logs\\**"
+  ],
+  "processes": [
+    "DISMTools"
+  ],
+  "origin": "Catalog",
+  "notes": "DISMTools (Stable) speichert in settings.ini im Programmordner (primär, wenn SaveOnSettingsIni=1; enthält u. a. die Sprache) und gespiegelt in HKCU\\Software\\DISMTools\\Stable. userdata: eigene Themes und Skripte. Schreiben in %PROGRAMFILES% braucht Adminrechte. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

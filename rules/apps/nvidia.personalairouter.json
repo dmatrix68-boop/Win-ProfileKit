@@ -1,0 +1,28 @@
+{
+  "id": "nvidia.personalairouter",
+  "displayName": "NVIDIA PAIR (Personal AI Router)",
+  "wingetId": "Nvidia.PersonalAIRouter",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\Personal AI Router\\configs"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\Personal AI Router\\session\\Preferences"
+    }
+  ],
+  "excludes": [
+    "logs\\**",
+    "cluster\\**",
+    "session\\**",
+    "engine-bin\\**",
+    "workloads-history.json*",
+    "node-id.json",
+    ".updaterId"
+  ],
+  "processes": [
+    "PAIR",
+    "nvpair-tui"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. configs\\ui-config.json (UI-Einstellungen) und session\\Preferences. Nicht übernommen: CLI-Wrapper (bin), Cluster-Zertifikate und -IDs, Knoten-ID, Logs, Downloads, Verlauf. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

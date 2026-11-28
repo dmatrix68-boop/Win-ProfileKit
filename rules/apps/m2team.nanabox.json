@@ -1,0 +1,27 @@
+{
+  "id": "m2team.nanabox",
+  "displayName": "NanaBox",
+  "wingetId": "M2Team.NanaBox",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\40174MouriNaruto.NanaBox_gnj4mf6z9tkrc\\Settings"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\NanaBox",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*.lock",
+    "*.LOG1",
+    "*.LOG2"
+  ],
+  "processes": [
+    "NanaBox"
+  ],
+  "origin": "Catalog",
+  "notes": "MSIX-App. Einstellungen in Settings\\settings.dat des Pakets und HKCU\\Software\\NanaBox. Die VM-Konfigurationen (*.7b) liegen bei den VMs und werden nicht kopiert. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

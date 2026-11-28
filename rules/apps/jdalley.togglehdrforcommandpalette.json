@@ -1,0 +1,21 @@
+{
+  "id": "jdalley.togglehdrforcommandpalette",
+  "displayName": "Toggle HDR for Command Palette",
+  "wingetId": "jdalley.ToggleHDRforCommandPalette",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\jdalley.ToggleHDRExtensionforCommandPalette_ygjv9tpcda3x6\\Settings"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\jdalley.ToggleHDRExtensionforCommandPalette_ygjv9tpcda3x6\\RoamingState"
+    }
+  ],
+  "excludes": [
+    "roaming.lock"
+  ],
+  "processes": [
+    "ToggleHDRExtension"
+  ],
+  "origin": "Catalog",
+  "notes": "Erweiterung für die Befehlspalette (MSIX). Einstellungen in Settings\\settings.dat des Pakets, dazu RoamingState. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

@@ -1,0 +1,155 @@
+{
+  "id": "adobe.acrobat.pro",
+  "displayName": "Adobe Acrobat Pro",
+  "wingetId": "Adobe.Acrobat.Pro",
+  "files": [
+    {
+      "path": "%APPDATA%\\Adobe\\Acrobat\\DC"
+    },
+    {
+      "path": "%APPDATA%\\Adobe\\Acrobat\\DC\\Security\\addressbook.acrodata"
+    },
+    {
+      "path": "%APPDATA%\\Adobe\\Acrobat\\DC\\Security\\directories.acrodata"
+    },
+    {
+      "path": "%APPDATA%\\Adobe\\Acrobat\\DC\\Security\\security-policy.acrodata"
+    },
+    {
+      "path": "%APPDATA%\\Adobe\\Adobe PDF"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVGeneral",
+      "values": [],
+      "recurse": false
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVGeneral\\cToolbars",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVGeneral\\cDockables",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVGeneral\\cTaskPanes",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVGeneral\\cAV2FavoritesCommandsDesktop",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\3D",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Access",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Annots",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVConversionFromPDF",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVConversionToPDF",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\AVDisplay",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Collab",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\FillSign",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Language",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\PrintPrefs",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Privileged",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\ReadAloud",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Scan",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Security",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Selection",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\TouchUp",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Adobe Acrobat\\DC\\Window",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Adobe\\Acrobat Distiller\\DC",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "JSCache\\**",
+    "Security\\**",
+    "TMDocs.sav",
+    "*.log",
+    "Cache\\**"
+  ],
+  "processes": [
+    "Acrobat",
+    "AcroCEF",
+    "acrodist",
+    "AdobeCollabSync",
+    "acrotray"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in HKCU\\Software\\Adobe\\Adobe Acrobat\\DC (nur Teilschlüssel; ohne IMS/AdobeID, Lizenzstatus, Sitzungen, Verlauf und Geräte-IDs; AVGeneral ohne Unterschlüssel wie cRecentFiles). Dateien in %APPDATA%\\Adobe\\Acrobat\\DC (UserPrefs, Stempel, Sequenzen, Voreinstellungen); aus Security\\ nur Adressbuch der vertrauenswürdigen Zertifikate, Verzeichnisse und Sicherheitsrichtlinie – Schlüsselspeicher und Sitzungsdaten bleiben draußen. Distiller: %APPDATA%\\Adobe\\Adobe PDF (eigene .joboptions) und HKCU\\Software\\Adobe\\Acrobat Distiller\\DC. Lizenz über das Adobe-Konto (neu anmelden). Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

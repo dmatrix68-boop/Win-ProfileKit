@@ -396,6 +396,38 @@ public class AiPlumbingTests
     }
 
     [Fact]
+    public void Provider_selection_knows_codex_and_copilot()
+    {
+        var s = new AiSettings();
+        // Reihenfolge der Kommandozeilen-Agenten: Claude Code → Codex → Copilot, alle vor Ollama
+        Assert.Equal(AiProviders.Codex, ProviderSelector.Choose(s, new() { CodexPath = "codex.cmd", CopilotPath = "copilot.exe", OllamaModels = ["a"] }, null, null).Provider);
+        Assert.Equal(AiProviders.Copilot, ProviderSelector.Choose(s, new() { CopilotPath = "copilot.exe", OllamaModels = ["a"] }, null, null).Provider);
+
+        var chosen = ProviderSelector.Choose(s, new() { ClaudeCodePath = "claude.exe", CopilotPath = "copilot.exe" }, AiProviders.Copilot, "gpt-5");
+        Assert.Equal((AiProviders.Copilot, "gpt-5"), (chosen.Provider, chosen.Model));
+        Assert.Equal(AiProviders.Codex, ProviderSelector.Choose(s with { Provider = AiProviders.Codex }, new() { CodexPath = "codex.cmd" }, null, null).Provider);
+
+        Assert.Throws<InvalidOperationException>(() => ProviderSelector.Choose(s, new() { ClaudeCodePath = "claude.exe" }, AiProviders.Codex, null));
+        Assert.Throws<InvalidOperationException>(() => ProviderSelector.Choose(s, new(), AiProviders.Copilot, null));
+        Assert.True(AiProviders.IsAgentCli(AiProviders.Codex) && !AiProviders.IsAgentCli(AiProviders.Ollama));
+    }
+
+    [Fact]
+    public void Codex_and_copilot_get_the_mcp_server_without_touching_their_config()
+    {
+        var overrides = McpClientConfig.CodexOverrides(@"C:\Program Files\Kit\profilekit.exe", ["mcp", "--agent", "codex"]);
+        Assert.Equal(@"mcp_servers.win-profilekit.command='C:\Program Files\Kit\profilekit.exe'", overrides[0]);
+        Assert.Equal("mcp_servers.win-profilekit.args=['mcp', '--agent', 'codex']", overrides[1]);
+        Assert.Equal("\"it's \\\"x\\\" C:\\\\a\"", McpClientConfig.TomlString("it's \"x\" C:\\a"));
+
+        var copilot = System.Text.Json.Nodes.JsonNode.Parse(McpClientConfig.CopilotConfig(@"C:\k\profilekit.exe", ["mcp"]))!;
+        var entry = copilot["mcpServers"]!["win-profilekit"]!;
+        Assert.Equal("local", (string?)entry["type"]);
+        Assert.Equal(@"C:\k\profilekit.exe", (string?)entry["command"]);
+        Assert.Equal("*", (string?)entry["tools"]![0]);
+    }
+
+    [Fact]
     public void Mcp_client_config_keeps_other_entries()
     {
         var existing = """{ "mcpServers": { "other": { "command": "x" } }, "globalShortcut": "Ctrl+Space" }""";

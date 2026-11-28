@@ -14,8 +14,8 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
 ## Funktionen (Phase 1)
 
 * **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
-  aktuell 29 Programme (u. a. PowerToys, Windows Terminal, Total Commander und WinRAR inkl.
-  Keyfile, Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI) und Windows-Module
+  aktuell 101 Programme (u. a. PowerToys, Windows Terminal, Total Commander und WinRAR inkl.
+  Keyfile, Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat, calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module
   für Maus, Design, Zwischenablageverlauf, Explorer und Taskleiste. Noch offene Programme:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
 * **Erfassen** vom aktuellen oder einem anderen Benutzer; Pfade werden neutral gespeichert
@@ -27,7 +27,7 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
 * **KI-Suche**: `ai discover --app <Programm>` lässt eine KI die Speicherorte ermitteln – über
-  Claude Code, eine lokale Ollama-Installation oder OpenRouter. Über `mcp install` steht dieselbe
+  Claude Code, Codex CLI (ChatGPT-Konto), GitHub Copilot CLI, eine lokale Ollama-Installation oder OpenRouter. Über `mcp install` steht dieselbe
   Funktion direkt in Claude Desktop zur Verfügung. Die KI kann nur lesen, Zugangsdaten und
   Lizenzdateien bekommt sie nie zu sehen; ihre Ergebnisse sind Vorschläge, die du mit
   `ai accept` übernimmst.
@@ -38,11 +38,15 @@ Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
 ## Oberfläche
 
 `profilekit-gui.exe` (WinUI 3) bietet dieselben Funktionen mit Fenstern: Profil erfassen
-(Programme ankreuzen, „Installierte markieren“), Profil anwenden (aktueller, anderer, neuer Benutzer
-oder Default-Profil, mit Trockenlauf), Lernmodus, KI-Suche mit Stapelmodus und Vorschlagsliste sowie
+(Programme ankreuzen, „Installierte markieren“; die Liste zeigt je Quelle nur Programme, zu denen dort
+Einstellungen existieren), Sammeln aller installierten Programme – auch direkt auf eine Netzwerkfreigabe
+(`\\NAS\Profile\…` als Zielordner), Profil anwenden (aktueller, anderer, neuer Benutzer
+oder Default-Profil, mit Trockenlauf), Lernmodus, KI-Suche (Claude Code, ChatGPT/Codex CLI, GitHub Copilot CLI,
+Ollama oder OpenRouter – umschaltbar) mit Stapelmodus, Auswahl aus dem Trockenlauf und Vorschlagsliste sowie
 die Einstellungen für KI-Stufen, OpenRouter-Key und Claude Desktop. Alle Aktionen laufen über
 `profilekit.exe`, deren Ausgabe im Protokoll unten erscheint. Ohne Administratorrechte bietet die
-Oberfläche einen Neustart als Administrator an.
+Oberfläche einen Neustart als Administrator an. Fensterposition und -größe bleiben zwischen den Starts
+erhalten. Das Programmsymbol liegt als SVG in `assets/icon/`; `node tools/make-icon.js` erzeugt daraus die `.ico`.
 
 ## Download
 
@@ -107,14 +111,53 @@ profilekit ai accept wiztree
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json --dry-run
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json
 
-:: lokal mit Ollama
-profilekit ai discover --app WizTree --provider ollama --model qwen3
+:: lokal mit Ollama (Modellwahl: siehe „Lokale KI mit Ollama“)
+profilekit ai discover --app WizTree --provider ollama --model qwen3.8-profilekit
 
 :: in Claude Desktop nutzen
 profilekit mcp install
 ```
 
 Alle Befehle: `profilekit help`.
+
+## Lokale KI mit Ollama
+
+Die KI-Suche ist ein Agenten-Ablauf mit Tool-Calling (bis zu 30 Schritte, Prüfung am Dateiinhalt,
+JSON-Regel mit `redact` und Keyfiles). Kleine Modelle (7–9 B) brechen dabei oft ab oder rufen
+Werkzeuge mit fehlerhaften Argumenten auf. Empfehlung für eine GPU mit 24 GB (z. B. RTX 4090):
+**`qwen3.8:27b`** (Q4_K_M, ca. 18 GB). Die Q8-Variante (ca. 30 GB) passt nicht vollständig in den
+Grafikspeicher und läuft dann deutlich langsamer.
+
+**Kontextgröße festlegen:** Win-ProfileKit spricht Ollama über die OpenAI-kompatible API (`/v1`)
+an; dort lässt sich `num_ctx` nicht pro Anfrage setzen, es gilt der Wert des Modells. `read_file`
+liefert bis zu 32 KB je Aufruf (max. 128 KB) – ist der Kontext zu klein, schneidet Ollama ohne
+Meldung den Anfang ab, also den System-Prompt mit den Regeln. Deshalb eine eigene Variante anlegen:
+
+Datei `Modelfile`:
+
+```
+FROM qwen3.8:27b
+PARAMETER num_ctx 65536
+```
+
+```bat
+ollama pull qwen3.8:27b
+ollama create qwen3.8-profilekit -f Modelfile
+```
+
+Die Variante nutzt dieselben Gewichte (kein zusätzlicher Speicherplatz) und wird in der
+Oberfläche oder mit `--model qwen3.8-profilekit` ausgewählt.
+
+**KV-Cache verkleinern** (vor dem Start von Ollama setzen, danach Ollama-App neu starten):
+
+```bat
+setx OLLAMA_FLASH_ATTENTION 1
+setx OLLAMA_KV_CACHE_TYPE q8_0
+```
+
+Damit läuft `qwen3.8-profilekit` auf einer RTX 4090 mit 64K Kontext vollständig auf der GPU
+(`ollama ps` → `100% GPU`). Hinweis: Qwen3.8 denkt standardmäßig vor der Antwort nach – gründlicher,
+im Stapelmodus über viele Programme aber spürbar langsamer.
 
 ## Bauen
 
@@ -149,6 +192,11 @@ installation VMs and for unattended OEM setup runs.
 
 Run `profilekit help --lang en` for all commands. Requirements and roadmap: [SPEC.md](SPEC.md)
 (German).
+
+Local AI with Ollama: on a 24 GB GPU (e.g. RTX 4090) use `qwen3.8:27b` and create a variant with a
+fixed context (`PARAMETER num_ctx 65536`, see the German section „Lokale KI mit Ollama“) – the
+OpenAI-compatible `/v1` API cannot set `num_ctx` per request, and a too small context silently drops
+the system prompt.
 
 Download from [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest):
 `Win-ProfileKit-<version>-win-x64.zip` (recommended, self-contained, no install needed),

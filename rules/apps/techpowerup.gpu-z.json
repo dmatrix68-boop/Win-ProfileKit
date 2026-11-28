@@ -1,0 +1,17 @@
+{
+  "id": "techpowerup.gpu-z",
+  "displayName": "TechPowerUp GPU-Z",
+  "wingetId": "TechPowerUp.GPU-Z",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\techPowerUp\\GPU-Z",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "processes": [
+    "GPU-Z"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in HKCU\\Software\\techPowerUp\\GPU-Z (Sprache, Sensormodus, Fenster, Start, Updates; Sensoren je GPU). Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

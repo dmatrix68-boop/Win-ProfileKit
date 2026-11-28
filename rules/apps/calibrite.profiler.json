@@ -1,0 +1,42 @@
+{
+  "id": "calibrite.profiler",
+  "displayName": "calibrite PROFILER",
+  "wingetId": "Calibrite.PROFILER",
+  "files": [
+    {
+      "path": "%APPDATA%\\calibrite-profiler"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Calibrite\\calibrite PROFILER"
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "Code Cache\\**",
+    "GPUCache\\**",
+    "DawnCache\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "blob_storage\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "Service Worker\\**",
+    "WebStorage\\**",
+    "Shared Dictionary\\**",
+    "SharedStorage",
+    "DIPS",
+    "Local State",
+    ".updaterId",
+    "logs\\**",
+    "Logs\\**",
+    "*\\db\\**",
+    "Local Storage\\leveldb\\LOCK",
+    "Local Storage\\leveldb\\LOG",
+    "Local Storage\\leveldb\\LOG.old"
+  ],
+  "processes": [
+    "calibrite PROFILER"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. %APPDATA%\\calibrite-profiler: Preferences und Local Storage (UI-Einstellungen); %LOCALAPPDATA%\\Calibrite\\calibrite PROFILER\\<Version>: eigene Monitorprofile (*.icc), Presets, Messungen. Ausgeschlossen: Chromium-Caches, Cookies (Network), Session Storage, Local State (os_crypt-Schlüssel), Updater-ID, Logs. Monitorprofile gelten für das gemessene Gerät. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

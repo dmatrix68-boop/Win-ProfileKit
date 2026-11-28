@@ -1,0 +1,34 @@
+{
+  "id": "sibersystems.goodsync",
+  "displayName": "GoodSync",
+  "wingetId": "SiberSystems.GoodSync",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\GoodSync"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Siber Systems\\GoodSync",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "_mirrors_\\**",
+    "gs-runner-port.txt",
+    "server-accounts*.tic",
+    "GsAcct*.tic",
+    "LocalAcct*.tic"
+  ],
+  "processes": [
+    "GoodSync",
+    "gs-runner",
+    "gsync",
+    "gs-server",
+    "GsExplorer"
+  ],
+  "origin": "Catalog",
+  "notes": "%LOCALAPPDATA%\\GoodSync: Job-/Gruppendefinitionen und lokale UI-Optionen; HKCU\\Software\\Siber Systems\\GoodSync (Fenster, Spalten, Sprache). Nicht übernommen: server-accounts*.tic (Serverkonten mit Kennwörtern), GsAcct*/LocalAcct*.tic (GoodSync-Konto) – Konten auf dem Ziel neu einrichten; Logs, synchronisierte Daten, Laufzeitport. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

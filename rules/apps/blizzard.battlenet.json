@@ -1,0 +1,60 @@
+{
+  "id": "blizzard.battlenet",
+  "displayName": "Battle.net",
+  "wingetId": "Blizzard.BattleNet",
+  "files": [
+    {
+      "path": "%APPDATA%\\Battle.net"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Blizzard Entertainment\\Launcher",
+      "values": [],
+      "recurse": false
+    },
+    {
+      "key": "HKCU\\Software\\Blizzard Entertainment\\Battle.net\\Launch Options\\AUKS",
+      "values": [
+        "LOCALE",
+        "LOCALE_AUDIO",
+        "REGION",
+        "LAUNCH_64BIT"
+      ],
+      "recurse": false
+    },
+    {
+      "key": "HKCU\\Software\\Blizzard Entertainment\\Battle.net\\Launch Options\\Fen",
+      "values": [
+        "LOCALE",
+        "LOCALE_AUDIO",
+        "REGION",
+        "LAUNCH_64BIT"
+      ],
+      "recurse": false
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "Logs\\**",
+    "Errors\\**",
+    "BrowserCaches\\**",
+    "Cache\\**"
+  ],
+  "redact": [
+    {
+      "file": "Battle.net.config",
+      "json": [
+        "Client.GaClientId",
+        "Client.SavedAccountNames"
+      ]
+    }
+  ],
+  "processes": [
+    "Battle.net",
+    "Agent",
+    "Battle.net Launcher"
+  ],
+  "origin": "Catalog",
+  "notes": "JSON-Einstellungen in %APPDATA%\\Battle.net (Battle.net.config: Sprache, Benachrichtigungen, Installationspfad, Downloadlimit; je Konto <hash>.config mit Fensterpositionen). Entfernt: Analyse-ID und gespeicherte Kontonamen (E-Mail-Adressen). Registry: Launcher-Sprache und je Spiel nur LOCALE, LOCALE_AUDIO, REGION, LAUNCH_64BIT. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

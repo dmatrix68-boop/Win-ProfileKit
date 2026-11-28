@@ -1,0 +1,28 @@
+{
+  "id": "microsoft.visualstudiocode",
+  "displayName": "Microsoft Visual Studio Code",
+  "wingetId": "Microsoft.VisualStudioCode",
+  "files": [
+    {
+      "path": "%APPDATA%\\Code\\User"
+    },
+    {
+      "path": "%USERPROFILE%\\.vscode\\argv.json"
+    }
+  ],
+  "excludes": [
+    "History\\**",
+    "workspaceStorage\\**",
+    "globalStorage\\**",
+    "sync\\**",
+    "mcp\\**",
+    "extensions\\**",
+    "cli\\**",
+    "agent-plugins\\**"
+  ],
+  "processes": [
+    "Code"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %APPDATA%\\Code\\User (settings.json, keybindings, snippets, Profile, Liste der Erweiterungen) und %USERPROFILE%\\.vscode\\argv.json. Ausgeschlossen: lokaler Verlauf, workspace-/globalStorage (Zustand, ggf. Tokens), Sync-Cache, MCP-Daten, Erweiterungen selbst. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

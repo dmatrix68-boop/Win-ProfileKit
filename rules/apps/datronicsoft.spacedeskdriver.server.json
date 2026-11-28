@@ -1,0 +1,34 @@
+{
+  "id": "datronicsoft.spacedeskdriver.server",
+  "displayName": "spacedesk Windows DRIVER (Server)",
+  "wingetId": "Datronicsoft.SpacedeskDriver.Server",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\datronicsoft\\spacedeskConsole",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKLM\\SOFTWARE\\datronicsoft\\spacedesk",
+      "values": [
+        "ServerStartType",
+        "WiFiDirectEnable",
+        "VideoWallDisconnectDelay"
+      ],
+      "recurse": false
+    },
+    {
+      "key": "HKLM\\SOFTWARE\\datronicsoft\\spacedesk\\Server",
+      "values": [
+        "ServerStartType"
+      ],
+      "recurse": false
+    }
+  ],
+  "processes": [
+    "spacedeskConsole",
+    "spacedeskServiceTray"
+  ],
+  "origin": "Catalog",
+  "notes": "Keine Konfigurationsdateien. Je Benutzer HKCU\\Software\\datronicsoft\\spacedeskConsole (Fenster der Konsole); maschinenweit nur ServerStartType, WiFiDirectEnable, VideoWallDisconnectDelay. Nicht übernommen: ServerState, Service (enthält EncryptionPassword) und der Verbindungsverlauf je Client. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

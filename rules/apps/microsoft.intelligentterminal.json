@@ -1,0 +1,26 @@
+{
+  "id": "microsoft.intelligentterminal",
+  "displayName": "Microsoft Intelligent Terminal",
+  "wingetId": "Microsoft.IntelligentTerminal",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\Microsoft.IntelligentTerminal_8wekyb3d8bbwe\\LocalState"
+    }
+  ],
+  "excludes": [
+    "IntelligentTerminal\\agent-pane-sessions.jsonl",
+    "IntelligentTerminal\\master-pipe.txt",
+    "IntelligentTerminal\\prompts\\*.default.md",
+    "*.lock"
+  ],
+  "processes": [
+    "WindowsTerminal",
+    "wt",
+    "wtcli",
+    "wta",
+    "wtai",
+    "OpenConsole"
+  ],
+  "origin": "Catalog",
+  "notes": "MSIX-Paket. LocalState: settings.json (Profile, Tastenkürzel, Farbschemata, Agent-Einstellungen), state.json, eigene Agent-Prompts. Ausgeschlossen: Agent-Sitzungen, Pipe-Datei, mitgelieferte Standard-Prompts, Locks. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

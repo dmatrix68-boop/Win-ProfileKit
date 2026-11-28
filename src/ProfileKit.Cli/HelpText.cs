@@ -42,17 +42,18 @@ internal static class HelpText
         KI:
           ai status                       gefundene KI-Anwendungen, Ollama, OpenRouter, gewählte Stufe
           ai discover --app <Programm> [--winget <id>] [--id <modul-id>]
-                [--provider auto|claude-code|ollama|openrouter] [--model <m>] [--accept-cloud]
+                [--provider auto|claude-code|codex|copilot|ollama|openrouter] [--model <m>] [--accept-cloud]
                                           KI sucht die Einstellungen und legt einen Regelvorschlag ab
           ai discover (--from-oemproj <Datei> | --from-winget <Datei> | --installed)
-                [--limit n] [--retry] [--dry-run]
+                [--limit n] [--retry] [--dry-run] [--only <id,id,…>]
                                           Stapelmodus: alle Programme ohne Regel nacheinander untersuchen
+                                          (--only: nur diese Module aus dem Trockenlauf)
           ai proposals [--show <id>]      offene Vorschläge anzeigen
           ai accept <id>|all [--force]    Vorschlag(e) als Regel übernehmen
           ai reject <id>|all              Vorschlag(e) verwerfen
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           verfügbare Modelle (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--openrouter-model …]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
                 [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai key set [--stdin] | ai key remove
                                           OpenRouter-Key in der Anmeldeinformationsverwaltung
@@ -104,17 +105,18 @@ internal static class HelpText
         AI:
           ai status                       AI applications found, Ollama, OpenRouter, chosen tier
           ai discover --app <program> [--winget <id>] [--id <module-id>]
-                [--provider auto|claude-code|ollama|openrouter] [--model <m>] [--accept-cloud]
+                [--provider auto|claude-code|codex|copilot|ollama|openrouter] [--model <m>] [--accept-cloud]
                                           the AI looks for the settings and stores a rule proposal
           ai discover (--from-oemproj <file> | --from-winget <file> | --installed)
-                [--limit n] [--retry] [--dry-run]
+                [--limit n] [--retry] [--dry-run] [--only <id,id,…>]
                                           batch mode: examine every program without a rule in turn
+                                          (--only: just these modules from the dry run)
           ai proposals [--show <id>]      list open proposals
           ai accept <id>|all [--force]    accept proposal(s) as rules
           ai reject <id>|all              discard proposal(s)
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           available models (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--openrouter-model …]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
                 [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai key set [--stdin] | ai key remove
                                           OpenRouter key in Windows Credential Manager

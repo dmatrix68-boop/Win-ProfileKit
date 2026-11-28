@@ -1,0 +1,23 @@
+{
+  "id": "taskslinger.taskslinger",
+  "displayName": "TaskSlinger",
+  "wingetId": "TaskSlinger.TaskSlinger",
+  "files": [
+    {
+      "path": "%APPDATA%\\TaskSlinger"
+    }
+  ],
+  "redact": [
+    {
+      "file": "UserSettings.ini",
+      "ini": [
+        "License.Token"
+      ]
+    }
+  ],
+  "processes": [
+    "taskslinger"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %APPDATA%\\TaskSlinger: UserSettings.ini (Oberfläche, Fenster, Spalten, Autostart) und themes.json. Der Lizenz-Token in UserSettings.ini wird entfernt. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

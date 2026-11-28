@@ -1,0 +1,28 @@
+{
+  "id": "gnupg.gnupg",
+  "displayName": "GNU Privacy Guard",
+  "wingetId": "GnuPG.GnuPG",
+  "files": [
+    {
+      "path": "%APPDATA%\\gnupg"
+    }
+  ],
+  "excludes": [
+    "private-keys-v1.d\\**",
+    "openpgp-revocs.d\\**",
+    "secring.gpg",
+    "*.key",
+    "crls.d\\**",
+    "random_seed",
+    "*.lock",
+    "reader_*.status",
+    "S.*"
+  ],
+  "processes": [
+    "gpg-agent",
+    "dirmngr",
+    "keyboxd"
+  ],
+  "origin": "Catalog",
+  "notes": "GnuPG-Homedir %APPDATA%\\gnupg: Konfiguration (*.conf), öffentliche Schlüssel (pubring.kbx, public-keys.d) und Vertrauensdaten (trustdb.gpg, trustlist.txt). Geheime Schlüssel (private-keys-v1.d), Widerrufszertifikate und secring werden NICHT übernommen – sie gehören in eine gezielte Sicherung (gpg --export-secret-keys), nicht in ein Profil. Ausgeschlossen: CRL-Cache, random_seed, Lock-/Statusdateien. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen; geheime Schlüssel im Katalog entfernt."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "git.git",
+  "displayName": "Git for Windows",
+  "wingetId": "Git.Git",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\.gitconfig"
+    },
+    {
+      "path": "%USERPROFILE%\\.config\\git"
+    }
+  ],
+  "excludes": [
+    "credentials",
+    "*.lock"
+  ],
+  "processes": [
+    "git",
+    "git-bash",
+    "git-cmd"
+  ],
+  "origin": "Catalog",
+  "notes": "Benutzerkonfiguration %USERPROFILE%\\.gitconfig (Name, E-Mail, LFS, Credential-Helper-Auswahl) und die globale Ignore-Datei in %USERPROFILE%\\.config\\git. Die Systemkonfiguration im Programmordner gehört zur Installation und wird nicht kopiert. Zugangsdaten liegen im Windows-Anmeldeinformationsspeicher und bleiben draußen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

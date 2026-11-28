@@ -1,0 +1,30 @@
+{
+  "id": "crystaldewworld.crystaldiskinfo",
+  "displayName": "CrystalDiskInfo",
+  "wingetId": "CrystalDewWorld.CrystalDiskInfo",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\CrystalDiskInfo\\DiskInfo.ini"
+    },
+    {
+      "path": "%PROGRAMFILES%\\CrystalDiskInfo\\DiskInfo64.ini"
+    }
+  ],
+  "redact": [
+    {
+      "file": "DiskInfo*.ini",
+      "ini": [
+        "Password",
+        "MailPassword",
+        "SmtpPassword"
+      ]
+    }
+  ],
+  "processes": [
+    "DiskInfo64",
+    "DiskInfo32",
+    "DiskInfoA64"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen portabel neben dem Programm: %PROGRAMFILES%\\CrystalDiskInfo\\DiskInfo.ini bzw. DiskInfo64.ini (Sprache, Aktualisierung, Fenster, USB-Erkennung). Mail-/SMTP-Kennwörter werden vorsorglich entfernt. Der Ordner Smart (SMART-Verlauf je Laufwerk) ist hardwarespezifisch und bleibt draußen. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

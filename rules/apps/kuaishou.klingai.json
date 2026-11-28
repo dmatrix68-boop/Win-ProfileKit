@@ -1,0 +1,51 @@
+{
+  "id": "kuaishou.klingai",
+  "displayName": "KlingAI",
+  "wingetId": "Kuaishou.KlingAI",
+  "files": [
+    {
+      "path": "%APPDATA%\\KlingAI\\Preferences"
+    },
+    {
+      "path": "%APPDATA%\\KlingAI\\Partitions\\main\\Preferences"
+    }
+  ],
+  "excludes": [
+    "Cache\\**",
+    "Code Cache\\**",
+    "Crashpad\\**",
+    "DawnGraphiteCache\\**",
+    "DawnWebGPUCache\\**",
+    "GPUCache\\**",
+    "Network\\**",
+    "Session Storage\\**",
+    "Shared Dictionary\\**",
+    "blob_storage\\**",
+    "logs\\**",
+    "Local Storage\\**",
+    "IndexedDB\\**",
+    "Service Worker\\**",
+    "WebStorage\\**",
+    "VideoDecodeStats\\**",
+    "shared_proto_db\\**",
+    "Local State",
+    "DIPS",
+    "DIPS-wal",
+    "SharedStorage",
+    "SharedStorage-wal",
+    ".updaterId"
+  ],
+  "redact": [
+    {
+      "file": "Partitions\\main\\Preferences",
+      "json": [
+        "electron.media.device_id_salt"
+      ]
+    }
+  ],
+  "processes": [
+    "KlingAI"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App. Nur die Preferences in %APPDATA%\\KlingAI und Partitions\\main (Rechtschreibung); device_id_salt wird entfernt. Ausgeschlossen: Caches, Cookies, Local Storage/IndexedDB (Anmeldung), Local State, Updater-ID. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

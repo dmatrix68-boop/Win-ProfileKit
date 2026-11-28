@@ -1,0 +1,31 @@
+{
+  "id": "dupeguru.dupeguru",
+  "displayName": "dupeGuru",
+  "wingetId": "DupeGuru.DupeGuru",
+  "files": [
+    {
+      "path": "%APPDATA%\\Hardcoded Software\\dupeGuru"
+    }
+  ],
+  "excludes": [
+    "*.db",
+    "*.db-journal",
+    "*.log",
+    "last_directories.xml",
+    "*.dmp"
+  ],
+  "redact": [
+    {
+      "file": "settings.ini",
+      "ini": [
+        "General.RecentFolders",
+        "General.RecentResults"
+      ]
+    }
+  ],
+  "processes": [
+    "dupeguru-win64"
+  ],
+  "origin": "Catalog",
+  "notes": "Qt-INI %APPDATA%\\Hardcoded Software\\dupeGuru\\settings.ini (Scan-Typ, Filterhärte, Sprache, Spalten, Farben) plus exclude_list.xml und ignore_list.xml. Entfernt: zuletzt benutzte Ordner/Ergebnisse. Ausgeschlossen: Hash- und Bild-Caches, last_directories.xml, Logs. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

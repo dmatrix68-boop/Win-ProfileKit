@@ -1,0 +1,53 @@
+{
+  "id": "google.playgames",
+  "displayName": "Google Play Games",
+  "wingetId": "Google.PlayGames",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Google\\Play Games"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Google\\Play Games",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*encryption_key",
+    "secure_env_key",
+    "compatibility_check_id",
+    "_enableGpuCheckProcess",
+    "*.log",
+    "Logs\\**",
+    "CrashReporting\\**",
+    "CEF\\cache\\**",
+    "CEF\\component_crx_cache\\**",
+    "CEF\\WidevineCdm\\**",
+    "CEF\\Dictionaries\\**",
+    "image_cache\\**",
+    "notification_image_cache\\**",
+    "profile_image_cache\\**",
+    "startup_flags\\**",
+    "userdata_*\\**",
+    "store.db",
+    "phenotype.db",
+    "pstore"
+  ],
+  "redact": [
+    {
+      "file": "CEF\\LocalPrefs.json",
+      "json": [
+        "os_crypt.encrypted_key"
+      ]
+    }
+  ],
+  "processes": [
+    "client",
+    "Bootstrapper",
+    "GooglePlayGamesService"
+  ],
+  "origin": "Catalog",
+  "notes": "%LOCALAPPDATA%\\Google\\Play Games (CEF-Einstellungen in CEF\\LocalPrefs.json) und HKCU\\Software\\Google\\Play Games (Fensterstatus). Entfernt bzw. ausgeschlossen: DPAPI-Schlüssel, Caches, Widevine, Bildcaches, Logs, Emulator-Daten und Datenbanken. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

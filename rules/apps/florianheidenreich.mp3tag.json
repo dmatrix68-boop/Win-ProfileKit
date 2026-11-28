@@ -1,0 +1,22 @@
+{
+  "id": "florianheidenreich.mp3tag",
+  "displayName": "Mp3tag",
+  "wingetId": "FlorianHeidenreich.Mp3tag",
+  "files": [
+    {
+      "path": "%APPDATA%\\Mp3tag"
+    }
+  ],
+  "excludes": [
+    "Mp3tagSettings.zip",
+    "*.log",
+    "*.tmp",
+    "*.dmp",
+    "cache\\**"
+  ],
+  "processes": [
+    "Mp3tag"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in %APPDATA%\\Mp3tag: mp3tag.cfg, eigene Spalten/Felder, Genres, Aktionen (*.mta), Websources, Exportvorlagen. Ausgeschlossen: die automatische Sicherung Mp3tagSettings.zip, Logs, Cache. Quelle: KI-Vorschlag (Claude Code), auf einem echten System gelesen."
+}

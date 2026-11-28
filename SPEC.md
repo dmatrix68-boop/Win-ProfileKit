@@ -267,16 +267,39 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   Konfiguration für andere Clients aus (ChatGPT, Copilot, Codex, Cursor … – dort manuell eintragen).
 * Stufe 1b: `claude -p` mit eigener MCP-Konfiguration (`--strict-mcp-config`); erlaubt sind nur die
   Win-ProfileKit-Werkzeuge sowie Websuche/-abruf, Shell und Dateiwerkzeuge von Claude Code sind gesperrt.
-  Codex CLI und Copilot CLI werden erkannt, aber noch nicht automatisch gesteuert.
+  Ebenso gesteuert werden **Codex CLI** (`codex exec`, Anmeldung mit dem ChatGPT-Konto; MCP-Server per `-c`,
+  Sandbox `read-only` – die eingebaute Shell lässt sich bei Codex nicht abschalten, kann aber nichts
+  verändern) und **GitHub Copilot CLI** (`copilot -p`, `--additional-mcp-config`, erlaubt nur die
+  profilekit-Werkzeuge, `shell` und `write` gesperrt). Reihenfolge bei „auto“: Claude Code → Codex →
+  Copilot → Ollama → OpenRouter. Arbeitsordner ist ein leerer Temp-Ordner; npm-Starter (`.cmd`) werden
+  zu `node <skript>` aufgelöst, damit die Aufgabe nicht durch `cmd.exe` muss.
+* Nicht steuerbar sind Desktop-Apps (ChatGPT-App, Microsoft-Copilot-App) und **Microsoft 365 Copilot**:
+  Letzteres läuft in der Microsoft-Cloud, bietet keine lokale Kommandozeile und bindet MCP-Server nur als
+  aus dem Internet erreichbaren Dienst (Copilot Studio) ein – den lokalen, nur lesenden stdio-Server
+  dafür ins Netz zu stellen, ist ausgeschlossen.
+* Kennzahlen: Nach jedem Modellaufruf (Ollama, OpenRouter) Kontext- und Ausgabe-Token sowie ≈ Token/s
+  (Ausgabe-Token geteilt durch die gemessene Antwortzeit, bei Ollama inkl. Einlesen des Kontexts); am Ende
+  jedes Laufs eine Statistik (Modell-/Werkzeugaufrufe, Token, Cache, größter Kontext, Geschwindigkeit,
+  Modellzeit, Gesamtdauer, Kosten), im Stapelmodus zusätzlich die Summe. Quellen: `usage` der Chat-API
+  (OpenRouter mit `usage.include` für Kosten), Claude Code `--output-format stream-json`
+  (Token, Kosten, API-Dauer), Codex `exec --json` (Token je Runde). Die Copilot CLI meldet ihren Verbrauch
+  selbst als Text; dort nur die Dauer. Die Oberfläche zeigt die laufenden Werte in der Statuszeile
+  (CLI-Zeilen `##status …`, nur mit `PROFILEKIT_STATUS=1`).
+* Oberfläche: Die KI-Stufe wird auf der Seite „KI-Suche“ gewählt (mit Zustand je Stufe) und gilt sofort als
+  Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste; angekreuzte Programme
+  gehen per `--only` in den Stapellauf (offene Vorschläge zusätzlich mit `--retry`).
 * Stufen 2/3: eigener Agenten-Ablauf über die OpenAI-kompatible Chat-Completions-API
-  (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), eine Erinnerung, falls das Modell
+  (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), Timeout je Modellaufruf bei Ollama
+  einstellbar (`ollamaTimeoutSeconds`, Standard 300 s, 0 = unbegrenzt; Oberfläche: Einstellungen,
+  CLI: `ai config --ollama-timeout`), bei OpenRouter 5 Minuten, eine Erinnerung, falls das Modell
   ohne Vorschlag aufhört. Modelle werden live abgefragt (`profilekit ai models`), keines ist fest
   verdrahtet; OpenRouter-Modelle werden auf Tool-Unterstützung gefiltert.
 * Stapelmodus: `ai discover --from-oemproj <Datei> | --from-winget <Datei> | --installed` untersucht
   nacheinander alle Pakete ohne Regel und ohne offenen Vorschlag. Übersprungen werden außerdem
   Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps) und Modul-ID-Konflikte.
   Aus der OEM-Projektdatei werden nur `apps.items` gelesen; winget-IDs nur für Manager/Quelle winget.
-  `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge.
+  `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge,
+  `--only <id,…>` beschränkt den Lauf auf die genannten Module (Muster erlaubt).
 * Einstellungen in `%LOCALAPPDATA%\Win-ProfileKit\ai.json`, OpenRouter-Key in der
   Windows-Anmeldeinformationsverwaltung (`Win-ProfileKit/OpenRouter`). Vor der ersten Nutzung von
   OpenRouter ist eine ausdrückliche Zustimmung nötig (`--accept-cloud`), widerrufbar.
@@ -362,7 +385,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 |---|---|
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
 | **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅ |
-| **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
+| **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
 | **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |
 

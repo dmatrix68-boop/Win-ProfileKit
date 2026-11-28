@@ -4,6 +4,7 @@ using ProfileKit.Core.Agent;
 using ProfileKit.Core.Catalog;
 using ProfileKit.Core.Mcp;
 using ProfileKit.Core.Packaging;
+using ProfileKit.Core.Planning;
 using ProfileKit.Core.Winget;
 using ProfileKit.Windows;
 using static ProfileKit.Core.Text.Localizer;
@@ -20,7 +21,14 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
     private static string ExePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "profilekit.exe");
     private static string Version => typeof(AiCommands).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+    /// <summary>
+    /// Ohne festes Gesamt-Timeout: Ollama-Aufrufe begrenzt <see cref="AiSettings.OllamaTimeoutSeconds"/> je Aufruf,
+    /// alle übrigen Anfragen (OpenRouter, Modelllisten) die Begrenzung in <see cref="SendTimeout"/>.
+    /// </summary>
+    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+
+    /// <summary>Begrenzung für Anfragen ohne eigene Einstellung (wie bisher 5 Minuten).</summary>
+    private static readonly TimeSpan SendTimeout = TimeSpan.FromMinutes(5);
 
     // ------------------------------------------------------------------- mcp
 
@@ -93,8 +101,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var provider = args.Get("provider") ?? AiProviders.OpenRouter;
         IReadOnlyList<ModelCatalog.ModelInfo> models = provider switch
         {
-            AiProviders.Ollama => ModelCatalog.OllamaAsync(Http, settings.OllamaUrl, CancellationToken.None).GetAwaiter().GetResult(),
-            AiProviders.OpenRouter => ModelCatalog.OpenRouterAsync(Http, CancellationToken.None).GetAwaiter().GetResult(),
+            AiProviders.Ollama => ModelCatalog.OllamaAsync(Http, settings.OllamaUrl, new CancellationTokenSource(SendTimeout).Token).GetAwaiter().GetResult(),
+            AiProviders.OpenRouter => ModelCatalog.OpenRouterAsync(Http, new CancellationTokenSource(SendTimeout).Token).GetAwaiter().GetResult(),
             _ => throw new CliException("--provider ollama | openrouter"),
         };
         var filter = args.Get("filter");
@@ -117,6 +125,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         }
         if (args.Get("ollama-url") is { } url) s = s with { OllamaUrl = url };
         if (args.Get("ollama-model") is { } om) s = s with { OllamaModel = om };
+        if (args.Get("ollama-timeout") is { } ot)
+        {
+            if (!int.TryParse(ot, out var seconds) || seconds < 0)
+                throw new CliException("--ollama-timeout <Sekunden> (0 = unbegrenzt)");
+            s = s with { OllamaTimeoutSeconds = Math.Min(seconds, AiSettings.MaxOllamaTimeoutSeconds) };
+        }
         if (args.Get("openrouter-model") is { } orm) s = s with { OpenRouterModel = orm };
         if (args.Get("max-steps") is { } ms && int.TryParse(ms, out var steps)) s = s with { MaxSteps = Math.Clamp(steps, 5, 100) };
         if (args.Has("accept-cloud")) s = s with { OpenRouterConsent = true };
@@ -175,6 +189,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             Console.WriteLine($"  {DecisionLabel(item.Decision),-22} {item.ModuleId,-24} {item.Package.WingetId ?? item.Package.Name}{(item.Detail is null ? "" : $"  ({item.Detail})")}");
 
         var todo = plan.Where(i => i.Decision == BatchDecision.Discover).ToList();
+        // --only: Auswahl aus dem Trockenlauf (Modul-IDs oder Muster, durch Komma getrennt)
+        if (args.Get("only") is { } only)
+        {
+            var filter = new ModuleFilter(only);
+            todo = todo.Where(i => filter.Matches(i.ModuleId)).ToList();
+        }
         if (args.Get("limit") is { } lim && int.TryParse(lim, out var limit)) todo = todo.Take(Math.Max(limit, 0)).ToList();
         Console.WriteLine(T("batch-todo", todo.Count));
         if (todo.Count == 0 || args.Has("dry-run")) return ExitCodes.Ok;
@@ -183,6 +203,7 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         if (s is null) return ExitCodes.Partial;
 
         var results = new List<(BatchItem Item, string Outcome, bool Ok)>();
+        RunStats? total = null;
         for (var i = 0; i < todo.Count; i++)
         {
             var item = todo[i];
@@ -190,7 +211,13 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             Console.WriteLine(T("batch-item", i + 1, todo.Count, item.Package.Name));
             try
             {
+                LastStats = null;
                 var fresh = DiscoverOne(s, item.Package.Name, item.Package.WingetId, item.ModuleId);
+                if (LastStats is { } runStats)
+                {
+                    if (total is null) { total = new RunStats { Runs = 0 }; }
+                    total.Add(runStats);
+                }
                 foreach (var p in fresh) PrintProposal(p, brief: true);
                 results.Add(fresh.Count > 0 ? (item, T("batch-ok", string.Join(", ", fresh.Select(p => p.Rule.Id))), true) : (item, T("ai-no-proposal"), false));
             }
@@ -204,6 +231,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         Console.WriteLine();
         Console.WriteLine(T("batch-summary", results.Count(r => r.Ok), results.Count));
         foreach (var (item, outcome, ok) in results) Console.WriteLine($"  {(ok ? "✓" : "✗")} {item.ModuleId,-24} {outcome}");
+        if (total is { Runs: > 1 })
+        {
+            Console.WriteLine();
+            foreach (var line in total.Summary(T("stats-batch"))) Console.WriteLine(line);
+            Status(total.StatusLine());
+        }
         Console.WriteLine(T("batch-next"));
         return results.All(r => r.Ok) ? ExitCodes.Ok : ExitCodes.Partial;
     }
@@ -242,35 +275,45 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var language = Language;
         var choice = session.Choice;
 
-        if (choice.Provider == AiProviders.ClaudeCode)
+        RunStats stats;
+        if (AiProviders.IsAgentCli(choice.Provider))
         {
-            var claude = AiEnvironment.FindExecutable("claude")!;
+            var runner = AgentCliRunner.For(choice.Provider, ExePath);
             var prompt = Prompts.System(language) + "\n\n" + Prompts.DiscoverTask(program, wingetId, moduleId, language);
-            var (code, output) = new ClaudeCodeRunner(claude, ExePath).Run(prompt, choice.Model);
-            Console.WriteLine();
-            Console.WriteLine(output.Trim());
-            if (code != 0) Console.Error.WriteLine(T("warning", $"claude exit code {code}"));
+            int code;
+            (code, stats) = runner.Run(prompt, choice.Model, PrintEvent, line => Console.WriteLine(line));
+            if (code != 0) Console.Error.WriteLine(T("warning", $"{runner.DisplayName}: exit code {code}"));
         }
         else
         {
             using var user = UserTarget.OpenCurrent();
             IChatClient client = choice.Provider == AiProviders.Ollama
-                ? OpenAiCompatibleChatClient.ForOllama(Http, session.Settings.OllamaUrl, choice.Model!)
-                : OpenAiCompatibleChatClient.ForOpenRouter(Http, session.OpenRouterKey!, choice.Model!);
+                ? OpenAiCompatibleChatClient.ForOllama(Http, session.Settings.OllamaUrl, choice.Model!, session.Settings.OllamaTimeout)
+                : OpenAiCompatibleChatClient.ForOpenRouter(Http, session.OpenRouterKey!, choice.Model!, SendTimeout);
             var context = CreateContext(user, client.Name);
             var runner = new AgentRunner(client, AgentTools.Create(context), context)
             {
                 MaxSteps = session.Settings.MaxSteps,
                 OnToolCall = (tool, arguments, error) =>
                     Console.WriteLine(T("ai-tool", tool, Shorten(arguments)) + (error ? "  ✗" : "")),
+                OnModelCall = (step, response, sofar) =>
+                {
+                    Console.WriteLine(RunStats.StepLine(step, response.Usage, response.Elapsed));
+                    Status(sofar.StatusLine());
+                },
             };
             var result = runner.RunAsync(Prompts.System(language), Prompts.DiscoverTask(program, wingetId, moduleId, language), CancellationToken.None)
                 .GetAwaiter().GetResult();
             Console.WriteLine();
             if (!string.IsNullOrWhiteSpace(result.Summary)) Console.WriteLine(result.Summary.Trim());
             if (result.HitStepLimit) Console.Error.WriteLine(T("warning", T("ai-steplimit", result.Steps)));
+            stats = result.Stats;
         }
 
+        Console.WriteLine();
+        foreach (var line in stats.Summary(choice.Provider + (choice.Model is null ? "" : " · " + choice.Model))) Console.WriteLine(line);
+        Status(stats.StatusLine());
+        LastStats = stats;
         return Proposals.List().Where(p => p.CreatedUtc >= started).ToList();
     }
 
@@ -341,6 +384,27 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
 
     // --------------------------------------------------------------- helpers
 
+    /// <summary>Statistik des letzten <see cref="DiscoverOne"/> (für die Summe im Stapelmodus).</summary>
+    private RunStats? LastStats { get; set; }
+
+    /// <summary>Die Oberfläche setzt PROFILEKIT_STATUS=1 und zeigt „##status …“-Zeilen in ihrer Statuszeile statt im Protokoll.</summary>
+    private static readonly bool StatusLines = Environment.GetEnvironmentVariable("PROFILEKIT_STATUS") == "1";
+
+    private static void Status(string text)
+    {
+        if (StatusLines) Console.WriteLine("##status " + text);
+    }
+
+    /// <summary>Ereignis einer KI-Kommandozeile ausgeben (Text, Werkzeug, Shell-Befehl, Fehler) und die Statuszeile nachführen.</summary>
+    private static void PrintEvent(AgentEvent ev, RunStats stats)
+    {
+        if (ev.Tool is not null) Console.WriteLine(T("ai-tool", ev.Tool, Shorten(ev.ToolArguments ?? "")));
+        if (ev.Command is not null) Console.WriteLine("  $ " + ev.Command);
+        if (!string.IsNullOrWhiteSpace(ev.Text)) Console.WriteLine(ev.Text.Trim());
+        if (ev.Error is not null) Console.Error.WriteLine(T("error", ev.Error));
+        if (ev.StatsChanged) Status(stats.StatusLine());
+    }
+
     private AgentContext CreateContext(UserTarget user, string agentName)
     {
         IReadOnlyList<InstalledPackage>? cached = null;
@@ -355,12 +419,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         };
     }
 
-    private static AiAvailability Availability(AiSettings settings, IReadOnlyList<string>? ollama, bool openRouterKey) => new()
-    {
-        ClaudeCodePath = AiEnvironment.FindExecutable("claude"),
-        OllamaModels = ollama,
-        OpenRouterKey = openRouterKey,
-    };
+    private static AiAvailability Availability(AiSettings settings, IReadOnlyList<string>? ollama, bool openRouterKey) =>
+        AiEnvironment.Availability(ollama, openRouterKey);
 
     private static void PrintProposal(Proposal p, bool brief = false)
     {

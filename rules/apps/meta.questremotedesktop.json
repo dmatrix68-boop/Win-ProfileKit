@@ -1,0 +1,30 @@
+{
+  "id": "meta.questremotedesktop",
+  "displayName": "Meta Quest Remote Desktop (Meta Quest Virtual Display)",
+  "wingetId": "Meta.QuestRemoteDesktop",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Meta\\Meta Quest Remote Desktop",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Meta Platforms Technologies LLC\\Meta Quest Remote Desktop Server",
+      "values": [],
+      "recurse": true
+    },
+    {
+      "key": "HKCU\\Software\\Oculus\\Meta Quest Remote Desktop Server",
+      "values": [
+        "AutostartEnabled",
+        "MrLinkUpgradePopupShowCount"
+      ],
+      "recurse": false
+    }
+  ],
+  "processes": [
+    "Meta Quest Virtual Display"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in der Registry: HKCU\\Software\\Meta\\Meta Quest Remote Desktop, die Update-Optionen unter Meta Platforms Technologies LLC und AutostartEnabled unter Oculus. Laufzeit-/Sitzungswerte bleiben draußen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

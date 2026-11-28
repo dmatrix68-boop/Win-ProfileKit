@@ -1,0 +1,29 @@
+{
+  "id": "voidtools.everything",
+  "displayName": "Everything 1.4",
+  "wingetId": "voidtools.Everything",
+  "files": [
+    {
+      "path": "%APPDATA%\\Everything"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\voidtools\\Everything",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "excludes": [
+    "*.csv",
+    "*.backup.ini",
+    "Session*.json",
+    "*.db",
+    "Everything-1.5a.ini"
+  ],
+  "processes": [
+    "Everything"
+  ],
+  "origin": "Catalog",
+  "notes": "Everything 1.4: %APPDATA%\\Everything\\Everything.ini (Fenster, Sprache, Ordner-Befehl) und HKCU\\Software\\voidtools\\Everything. Ausgeschlossen: Such-/Ausführungsverlauf (CSV), Sicherungen, Sitzungen. Für Everything 1.5 Alpha gilt die Regel 'everything'. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "nvidia.frameview",
+  "displayName": "NVIDIA FrameView",
+  "wingetId": "Nvidia.FrameView",
+  "files": [
+    {
+      "path": "%PROGRAMFILES%\\NVIDIA Corporation\\FrameView\\Settings.ini"
+    },
+    {
+      "path": "%PROGRAMDATA%\\NVIDIA Corporation\\FrameView"
+    }
+  ],
+  "excludes": [
+    "*.log"
+  ],
+  "processes": [
+    "FrameView_x64"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %PROGRAMFILES%\\NVIDIA Corporation\\FrameView\\Settings.ini (Hotkey, Overlay, Benchmark) und die Ausschlusslisten in %PROGRAMDATA%\\NVIDIA Corporation\\FrameView. Schreiben braucht Adminrechte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

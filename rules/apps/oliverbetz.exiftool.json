@@ -1,0 +1,15 @@
+{
+  "id": "oliverbetz.exiftool",
+  "displayName": "ExifTool (OliverBetz)",
+  "wingetId": "OliverBetz.ExifTool",
+  "files": [
+    {
+      "path": "%USERPROFILE%\\.ExifTool_config"
+    }
+  ],
+  "processes": [
+    "ExifTool"
+  ],
+  "origin": "Catalog",
+  "notes": "Kommandozeile ohne Registry-Einstellungen. Einzige Benutzerdatei ist die optionale %USERPROFILE%\\.ExifTool_config. Der Programmordner gehört zur Installation und wird nicht kopiert. Quelle: KI-Vorschlag (Ollama/qwen3), im Katalog auf die Konfigurationsdatei beschränkt."
+}

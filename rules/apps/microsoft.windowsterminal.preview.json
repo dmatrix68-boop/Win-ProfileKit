@@ -1,0 +1,18 @@
+{
+  "id": "microsoft.windowsterminal.preview",
+  "displayName": "Windows Terminal (Preview)",
+  "wingetId": "Microsoft.WindowsTerminal.Preview",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\\LocalState"
+    }
+  ],
+  "excludes": [
+    "settings.json.bak_*"
+  ],
+  "processes": [
+    "WindowsTerminal"
+  ],
+  "origin": "Catalog",
+  "notes": "MSIX-App. LocalState: settings.json (Profile, Tastenkürzel, Farbschemata, Designs) und state.json. Automatische Sicherungen ausgeschlossen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

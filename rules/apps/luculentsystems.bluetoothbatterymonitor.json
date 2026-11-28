@@ -1,0 +1,18 @@
+{
+  "id": "luculentsystems.bluetoothbatterymonitor",
+  "displayName": "Bluetooth Battery Monitor",
+  "wingetId": "LuculentSystems.BluetoothBatteryMonitor",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Luculent Systems\\Bluetooth Battery Monitor",
+      "values": [],
+      "recurse": true
+    }
+  ],
+  "processes": [
+    "BattMonUI",
+    "BattMonSVC"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Einstellungen in HKCU\\Software\\Luculent Systems\\Bluetooth Battery Monitor (Farben, Schwellen, Symbole, Fenster) inkl. Geräteliste mit eigenen Namen. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

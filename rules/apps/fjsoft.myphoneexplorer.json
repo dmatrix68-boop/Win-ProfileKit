@@ -1,0 +1,33 @@
+{
+  "id": "fjsoft.myphoneexplorer",
+  "displayName": "MyPhoneExplorer",
+  "wingetId": "fjsoft.MyPhoneExplorer",
+  "files": [
+    {
+      "path": "%APPDATA%\\MyPhoneExplorer\\general.ini"
+    }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\MyPhoneExplorer",
+      "values": [
+        "Language"
+      ],
+      "recurse": false
+    }
+  ],
+  "excludes": [
+    "**\\ImageCache\\**",
+    "**\\ThumbnailCache\\**",
+    "**\\MessageAttachments\\**",
+    "**\\Messages.dat",
+    "**\\Calls.dat",
+    "**\\Phonebook.dat",
+    "**\\Organizer.dat"
+  ],
+  "processes": [
+    "MyPhoneExplorer"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %APPDATA%\\MyPhoneExplorer\\general.ini (Verbindung, Tastenkürzel, Fenster) und die Sprache aus HKCU\\Software\\MyPhoneExplorer. Nicht übernommen: Geräteordner mit Anrufen, SMS, Telefonbuch, Kalender und Caches sowie der geschützte Wert Users. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}

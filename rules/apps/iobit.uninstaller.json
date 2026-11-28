@@ -1,0 +1,36 @@
+{
+  "id": "iobit.uninstaller",
+  "displayName": "IObit Uninstaller",
+  "wingetId": "IObit.Uninstaller",
+  "files": [
+    {
+      "path": "%APPDATA%\\IObit\\IObit Uninstaller"
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "Log\\**",
+    "InstallLog\\**",
+    "SHLog\\**",
+    "SpLog\\**",
+    "UMlog\\**",
+    "Autolog\\**",
+    "Installer\\**",
+    "MetroCache.ini",
+    "NoticeCache.ini",
+    "SoftwareCache.ini",
+    "BundleCache.ini",
+    "PluginCache.ini",
+    "UninstallHistory.ini",
+    "BCleanerdb"
+  ],
+  "processes": [
+    "IObitUninstaler",
+    "IUService",
+    "UninstallMonitor",
+    "iush",
+    "UninstallPromote"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %APPDATA%\\IObit\\IObit Uninstaller\\Main.ini (Sprache, Skin, Schrift, Fenster, Monitor, Updates). Ausgeschlossen: Caches, Logs, Installer-Downloads und der Deinstallationsverlauf. HKLM enthält nur Telemetrie-/Geräte-Werte. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+}
