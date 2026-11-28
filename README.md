@@ -111,14 +111,53 @@ profilekit ai accept wiztree
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json --dry-run
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json
 
-:: lokal mit Ollama
-profilekit ai discover --app WizTree --provider ollama --model qwen3
+:: lokal mit Ollama (Modellwahl: siehe „Lokale KI mit Ollama“)
+profilekit ai discover --app WizTree --provider ollama --model qwen3.8-profilekit
 
 :: in Claude Desktop nutzen
 profilekit mcp install
 ```
 
 Alle Befehle: `profilekit help`.
+
+## Lokale KI mit Ollama
+
+Die KI-Suche ist ein Agenten-Ablauf mit Tool-Calling (bis zu 30 Schritte, Prüfung am Dateiinhalt,
+JSON-Regel mit `redact` und Keyfiles). Kleine Modelle (7–9 B) brechen dabei oft ab oder rufen
+Werkzeuge mit fehlerhaften Argumenten auf. Empfehlung für eine GPU mit 24 GB (z. B. RTX 4090):
+**`qwen3.8:27b`** (Q4_K_M, ca. 18 GB). Die Q8-Variante (ca. 30 GB) passt nicht vollständig in den
+Grafikspeicher und läuft dann deutlich langsamer.
+
+**Kontextgröße festlegen:** Win-ProfileKit spricht Ollama über die OpenAI-kompatible API (`/v1`)
+an; dort lässt sich `num_ctx` nicht pro Anfrage setzen, es gilt der Wert des Modells. `read_file`
+liefert bis zu 32 KB je Aufruf (max. 128 KB) – ist der Kontext zu klein, schneidet Ollama ohne
+Meldung den Anfang ab, also den System-Prompt mit den Regeln. Deshalb eine eigene Variante anlegen:
+
+Datei `Modelfile`:
+
+```
+FROM qwen3.8:27b
+PARAMETER num_ctx 65536
+```
+
+```bat
+ollama pull qwen3.8:27b
+ollama create qwen3.8-profilekit -f Modelfile
+```
+
+Die Variante nutzt dieselben Gewichte (kein zusätzlicher Speicherplatz) und wird in der
+Oberfläche oder mit `--model qwen3.8-profilekit` ausgewählt.
+
+**KV-Cache verkleinern** (vor dem Start von Ollama setzen, danach Ollama-App neu starten):
+
+```bat
+setx OLLAMA_FLASH_ATTENTION 1
+setx OLLAMA_KV_CACHE_TYPE q8_0
+```
+
+Damit läuft `qwen3.8-profilekit` auf einer RTX 4090 mit 64K Kontext vollständig auf der GPU
+(`ollama ps` → `100% GPU`). Hinweis: Qwen3.8 denkt standardmäßig vor der Antwort nach – gründlicher,
+im Stapelmodus über viele Programme aber spürbar langsamer.
 
 ## Bauen
 
@@ -153,6 +192,11 @@ installation VMs and for unattended OEM setup runs.
 
 Run `profilekit help --lang en` for all commands. Requirements and roadmap: [SPEC.md](SPEC.md)
 (German).
+
+Local AI with Ollama: on a 24 GB GPU (e.g. RTX 4090) use `qwen3.8:27b` and create a variant with a
+fixed context (`PARAMETER num_ctx 65536`, see the German section „Lokale KI mit Ollama“) – the
+OpenAI-compatible `/v1` API cannot set `num_ctx` per request, and a too small context silently drops
+the system prompt.
 
 Download from [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest):
 `Win-ProfileKit-<version>-win-x64.zip` (recommended, self-contained, no install needed),
