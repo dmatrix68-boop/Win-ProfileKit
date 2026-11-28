@@ -256,6 +256,13 @@ internal sealed class Commands(CliArgs args)
         Console.WriteLine(T("collect-inventory", winget.Count, programs.Count));
 
         var rules = InventoryMatcher.RulesForInstalled(catalog.Rules, winget, programs).ToList();
+        if (source.Mode == UserTargetMode.OfflineImage && winget.Count == 0 && programs.Count == 0)
+        {
+            // Netzwerkquelle mit gesperrtem SOFTWARE-Hive: keine Programmliste. Dann gilt als vorhanden,
+            // wozu der Benutzer auf der Quelle Einstellungen hat.
+            rules = catalog.Rules.Where(r => !r.IsWindowsModule && SettingsProbe.HasSettings(r, source.Context, source.Registry)).ToList();
+            Console.WriteLine(T("collect-probe-fallback", rules.Count));
+        }
         if (!args.Has("no-windows")) rules.AddRange(catalog.Rules.Where(r => r.IsWindowsModule));
         var filter = new ModuleFilter(args.Get("only"));
         rules = rules.Where(r => filter.Matches(r.Id)).OrderBy(r => r.Id, StringComparer.OrdinalIgnoreCase).ToList();

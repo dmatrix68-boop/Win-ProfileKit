@@ -202,7 +202,7 @@ Version 1. Live-Aktivierung über `postApply`-Hinweise der Module.
      sonst Abbruch mit Hinweis.
    * Der SOFTWARE-Hive ist auf einem laufenden Rechner gesperrt: Dann gibt es **keine** HKLM-Werte und
      keine Programmliste aus „Apps & Features“ (Warnung). HKLM wird in dem Fall nie vom eigenen Rechner
-     gelesen.
+     gelesen; der Sammler erfasst dann die Programme, zu denen der Benutzer Einstellungen hat.
    * Rechnername aus dem Pfad (`\\PC\…`).
 5. **Oberfläche**: Auf „Erfassen“ genau eine Quelle wählen – *Dieser PC*, *VHDX-Image* oder *Netzwerk*.
    Bei VHDX/Netzwerk liest „Verbinden“ die Benutzer der Quelle; die Benutzerauswahl zeigt immer nur
