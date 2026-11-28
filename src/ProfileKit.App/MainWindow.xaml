@@ -56,8 +56,10 @@
                     <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsTextSelectionEnabled="True" TextWrapping="NoWrap" />
                 </ScrollViewer>
                 <StackPanel Grid.Column="1" Spacing="8">
-                    <Button x:Name="CancelButton" Content="{l:Loc Key=ui-cancel}" IsEnabled="False" Click="Cancel_Click" />
-                    <Button Content="{l:Loc Key=ui-clear}" Click="Clear_Click" />
+                    <Button x:Name="CancelButton" Content="{l:Loc Key=ui-cancel}" IsEnabled="False" Click="Cancel_Click" HorizontalAlignment="Stretch" />
+                    <Button Content="{l:Loc Key=ui-clear}" Click="Clear_Click" HorizontalAlignment="Stretch" />
+                    <Button x:Name="CopyButton" Content="{l:Loc Key=ui-copy}" Click="Copy_Click" HorizontalAlignment="Stretch"
+                            ToolTipService.ToolTip="{l:Loc Key=ui-copy-hint}" />
                 </StackPanel>
             </Grid>
         </Expander>

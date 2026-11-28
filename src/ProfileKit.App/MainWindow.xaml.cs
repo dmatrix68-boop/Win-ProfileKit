@@ -196,6 +196,18 @@ public sealed partial class MainWindow : Window
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => _runner.Cancel();
 
+    /// <summary>Kopiert das ganze Protokoll in die Zwischenablage; kurze Rückmeldung auf dem Knopf.</summary>
+    private async void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        if (_log.Length == 0) return;
+        var data = new global::Windows.ApplicationModel.DataTransfer.DataPackage();
+        data.SetText(_log.ToString());
+        global::Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+        CopyButton.Content = Localizer.T("ui-copied");
+        await Task.Delay(1500);
+        CopyButton.Content = Localizer.T("ui-copy");
+    }
+
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         _log.Clear();
