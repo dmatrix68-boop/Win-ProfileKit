@@ -217,6 +217,18 @@ Set-Content (Join-Path $vmProfile 'AppData\Roaming\ProfileKitSmoke\conf.ini') 'l
 reg add "HKCU\PK_FAKE_USER\Software\ProfileKitSmoke" /v LastDir /d "C:\Users\vmuser\Downloads" /f | Out-Null
 reg save "HKCU\PK_FAKE_USER" (Join-Path $vmProfile 'NTUSER.DAT') /y | Out-Null
 reg delete "HKCU\PK_FAKE_USER" /f | Out-Null
+# Dasselbe Laufwerk als "Netzwerk"-Quelle (lokaler Pfad auf ein Windows-Laufwerk; SOFTWARE ist hier nicht gesperrt)
+$remoteShare = Join-Path $Work 'remoteshare'
+Invoke-Pk @('remote', 'users', '--remote', $vm)
+Invoke-Pk @('collect', '--remote', $vm, '--user', 'vmuser', '--out', $remoteShare, '--only', 'smoke.test') -Allowed 0,2
+$remoteProfile = Get-ChildItem $remoteShare -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($remoteProfile) {
+    $remoteReg = Get-Content (Join-Path $remoteProfile.FullName 'modules\smoke.test\registry.json') -Raw
+    Assert-True ($remoteReg -like '*aus-dem-image*') 'Netzwerkquelle (Laufwerk): HKLM aus dem SOFTWARE-Hive der Quelle'
+    Assert-True ($remoteReg -like '*C:\\Users\\vmuser\\Downloads*') 'Netzwerkquelle (Laufwerk): HKCU aus NTUSER.DAT'
+} else {
+    Assert-True $false 'Netzwerkquelle (Laufwerk): Profil geschrieben'
+}
 Dismount-DiskImage -ImagePath $vhdx | Out-Null
 
 Invoke-Pk @('vhdx', 'users', '--vhdx', $vhdx)
@@ -241,6 +253,25 @@ if (Test-Path (Join-Path $vmProfileOut 'profile.json')) {
 } else {
     Assert-True $false 'VHDX: Profil geschrieben'
 }
+
+# --- Netzwerkquelle über die Administratorfreigabe dieses Rechners -------------------------
+$uncShare = Join-Path $Work 'uncshare'
+# Lebender HKLM-Schlüssel, der NICHT ins Profil darf (fremder Rechner, SOFTWARE dort gesperrt)
+reg add "HKLM\SOFTWARE\ProfileKitSmokeHKLM" /v Mode /d "eigener-rechner" /f | Out-Null
+& $Exe collect --remote '\\localhost\C$' --user $user --out $uncShare --only smoke.test --rules $rules --lang de 2>&1 | Tee-Object -Variable uncLog | Out-Host
+Assert-True ($LASTEXITCODE -in 0, 2) "Netzwerkquelle \\localhost\C$: Exitcode $LASTEXITCODE"
+$uncProfile = Get-ChildItem $uncShare -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($uncProfile) {
+    $uncManifest = Get-Content (Join-Path $uncProfile.FullName 'profile.json') -Raw | ConvertFrom-Json
+    Assert-True ($uncManifest.source.machine -eq 'localhost') "Netzwerkquelle: Rechnername aus dem Pfad ($($uncManifest.source.machine))"
+    Assert-True (Test-Path (Join-Path $uncProfile.FullName 'modules\smoke.test\module.json')) 'Netzwerkquelle: Modul erfasst'
+    $uncReg = Get-Content (Join-Path $uncProfile.FullName 'modules\smoke.test\registry.json') -Raw -ErrorAction SilentlyContinue
+    # SOFTWARE ist auf dem laufenden System gesperrt: HKLM darf NICHT vom eigenen Rechner stammen
+    Assert-True (-not ($uncReg -like '*ProfileKitSmokeHKLM*')) 'Netzwerkquelle: kein HKLM des eigenen Rechners, wenn SOFTWARE gesperrt ist'
+} else {
+    Assert-True $false 'Netzwerkquelle \\localhost\C$: Profil geschrieben'
+}
+reg delete "HKLM\SOFTWARE\ProfileKitSmokeHKLM" /f | Out-Null
 
 # --- Konto ohne Profil (wie aus der autounattend.xml) ------------------------------------
 net user pktest2 'Pk!Smoke-2026' /add | Out-Null

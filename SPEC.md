@@ -193,9 +193,20 @@ Version 1. Live-Aktivierung über `postApply`-Hinweise der Module.
    * Rechnername = Dateiname der VHDX ohne Prüfpunkt-GUID. Hat die VM Prüfpunkte, warnt das Tool:
      den aktuellen Stand enthält die neueste `.avhdx`.
    * Läuft die VM noch (Datei gesperrt), bricht das Einbinden mit Hinweis ab.
-4. **Reine Freigabe** (`\\rechner\C$`) – nur Dateien; Registry nur, wenn der Benutzer
-   dort abgemeldet ist. Installierte Programme werden aus Programmordnern,
-   Startmenü und AppData abgeleitet (KI-gestützt).
+4. **Netzwerk (anderer, laufender Rechner)** ✅ – `profilekit remote users --remote \\PC` zeigt die
+   Benutzer, `collect`/`capture` lesen mit `--remote \\PC [--user <Name>]` (auch `\\PC\C$`, `\\PC\C$\Users`
+   oder ein lokaler Pfad auf ein Windows-Laufwerk). Gleicher Ablauf wie beim Offline-Datenträger, nur ohne
+   Einbinden:
+   * Adminrechte hier und Zugriff auf die Administratorfreigabe `C$` dort.
+   * `NTUSER.DAT` wird kopiert und geladen – das geht nur, solange der Benutzer dort **abgemeldet** ist;
+     sonst Abbruch mit Hinweis.
+   * Der SOFTWARE-Hive ist auf einem laufenden Rechner gesperrt: Dann gibt es **keine** HKLM-Werte und
+     keine Programmliste aus „Apps & Features“ (Warnung). HKLM wird in dem Fall nie vom eigenen Rechner
+     gelesen.
+   * Rechnername aus dem Pfad (`\\PC\…`).
+5. **Oberfläche**: Auf „Erfassen“ genau eine Quelle wählen – *Dieser PC*, *VHDX-Image* oder *Netzwerk*.
+   Bei VHDX/Netzwerk liest „Verbinden“ die Benutzer der Quelle; die Benutzerauswahl zeigt immer nur
+   Benutzer der gewählten Quelle, die Programmliste wird für den gewählten Benutzer geprüft.
 
 ### 4.7 Regelermittlung
 Drei Wege, alle erzeugen dasselbe Regelformat (`module.json`):
@@ -384,7 +395,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 | Phase | Inhalt |
 |---|---|
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
-| **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅ |
+| **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅, Netzwerkquelle ✅ |
 | **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
 | **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |

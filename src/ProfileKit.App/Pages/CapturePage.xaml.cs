@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ProfileKit.App.Services;
+using ProfileKit.Core.Inventory;
 using ProfileKit.Core.Model;
 using ProfileKit.Core.Packaging;
 using ProfileKit.Core.Paths;
@@ -10,6 +11,9 @@ using ProfileKit.Core.Text;
 using ProfileKit.Windows;
 
 namespace ProfileKit.App.Pages;
+
+/// <summary>Woher erfasst wird: dieser PC, eine VHDX oder ein anderer Rechner im Netzwerk.</summary>
+public enum CaptureSourceKind { Local, Vhdx, Remote }
 
 public sealed partial class CapturePage : Page
 {
@@ -21,13 +25,20 @@ public sealed partial class CapturePage : Page
     private bool _probed;
     private int _probeRun;
     private string? _autoName;
+    private bool _fillingUsers;
+
+    /// <summary>Pfad, für den die Benutzerliste zuletzt geladen wurde (VHDX bzw. Netzwerk).</summary>
+    private string? _connectedPath;
 
     public CapturePage()
     {
         InitializeComponent();
         ModuleList.ItemsSource = _modules;
+        SourceKind.ItemsSource = new[] { Localizer.T("ui-source-local"), Localizer.T("ui-source-vhdx"), Localizer.T("ui-source-remote") };
         Loaded += (_, _) => Load();
     }
+
+    private CaptureSourceKind Kind => (CaptureSourceKind)Math.Max(0, SourceKind.SelectedIndex);
 
     private void Load()
     {
@@ -46,21 +57,148 @@ public sealed partial class CapturePage : Page
         _rules = catalog.Rules.ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase);
         ApplyFilter();
 
-        SourceBox.Items.Add(Localizer.T("ui-current-user", Environment.UserName));
-        try
-        {
-            foreach (var p in UserProfiles.List().Where(p => !p.UserName.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)))
-                SourceBox.Items.Add(p.UserName);
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException) { }
-        SourceBox.SelectedIndex = 0;   // löst die Prüfung der Quelle aus
-
         var defaultFolder = UiSettings.Load().LastProfileFolder
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Win-ProfileKit");
         FolderBox.Text = Path.Combine(defaultFolder, Environment.UserName);
         NameBox.Text = Environment.UserName;
         _autoName = Environment.UserName;
+
+        SourceKind.SelectedIndex = 0;   // füllt die Benutzer dieses PCs und prüft die Quelle
     }
+
+    // ------------------------------------------------------------ Quelle wählen
+
+    /// <summary>Wechsel zwischen diesem PC, VHDX und Netzwerk: Pfadzeile ein-/ausblenden, Benutzerliste neu füllen.</summary>
+    private void SourceKind_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_all.Count == 0) return;
+        var kind = Kind;
+        SourcePathPanel.Visibility = kind == CaptureSourceKind.Local ? Visibility.Collapsed : Visibility.Visible;
+        SourceHint.Visibility = SourcePathPanel.Visibility;
+        _connectedPath = null;
+        SourcePathBox.Text = string.Empty;
+        switch (kind)
+        {
+            case CaptureSourceKind.Vhdx:
+                SourcePathBox.Header = Localizer.T("ui-vhdx-file");
+                SourcePathBox.PlaceholderText = @"D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx";
+                SourceBrowseButton.Visibility = Visibility.Visible;
+                SourceHint.Text = Localizer.T("ui-vhdx-text");
+                break;
+            case CaptureSourceKind.Remote:
+                SourcePathBox.Header = Localizer.T("ui-remote-path");
+                SourcePathBox.PlaceholderText = @"\\ALT-PC  oder  \\ALT-PC\C$";
+                SourceBrowseButton.Visibility = Visibility.Collapsed;
+                SourceHint.Text = Localizer.T("ui-remote-text");
+                break;
+        }
+
+        if (kind == CaptureSourceKind.Local) FillLocalUsers();
+        else FillUsers([], Localizer.T("ui-source-not-connected"));
+    }
+
+    private void FillLocalUsers()
+    {
+        var names = new List<string> { Environment.UserName };
+        try
+        {
+            names.AddRange(UserProfiles.List().Select(p => p.UserName)
+                .Where(n => !n.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)));
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException) { }
+        FillUsers(names, null);
+    }
+
+    /// <summary>Füllt die Benutzerauswahl; der aktuelle Benutzer dieses PCs erscheint als „Aktueller Benutzer (…)“.</summary>
+    private void FillUsers(IReadOnlyList<string> names, string? placeholder)
+    {
+        _fillingUsers = true;
+        SourceBox.Items.Clear();
+        foreach (var n in names)
+        {
+            var label = Kind == CaptureSourceKind.Local && n.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)
+                ? Localizer.T("ui-current-user", n) : n;
+            SourceBox.Items.Add(new ComboBoxItem { Content = label, Tag = n });
+        }
+        SourceBox.PlaceholderText = placeholder ?? string.Empty;
+        SourceBox.IsEnabled = names.Count > 0;
+        _fillingUsers = false;
+        if (names.Count > 0) SourceBox.SelectedIndex = 0;   // löst Source_Changed aus
+        else ResetProbe(placeholder);
+    }
+
+    /// <summary>Gewählter Benutzer; null = keiner (Quelle noch nicht verbunden).</summary>
+    private string? SelectedUser => (SourceBox.SelectedItem as ComboBoxItem)?.Tag as string;
+
+    private async void BrowseSource_Click(object sender, RoutedEventArgs e)
+    {
+        if (Kind == CaptureSourceKind.Vhdx && await Pickers.PickFileAsync(App.Window!, ".vhdx", ".avhdx", ".vhd") is { } file)
+        {
+            SourcePathBox.Text = file;
+            await ConnectAsync();
+        }
+    }
+
+    private async void Connect_Click(object sender, RoutedEventArgs e) => await ConnectAsync();
+
+    private async void SourcePath_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key != global::Windows.System.VirtualKey.Enter) return;
+        e.Handled = true;
+        await ConnectAsync();
+    }
+
+    /// <summary>VHDX einbinden bzw. Netzwerkquelle öffnen, Benutzer auslesen, wieder freigeben.</summary>
+    private async Task ConnectAsync()
+    {
+        var path = SourcePathBox.Text.Trim();
+        if (path.Length == 0) return;
+        var kind = Kind;
+        ProbeRing.IsActive = true;
+        ProbeText.Text = Localizer.T(kind == CaptureSourceKind.Vhdx ? "vhdx-mounting" : "remote-opening", path);
+        try
+        {
+            var users = await Task.Run(() =>
+            {
+                using var source = OpenOffline(kind, path);
+                return source.Users.Select(u => u.UserName).ToList();
+            });
+            _connectedPath = path;
+            FillUsers(users, Localizer.T("ui-source-no-users"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
+                                       or System.Security.SecurityException or System.ComponentModel.Win32Exception or TimeoutException)
+        {
+            _connectedPath = null;
+            FillUsers([], Localizer.T("ui-source-not-connected"));
+            ProbeText.Text = ex.Message;
+        }
+        finally
+        {
+            ProbeRing.IsActive = false;
+        }
+    }
+
+    private static OfflineWindowsSource OpenOffline(CaptureSourceKind kind, string path) =>
+        kind == CaptureSourceKind.Vhdx ? VhdxImage.Mount(path) : RemoteWindowsSource.Open(path);
+
+    private void Source_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fillingUsers) return;
+        // Name und Zielordner folgen dem Benutzer, solange sie nicht von Hand geändert wurden
+        var user = SelectedUser;
+        if (user is not null && _autoName is not null && NameBox.Text == _autoName)
+        {
+            var folder = FolderBox.Text.Trim().TrimEnd('\\');
+            if (Path.GetFileName(folder) == _autoName && Path.GetDirectoryName(folder) is { Length: > 0 } parent)
+                FolderBox.Text = Path.Combine(parent, user);
+            NameBox.Text = user;
+            _autoName = user;
+        }
+        _ = ProbeAsync();
+    }
+
+    // ------------------------------------------------- Liste je nach Quelle
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) { foreach (var m in _modules) m.IsSelected = true; }
     private void SelectNone_Click(object sender, RoutedEventArgs e) { foreach (var m in _modules) m.IsSelected = false; }
@@ -69,8 +207,17 @@ public sealed partial class CapturePage : Page
         foreach (var m in _modules.Where(m => m.Id.StartsWith("windows.", StringComparison.OrdinalIgnoreCase))) m.IsSelected = true;
     }
 
+    /// <summary>
+    /// Dieser PC: per winget installierte Programme. VHDX/Netzwerk: winget gibt es dort nicht – dann die Programme,
+    /// zu denen die Quelle Einstellungen hat.
+    /// </summary>
     private async void SelectInstalled_Click(object sender, RoutedEventArgs e)
     {
+        if (Kind != CaptureSourceKind.Local)
+        {
+            foreach (var m in _modules.Where(m => _withSettings.Contains(m.Id))) m.IsSelected = true;
+            return;
+        }
         InstalledButton.IsEnabled = false;
         InventoryRing.IsActive = true;
         try
@@ -90,26 +237,7 @@ public sealed partial class CapturePage : Page
         }
     }
 
-    // ------------------------------------------------- Liste je nach Quelle
-
-    private void Source_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        // Name und Zielordner folgen der Quelle, solange sie nicht von Hand geändert wurden
-        var user = SourceBox.SelectedIndex > 0 ? SourceBox.SelectedItem as string : Environment.UserName;
-        if (user is not null && _autoName is not null && NameBox.Text == _autoName)
-        {
-            var folder = FolderBox.Text.Trim().TrimEnd('\\');
-            if (Path.GetFileName(folder) == _autoName && Path.GetDirectoryName(folder) is { Length: > 0 } parent)
-                FolderBox.Text = Path.Combine(parent, user);
-            NameBox.Text = user;
-            _autoName = user;
-        }
-        _ = ProbeAsync();
-    }
-
     private void Filter_Click(object sender, RoutedEventArgs e) => ApplyFilter();
-
-    private void Vhdx_LostFocus(object sender, RoutedEventArgs e) => _ = ProbeAsync();
 
     /// <summary>Zeigt alle Regeln oder nur die, zu denen die Quelle Einstellungen hat; Windows-Module immer.</summary>
     private void ApplyFilter()
@@ -121,26 +249,29 @@ public sealed partial class CapturePage : Page
         foreach (var m in visible) _modules.Add(m);
     }
 
+    private void ResetProbe(string? text)
+    {
+        _probeRun++;
+        _probed = false;
+        _withSettings.Clear();
+        foreach (var m in _all) m.Status = string.Empty;
+        ProbeRing.IsActive = false;
+        ProbeText.Text = text ?? string.Empty;
+        ApplyFilter();
+    }
+
     /// <summary>
-    /// Prüft für die gewählte Quelle, zu welchen Programmen Einstellungen existieren (nur Existenz von Dateien und
-    /// Registry-Schlüsseln). Andere Benutzer: Registry nur mit Adminrechten (Hive wird kurz schreibgeschützt geladen).
+    /// Prüft für den gewählten Benutzer der Quelle, zu welchen Programmen Einstellungen existieren (nur Existenz von
+    /// Dateien und Registry-Schlüsseln). VHDX/Netzwerk werden dafür kurz geöffnet und wieder freigegeben.
     /// </summary>
     private async Task ProbeAsync()
     {
         if (_all.Count == 0) return;
+        var user = SelectedUser;
+        if (user is null) { ResetProbe(null); return; }
         var run = ++_probeRun;
-        var vhdx = !string.IsNullOrWhiteSpace(VhdxBox.Text);
-        var userName = SourceBox.SelectedIndex > 0 ? SourceBox.SelectedItem as string : null;
-
-        if (vhdx)
-        {
-            _probed = false;
-            _withSettings.Clear();
-            foreach (var m in _all) m.Status = string.Empty;
-            ProbeText.Text = Localizer.T("ui-capture-probe-vhdx");
-            ApplyFilter();
-            return;
-        }
+        var kind = Kind;
+        var path = _connectedPath;
 
         ProbeRing.IsActive = true;
         ProbeText.Text = Localizer.T("ui-capture-probing");
@@ -148,17 +279,19 @@ public sealed partial class CapturePage : Page
         (HashSet<string> Found, bool FilesOnly) result;
         try
         {
-            result = await Task.Run(() => Probe(rules, userName));
+            result = await Task.Run(() => kind == CaptureSourceKind.Local
+                ? ProbeLocal(rules, user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase) ? null : user)
+                : ProbeOffline(rules, kind, path!, user));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
-                                       or System.Security.SecurityException or System.ComponentModel.Win32Exception)
+                                       or System.Security.SecurityException or System.ComponentModel.Win32Exception or TimeoutException)
         {
             if (run != _probeRun) return;
             ProbeRing.IsActive = false;
             ProbeText.Text = ex.Message;
             return;
         }
-        if (run != _probeRun) return;   // Quelle wurde inzwischen erneut gewechselt
+        if (run != _probeRun) return;   // Quelle oder Benutzer wurde inzwischen gewechselt
 
         _withSettings.Clear();
         _withSettings.UnionWith(result.Found);
@@ -171,38 +304,26 @@ public sealed partial class CapturePage : Page
         ApplyFilter();
     }
 
-    private static (HashSet<string> Found, bool FilesOnly) Probe(IReadOnlyList<ModuleRule> rules, string? userName)
+    private static (HashSet<string> Found, bool FilesOnly) ProbeLocal(IReadOnlyList<ModuleRule> rules, string? userName)
     {
         UserTarget? target = null;
-        UserContext context;
-        IRegistryBackend? registry = null;
         try
         {
-            if (userName is null)
-            {
-                target = UserTarget.OpenCurrent();
-            }
+            if (userName is null) target = UserTarget.OpenCurrent();
             else
             {
                 try { target = UserTarget.OpenUser(userName, writable: false); }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException) { /* ohne Adminrechte: nur Dateien prüfen */ }
             }
 
-            if (target is not null)
-            {
-                context = target.Context;
-                registry = target.Registry;
-            }
+            UserContext context;
+            if (target is not null) context = target.Context;
             else
             {
                 var profile = UserProfiles.Find(userName!) ?? throw new ArgumentException(Localizer.T("user-not-found", userName!));
                 context = UserProfiles.BuildContext(profile.UserName, profile.ProfilePath, profile.Sid);
             }
-
-            var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var rule in rules)
-                if (SettingsProbe.HasSettings(rule, context, registry)) found.Add(rule.Id);
-            return (found, registry is null);
+            return (Check(rules, context, target?.Registry), target is null);
         }
         finally
         {
@@ -210,38 +331,48 @@ public sealed partial class CapturePage : Page
         }
     }
 
+    private static (HashSet<string> Found, bool FilesOnly) ProbeOffline(IReadOnlyList<ModuleRule> rules, CaptureSourceKind kind, string path, string userName)
+    {
+        using var source = OpenOffline(kind, path);
+        using var target = source.OpenUser(userName);
+        return (Check(rules, target.Context, target.Registry), false);
+    }
+
+    private static HashSet<string> Check(IReadOnlyList<ModuleRule> rules, UserContext context, IRegistryBackend? registry)
+    {
+        var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var rule in rules)
+            if (SettingsProbe.HasSettings(rule, context, registry)) found.Add(rule.Id);
+        return found;
+    }
+
+    // ------------------------------------------------------------ Erfassen
+
     private async void Browse_Click(object sender, RoutedEventArgs e)
     {
         if (await Pickers.PickFolderAsync(App.Window!) is { } folder) FolderBox.Text = folder;
     }
 
-    /// <summary>Quelle: aktueller/anderer Benutzer oder – wenn eine VHDX angegeben ist – Benutzer im Image.</summary>
-    private void AddSourceArgs(List<string> args)
+    /// <summary>Quellargumente für die CLI; false (mit Meldung), wenn VHDX/Netzwerk noch nicht verbunden ist.</summary>
+    private async Task<bool> AddSourceArgsAsync(List<string> args)
     {
-        if (!string.IsNullOrWhiteSpace(VhdxBox.Text))
+        var user = SelectedUser;
+        switch (Kind)
         {
-            args.Add("--vhdx"); args.Add(VhdxBox.Text.Trim());
-            if (!string.IsNullOrWhiteSpace(VhdxUserBox.Text)) { args.Add("--user"); args.Add(VhdxUserBox.Text.Trim()); }
+            case CaptureSourceKind.Local:
+                if (user is not null && !user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)) { args.Add("--user"); args.Add(user); }
+                return true;
+            default:
+                if (_connectedPath is null || user is null)
+                {
+                    await App.Window!.ShowMessageAsync(Localizer.T("ui-capture-title"), Localizer.T("ui-source-connect-first"));
+                    return false;
+                }
+                args.Add(Kind == CaptureSourceKind.Vhdx ? "--vhdx" : "--remote");
+                args.Add(_connectedPath);
+                args.Add("--user"); args.Add(user);
+                return true;
         }
-        else if (SourceBox.SelectedIndex > 0 && SourceBox.SelectedItem is string user)
-        {
-            args.Add("--user"); args.Add(user);
-        }
-    }
-
-    private async void BrowseVhdx_Click(object sender, RoutedEventArgs e)
-    {
-        if (await Pickers.PickFileAsync(App.Window!, ".vhdx", ".avhdx", ".vhd") is { } file)
-        {
-            VhdxBox.Text = file;
-            await ProbeAsync();
-        }
-    }
-
-    private async void VhdxUsers_Click(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(VhdxBox.Text)) return;
-        await App.Window!.RunCliAsync(["vhdx", "users", "--vhdx", VhdxBox.Text.Trim()]);
     }
 
     /// <summary>Sammler: alle installierten Programme mit Regel + Windows + Inventar (SPEC 4.6).</summary>
@@ -253,7 +384,7 @@ public sealed partial class CapturePage : Page
         if (string.IsNullOrEmpty(parent) || string.IsNullOrEmpty(leaf)) { await App.Window!.ShowMessageAsync(Localizer.T("ui-capture-title"), Localizer.T("ui-no-folder")); return; }
 
         var args = new List<string> { "collect", "--out", parent, "--name", leaf };
-        AddSourceArgs(args);
+        if (!await AddSourceArgsAsync(args)) return;
         if (ZipBox.IsChecked == true) args.Add("--zip");
         (UiSettings.Load() with { LastProfileFolder = parent }).Save();
         await App.Window!.RunCliAsync(args);
@@ -266,7 +397,7 @@ public sealed partial class CapturePage : Page
         if (string.IsNullOrWhiteSpace(FolderBox.Text)) { await App.Window!.ShowMessageAsync(Localizer.T("ui-capture-title"), Localizer.T("ui-no-folder")); return; }
 
         var args = new List<string> { "capture", "--out", FolderBox.Text.Trim(), "--name", string.IsNullOrWhiteSpace(NameBox.Text) ? "Profil" : NameBox.Text.Trim(), "--modules", string.Join(',', selected) };
-        AddSourceArgs(args);
+        if (!await AddSourceArgsAsync(args)) return;
         if (ZipBox.IsChecked == true) args.Add("--zip");
 
         var parent = Path.GetDirectoryName(FolderBox.Text.Trim());

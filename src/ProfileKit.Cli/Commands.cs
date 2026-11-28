@@ -97,7 +97,7 @@ internal sealed class Commands(CliArgs args)
             Console.Error.WriteLine(T("warning", T("module-unknown", id)));
         if (rules.Count == 0) { Console.Error.WriteLine(T("no-modules")); return ExitCodes.Error; }
 
-        var (source, image) = OpenSource();
+        var (source, offline) = OpenSource();
         try
         {
             return CaptureRules(source, outDir, name, rules, versions, inventory: null);
@@ -105,48 +105,64 @@ internal sealed class Commands(CliArgs args)
         finally
         {
             source.Dispose();
-            image?.Dispose();
+            offline?.Dispose();
         }
     }
 
     /// <summary>
-    /// Quelle für capture/collect: aktueller Benutzer, anderer Benutzer (--user) oder Benutzer in einer VHDX
-    /// einer heruntergefahrenen VM (--vhdx [--user]). Der Aufrufer gibt beides frei (erst Quelle, dann Image).
+    /// Quelle für capture/collect: aktueller Benutzer, anderer Benutzer (--user), Benutzer in einer VHDX einer
+    /// heruntergefahrenen VM (--vhdx [--user]) oder auf einem anderen Rechner im Netzwerk (--remote \\PC [--user]).
+    /// Der Aufrufer gibt beides frei (erst Quelle, dann Image/Netzwerkquelle).
     /// </summary>
-    private (UserTarget Source, VhdxImage? Image) OpenSource()
+    private (UserTarget Source, OfflineWindowsSource? Offline) OpenSource()
     {
-        if (args.Get("vhdx") is not { } vhdx)
+        var vhdx = args.Get("vhdx");
+        var remote = args.Get("remote");
+        if (vhdx is not null && remote is not null) throw new CliException("--vhdx | --remote");
+        if (vhdx is null && remote is null)
             return (args.Get("user") is { } u ? UserTarget.OpenUser(u, writable: false) : UserTarget.OpenCurrent(), null);
 
-        var checkpoints = OfflineImageLayout.CheckpointFiles(vhdx);
-        if (checkpoints.Count > 0) Console.Error.WriteLine(T("warning", T("vhdx-checkpoint", string.Join(", ", checkpoints.Select(Path.GetFileName)))));
-        Console.WriteLine(T("vhdx-mounting", vhdx));
-        var image = VhdxImage.Mount(vhdx);
+        var offline = OpenOffline(vhdx, remote);
         try
         {
-            Console.WriteLine(T("vhdx-mounted", image.Root, image.MachineName, string.Join(", ", image.Users.Select(x => x.UserName))));
             var name = args.Get("user")
-                ?? (image.Users.Count == 1 ? image.Users[0].UserName : throw new CliException(T("vhdx-user-required", string.Join(", ", image.Users.Select(x => x.UserName)))));
-            return (image.OpenUser(name), image);
+                ?? (offline.Users.Count == 1 ? offline.Users[0].UserName
+                    : throw new CliException(T("remote-user-required", string.Join(", ", offline.Users.Select(x => x.UserName)))));
+            return (offline.OpenUser(name), offline);
         }
         catch
         {
-            image.Dispose();
+            offline.Dispose();
             throw;
         }
     }
 
-    // ----------------------------------------------------------------- vhdx
-
-    /// <summary><c>vhdx users --vhdx &lt;Datei&gt;</c>: Benutzer im Image anzeigen.</summary>
-    public int VhdxUsers()
+    private static OfflineWindowsSource OpenOffline(string? vhdx, string? remote)
     {
-        var vhdx = args.Require("vhdx");
-        Console.WriteLine(T("vhdx-mounting", vhdx));
-        using var image = VhdxImage.Mount(vhdx);
-        Console.WriteLine(T("vhdx-mounted", image.Root, image.MachineName, image.Users.Count));
-        Console.WriteLine(T("vhdx-users-header"));
-        foreach (var u in image.Users) Console.WriteLine($"{u.UserName,-24} {u.OriginalProfilePath,-33} {u.MountedProfilePath}");
+        if (vhdx is not null)
+        {
+            var checkpoints = OfflineImageLayout.CheckpointFiles(vhdx);
+            if (checkpoints.Count > 0) Console.Error.WriteLine(T("warning", T("vhdx-checkpoint", string.Join(", ", checkpoints.Select(Path.GetFileName)))));
+            Console.WriteLine(T("vhdx-mounting", vhdx));
+            var image = VhdxImage.Mount(vhdx);
+            Console.WriteLine(T("vhdx-mounted", image.Root, image.MachineName, string.Join(", ", image.Users.Select(x => x.UserName))));
+            return image;
+        }
+        Console.WriteLine(T("remote-opening", remote!));
+        var source = RemoteWindowsSource.Open(remote!);
+        Console.WriteLine(T("remote-opened", source.Root, source.MachineName, string.Join(", ", source.Users.Select(x => x.UserName))));
+        return source;
+    }
+
+    // ----------------------------------------------------------------- vhdx / remote
+
+    /// <summary><c>vhdx users --vhdx &lt;Datei&gt;</c> bzw. <c>remote users --remote \\PC</c>: Benutzer der Quelle anzeigen.</summary>
+    public int OfflineUsers()
+    {
+        var remote = args.Get("remote");
+        using var source = OpenOffline(remote is null ? args.Require("vhdx") : null, remote);
+        Console.WriteLine(T(remote is null ? "vhdx-users-header" : "remote-users-header"));
+        foreach (var u in source.Users) Console.WriteLine($"{u.UserName,-24} {u.OriginalProfilePath,-33} {u.MountedProfilePath}");
         return ExitCodes.Ok;
     }
 
@@ -209,7 +225,7 @@ internal sealed class Commands(CliArgs args)
     {
         var outRoot = args.Require("out");
         var catalog = LoadCatalog();
-        var (source, image) = OpenSource();
+        var (source, offline) = OpenSource();
         try
         {
             return CollectFrom(source, catalog, outRoot);
@@ -217,7 +233,7 @@ internal sealed class Commands(CliArgs args)
         finally
         {
             source.Dispose();
-            image?.Dispose();
+            offline?.Dispose();
         }
     }
 

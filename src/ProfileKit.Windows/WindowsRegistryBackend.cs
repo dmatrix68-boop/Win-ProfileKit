@@ -17,13 +17,18 @@ public sealed class WindowsRegistryBackend : IRegistryBackend, IDisposable
     private readonly RegistryKey _machineRoot;
     private readonly RegistryKey? _offlineSoftware;
     private readonly bool _ownsUserRoot;
+    private readonly bool _noMachine;
 
     /// <param name="userRoot">Wurzel für HKCU, z. B. <see cref="Microsoft.Win32.Registry.CurrentUser"/> oder HKU\&lt;Mount&gt;.</param>
     /// <param name="classesRoot">Bei offline geladenen Hives: separat geladene UsrClass.dat für HKCU\Software\Classes.</param>
     /// <param name="offlineSoftware">Bei Offline-Images: geladener SOFTWARE-Hive des Images. HKLM\SOFTWARE\… liest dann
     /// daraus statt vom laufenden System; andere HKLM-Bereiche sind nicht verfügbar.</param>
-    public WindowsRegistryBackend(RegistryKey userRoot, RegistryKey? classesRoot = null, bool ownsUserRoot = false, RegistryKey? offlineSoftware = null)
+    /// <param name="noMachine">HKLM ist nicht verfügbar (fremder Rechner ohne lesbaren SOFTWARE-Hive): leer statt des
+    /// eigenen HKLM – sonst würden Werte dieses Rechners erfasst.</param>
+    public WindowsRegistryBackend(RegistryKey userRoot, RegistryKey? classesRoot = null, bool ownsUserRoot = false, RegistryKey? offlineSoftware = null,
+        bool noMachine = false)
     {
+        _noMachine = noMachine && offlineSoftware is null;
         _userRoot = userRoot;
         _classesRoot = classesRoot;
         _ownsUserRoot = ownsUserRoot;
@@ -117,6 +122,7 @@ public sealed class WindowsRegistryBackend : IRegistryBackend, IDisposable
         var (root, sub) = RegistryPath.Split(normalizedKey);
         if (root == RegistryPath.LocalMachine)
         {
+            if (_noMachine) return (null, sub);
             if (_offlineSoftware is null) return (_machineRoot, sub);
             const string software = "SOFTWARE";
             if (sub.Equals(software, StringComparison.OrdinalIgnoreCase)) return (_offlineSoftware, string.Empty);

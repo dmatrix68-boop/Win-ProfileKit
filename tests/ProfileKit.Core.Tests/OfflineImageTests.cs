@@ -59,3 +59,25 @@ public class OfflineImageTests
         Assert.False(OfflineImageLayout.IsWindowsRoot(root.Path));
     }
 }
+
+public class RemoteRootTests
+{
+    [Theory]
+    [InlineData(@"\\ALT-PC", @"\\ALT-PC\C$")]
+    [InlineData(@"\\ALT-PC\", @"\\ALT-PC\C$")]
+    [InlineData(@"\\ALT-PC\C$", @"\\ALT-PC\C$")]
+    [InlineData(@"\\ALT-PC\C$\Users\", @"\\ALT-PC\C$")]
+    [InlineData(@"//alt-pc/d$", @"\\alt-pc\d$")]
+    [InlineData(@" ""\\ALT-PC\C$"" ", @"\\ALT-PC\C$")]
+    [InlineData(@"E:", @"E:\")]
+    [InlineData(@"E:\Users", @"E:\")]
+    public void Remote_root_is_normalized(string input, string expected) =>
+        Assert.Equal(expected, ProfileKit.Core.Inventory.OfflineImageLayout.NormalizeRemoteRoot(input));
+
+    [Fact]
+    public void Machine_name_from_unc()
+    {
+        Assert.Equal("ALT-PC", ProfileKit.Core.Inventory.OfflineImageLayout.MachineFromRoot(@"\\ALT-PC\C$"));
+        Assert.Null(ProfileKit.Core.Inventory.OfflineImageLayout.MachineFromRoot(@"E:\"));
+    }
+}
