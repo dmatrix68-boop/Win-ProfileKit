@@ -106,6 +106,21 @@ public sealed class ProfilePackage
         return package;
     }
 
+    /// <summary>Liest nur <c>profile.json</c> aus einem Ordner oder Archiv – ohne zu entpacken (für Listen in der Oberfläche).</summary>
+    public static ProfileManifest PeekManifest(string pathOrArchive)
+    {
+        if (File.Exists(pathOrArchive) && pathOrArchive.EndsWith(ArchiveExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            using var zip = ZipFile.OpenRead(pathOrArchive);
+            var entry = zip.Entries.FirstOrDefault(e => e.FullName.Replace('\\', '/').Equals(ManifestFileName, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidDataException($"Archiv enthält kein {ManifestFileName}.");
+            using var stream = entry.Open();
+            return System.Text.Json.JsonSerializer.Deserialize<ProfileManifest>(stream, Json.Options)
+                ?? throw new InvalidDataException($"Ungültiges {ManifestFileName} in {pathOrArchive}.");
+        }
+        return new ProfilePackage(pathOrArchive).ReadManifest();
+    }
+
     /// <summary>Öffnet einen Ordner oder entpackt ein Archiv in einen temporären Ordner.</summary>
     public static ProfilePackage Open(string pathOrArchive)
     {

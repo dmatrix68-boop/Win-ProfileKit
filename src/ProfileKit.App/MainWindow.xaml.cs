@@ -183,6 +183,7 @@ public sealed partial class MainWindow : Window
             "apply" => typeof(ApplyPage),
             "learn" => typeof(LearnPage),
             "ai" => typeof(AiPage),
+            "tools" => typeof(ToolsPage),
             "settings" => typeof(SettingsPage),
             "about" => typeof(AboutPage),
             _ => typeof(OverviewPage),

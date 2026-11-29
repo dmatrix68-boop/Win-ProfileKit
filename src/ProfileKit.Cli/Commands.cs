@@ -370,8 +370,72 @@ internal sealed class Commands(CliArgs args)
         var m = package.ReadManifest();
         Console.WriteLine($"{m.Name}  ·  {m.CreatedUtc.LocalDateTime:g}  ·  {m.Source.UserName}@{m.Source.Machine}");
         foreach (var e in m.Modules)
-            Console.WriteLine($"  {e.Id,-28} {e.WingetId ?? "-",-29} {e.FileCount,5} / {FormatBytes(e.TotalBytes),10} / {e.RegistryValueCount,4}{(e.ContainsKeyfiles ? "  [Keyfile]" : "")}");
+            Console.WriteLine($"  {e.Id,-28} {e.WingetId ?? "-",-29} {e.FileCount,5} / {FormatBytes(e.TotalBytes),10} / {e.RegistryValueCount,4}{(e.ContainsKeyfiles ? "  [Keyfile]" : "")}"
+                              + (e.Source is { } src ? $"  ({src.UserName}@{src.Machine})" : ""));
         return ExitCodes.Ok;
+    }
+
+    // ---------------------------------------------------------------- merge
+
+    /// <summary>
+    /// <c>merge &lt;profil&gt; &lt;profil&gt; … --out &lt;ordner&gt; [--name] [--prefer-first] [--zip | --zip-only] [--force]</c>:
+    /// mehrere Profile (Ordner oder .pkprofile) zu einem zusammenführen.
+    /// </summary>
+    public int Merge()
+    {
+        var inputs = args.Positional.Skip(1).ToList();
+        if (inputs.Count < 2) throw new CliException(T("merge-need-two"));
+        var outDir = Path.GetFullPath(args.Require("out"));
+        var name = args.Get("name") ?? Path.GetFileName(outDir.TrimEnd(Path.DirectorySeparatorChar));
+        var zipOnly = args.Has("zip-only");
+        var archive = outDir.TrimEnd(Path.DirectorySeparatorChar) + ProfilePackage.ArchiveExtension;
+
+        // Ziel prüfen, bevor etwas entpackt wird
+        var existing = zipOnly ? (File.Exists(archive) ? archive : null)
+            : Directory.Exists(outDir) && Directory.EnumerateFileSystemEntries(outDir).Any() ? outDir : null;
+        if (existing is not null && !args.Has("force")) throw new CliException(T("merge-target-exists", existing));
+
+        var opened = new List<(string Label, ProfilePackage Package, bool Temp)>();
+        var workDir = zipOnly ? Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "merge-" + Guid.NewGuid().ToString("N")[..8], name) : outDir;
+        try
+        {
+            foreach (var input in inputs)
+            {
+                var package = ProfilePackage.Open(input);
+                opened.Add((Path.GetFileName(input.TrimEnd('\\', '/')), package, !string.Equals(package.Root, Path.GetFullPath(input), StringComparison.OrdinalIgnoreCase)));
+                var m = package.ReadManifest();
+                Console.WriteLine(T("merge-input", opened[^1].Label, m.Modules.Count, m.Source.UserName, m.Source.Machine));
+            }
+
+            if (!zipOnly && existing is not null) FileSystem.DeleteDirectory(outDir);
+            var target = new ProfilePackage(workDir);
+            var result = ProfileMerger.Merge(opened.Select(o => (o.Label, o.Package)).ToList(), target, name, args.Has("prefer-first"));
+            foreach (var c in result.Conflicts)
+                Console.WriteLine(T("merge-conflict", c.ModuleId, c.KeptFrom, string.Join(", ", c.DroppedFrom)));
+            WriteReadme(target, result.Manifest);
+            Console.WriteLine(T("merge-done", result.Manifest.Modules.Count, zipOnly ? archive : target.Root));
+            if (result.Manifest.ContainsKeyfiles)
+                Console.WriteLine(T("keyfile-notice", string.Join(", ", result.Manifest.Modules.Where(e => e.ContainsKeyfiles).Select(e => e.Id))));
+
+            if (zipOnly || args.Has("zip"))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+                target.ExportArchive(archive);
+                Console.WriteLine(T("archive-written", archive));
+            }
+            return ExitCodes.Ok;
+        }
+        finally
+        {
+            foreach (var o in opened.Where(o => o.Temp))
+            {
+                try { FileSystem.DeleteDirectory(o.Package.Root); } catch (IOException) { }
+            }
+            if (zipOnly)
+            {
+                try { FileSystem.DeleteDirectory(Path.GetDirectoryName(workDir)!); } catch (IOException) { }
+            }
+        }
     }
 
     // ---------------------------------------------------------------- apply
@@ -452,7 +516,7 @@ internal sealed class Commands(CliArgs args)
                 if (running.Count > 0) Console.Error.WriteLine(T("warning", T("processes-running", string.Join(", ", running))));
             }
 
-            var report = service.ApplyModule(package, item.Module.Id, manifest.Source, target.Context, target.Registry, options);
+            var report = service.ApplyModule(package, item.Module.Id, manifest.SourceOf(item.Module), target.Context, target.Registry, options);
             Console.WriteLine(T("apply-module", item.Module.Id, report.FilesWritten, report.ValuesWritten));
             if (args.Has("verbose") || dryRun)
                 foreach (var a in report.Actions) Console.WriteLine($"      {a.Kind,-13} {a.Target}{(a.Detail is null ? "" : $"  ({a.Detail})")}");

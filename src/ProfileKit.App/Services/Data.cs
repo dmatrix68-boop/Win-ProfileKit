@@ -55,3 +55,11 @@ public sealed class SelectableItem : INotifyPropertyChanged
 
     private void OnChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
+
+/// <summary>Ein Eingangsprofil auf der Seite „Tools → Profile zusammenführen“.</summary>
+public sealed class MergeInputItem
+{
+    public required string Path { get; init; }
+    public required string Title { get; init; }
+    public required string Subtitle { get; init; }
+}

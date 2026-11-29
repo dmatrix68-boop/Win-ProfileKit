@@ -42,6 +42,7 @@ try
         "vhdx" when Sub(1) is "users" => commands.OfflineUsers(),
         "remote" when Sub(1) is "users" => commands.OfflineUsers(),
         "info" => commands.Info(),
+        "merge" => commands.Merge(),
         "apply" => commands.Apply(),
         "mcp" => Sub(1) switch
         {
