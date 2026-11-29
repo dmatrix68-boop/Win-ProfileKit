@@ -34,6 +34,11 @@
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-settings}" Tag="settings" Icon="Setting" />
+                <NavigationViewItem Content="{l:Loc Key=ui-nav-about}" Tag="about">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.FooterMenuItems>
             <Frame x:Name="ContentFrame" Padding="24,16,24,8" />
         </NavigationView>

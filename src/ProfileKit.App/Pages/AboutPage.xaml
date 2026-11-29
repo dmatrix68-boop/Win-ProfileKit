@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ProfileKit.App.Pages.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:ProfileKit.App">
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="{l:Loc Key=ui-about-page-title}" Style="{StaticResource PageTitle}" />
+
+        <Pivot Grid.Row="1">
+            <!-- Über -->
+            <PivotItem Header="{l:Loc Key=ui-about-tab-about}">
+                <ScrollViewer>
+                    <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left" Padding="0,8,16,16">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <Image x:Name="Logo" Width="72" Height="72" />
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="Win-ProfileKit" Style="{StaticResource TitleTextBlockStyle}" />
+                                <TextBlock Text="{l:Loc Key=ui-about-by}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Text="{l:Loc Key=ui-about-description}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="VersionText" FontWeight="SemiBold" />
+
+                        <InfoBar IsOpen="True" IsClosable="False" Severity="Warning"
+                                 Title="{l:Loc Key=ui-about-disclaimer-title}" Message="{l:Loc Key=ui-about-disclaimer}" />
+
+                        <TextBlock Text="{l:Loc Key=ui-about-links}" Style="{StaticResource SectionTitle}" />
+                        <StackPanel Spacing="2">
+                            <HyperlinkButton Content="{l:Loc Key=ui-about-link-project}" NavigateUri="https://github.com/dmatrix68-boop/Win-ProfileKit" />
+                            <HyperlinkButton Content="{l:Loc Key=ui-about-link-releases}" NavigateUri="https://github.com/dmatrix68-boop/Win-ProfileKit/releases" />
+                            <HyperlinkButton Content="{l:Loc Key=ui-about-link-issue}" NavigateUri="https://github.com/dmatrix68-boop/Win-ProfileKit/issues/new" />
+                            <HyperlinkButton Content="{l:Loc Key=ui-about-link-profile}" NavigateUri="https://github.com/dmatrix68-boop" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Lizenzen -->
+            <PivotItem Header="{l:Loc Key=ui-about-tab-licenses}">
+                <ScrollViewer>
+                    <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left" Padding="0,8,16,16">
+                        <TextBlock Text="{l:Loc Key=ui-about-license}" TextWrapping="Wrap" />
+                        <HyperlinkButton Content="Apache License 2.0" NavigateUri="https://github.com/dmatrix68-boop/Win-ProfileKit/blob/main/LICENSE" />
+
+                        <TextBlock Text="{l:Loc Key=ui-about-thirdparty}" Style="{StaticResource SectionTitle}" />
+                        <Grid ColumnSpacing="24" RowSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text=".NET" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="MIT" VerticalAlignment="Center" />
+                            <HyperlinkButton Grid.Column="2" Content="github.com/dotnet/runtime" NavigateUri="https://github.com/dotnet/runtime/blob/main/LICENSE.TXT" />
+                            <TextBlock Grid.Row="1" Text="Windows App SDK / WinUI 3" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="MIT" VerticalAlignment="Center" />
+                            <HyperlinkButton Grid.Row="1" Grid.Column="2" Content="github.com/microsoft/WindowsAppSDK" NavigateUri="https://github.com/microsoft/WindowsAppSDK/blob/main/LICENSE" />
+                            <TextBlock Grid.Row="2" Text="winget" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="MIT" VerticalAlignment="Center" />
+                            <HyperlinkButton Grid.Row="2" Grid.Column="2" Content="github.com/microsoft/winget-cli" NavigateUri="https://github.com/microsoft/winget-cli/blob/master/LICENSE" />
+                        </Grid>
+                        <TextBlock Text="{l:Loc Key=ui-about-winget-note}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Mitwirkende -->
+            <PivotItem Header="{l:Loc Key=ui-about-tab-contributors}">
+                <ScrollViewer>
+                    <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left" Padding="0,8,16,16">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Dirk Müller" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Key=ui-about-role-author}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <HyperlinkButton Content="github.com/dmatrix68-boop" NavigateUri="https://github.com/dmatrix68-boop" Padding="0,4" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Claude Code (Anthropic)" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Key=ui-about-role-claude}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{l:Loc Key=ui-about-related}" TextWrapping="Wrap" />
+                        <HyperlinkButton Content="OEM-script-gen" NavigateUri="https://github.com/dmatrix68-boop/OEM-script-gen" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+        </Pivot>
+    </Grid>
+</Page>
