@@ -1,139 +1,155 @@
+<p align="center"><img src="assets/icon/profilekit-256.png" width="128" alt="Win-ProfileKit logo"></p>
+
 # Win-ProfileKit
 
-*Deutsch · [English below](#english)*
+*English · [Deutsch](README.de.md)*
 
-Erfasst die Einstellungen installierter Programme und die Windows-Einstellungen eines
-Referenzbenutzers als wiederverwendbare **Profile** und wendet sie auf **beliebige
-Benutzer** an – inklusive winget-Installation fehlender Programme. Gedacht für
-Testbenutzer auf Installations-VMs und für den OEM-Skriptlauf
-([OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-gen)).
+Captures the settings of installed programs and the Windows settings of a reference user as
+reusable **profiles** and applies them to **any user** – including winget installation of
+missing programs. Built for test users on installation VMs, for moving to a new computer and
+for the OEM script run ([OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-gen)).
 
-> Status: Core + CLI, Lernmodus, MCP-Server, KI-Anbindung und WinUI-3-Oberfläche.
-> Einbindung in den OEM-Skriptgenerator folgt – siehe [SPEC.md](SPEC.md).
+Windows 11 x64 · GUI (WinUI 3) and command line · English/German ·
+Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 
-## Funktionen (Phase 1)
+## Features
 
-* **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
-  aktuell 101 Programme (u. a. PowerToys, Windows Terminal, Total Commander und WinRAR inkl.
-  Keyfile, Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat, calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module
-  für Maus, Design, Zwischenablageverlauf, Explorer und Taskleiste. Noch offene Programme:
+* **Rule catalog** (`rules/`): which files and registry keys belong to each program – currently
+  101 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
+  Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
+  calibre, Git, VS Code, foobar2000, Plex, Discord …) and Windows modules for mouse, theme,
+  clipboard history, Explorer and taskbar. Open and deliberately rejected programs:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
-* **Erfassen** vom aktuellen oder einem anderen Benutzer; Pfade werden neutral gespeichert
-  (`%APPDATA%\…`), Caches und Logs ausgeschlossen.
-* **Anwenden** auf den aktuellen Benutzer, einen anderen Benutzer (auch abgemeldet – der Hive
-  wird offline geladen), das Default-Profil oder einen **neu angelegten** Benutzer.
-  Profilpfade in Dateien und Registry-Werten werden auf den Zielbenutzer umgeschrieben.
-* **Lernmodus**: `learn start` → Einstellungen im Programm ändern → `learn stop --id <modul>`
-  erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
-  wird herausgefiltert).
-* **KI-Suche**: `ai discover --app <Programm>` lässt eine KI die Speicherorte ermitteln – über
-  Claude Code, Codex CLI (ChatGPT-Konto), GitHub Copilot CLI, eine lokale Ollama-Installation oder OpenRouter. Über `mcp install` steht dieselbe
-  Funktion direkt in Claude Desktop zur Verfügung. Die KI kann nur lesen, Zugangsdaten und
-  Lizenzdateien bekommt sie nie zu sehen; ihre Ergebnisse sind Vorschläge, die du mit
-  `ai accept` übernimmst.
-* **winget**: fehlende Programme vor dem Konfigurieren installieren (`--install`).
-* **Sicherung** vorhandener Dateien und Werte vor dem Überschreiben, **Trockenlauf** mit `--dry-run`.
-* Zweisprachig (DE/EN), Profil als Ordner oder `.pkprofile`-Archiv.
+* **Sources**: this PC (current or another user), the **VHDX** of a shut-down Hyper-V VM or
+  **another computer on the network** (`\\PC\C$`, user signed out there).
+* **Capture**: paths are stored neutrally (`%APPDATA%\…`), caches and logs are excluded,
+  credentials are removed via `redact`, license keyfiles (e.g. `rarreg.key`) are included. Output
+  as a folder, as a `.pkprofile` archive or both.
+* **Collector** (`collect`): every installed program with a rule plus Windows settings and an
+  inventory in one step – also straight to a network share.
+* **Apply** to the current user, another user (also signed out – the hive is loaded offline), the
+  Default profile or a **newly created** user. Profile paths inside files and registry values are
+  rewritten for the target user. **Compare** with the target computer (installed / installable via
+  winget / missing) and optionally apply only programs already installed there.
+* **winget**: install missing programs before configuring them (`--install`).
+* **Backup** of existing files and values before overwriting, **dry run** with `--dry-run`.
+* **Learning mode**: `learn start` → change the program's settings → `learn stop --id <module>`
+  turns the before/after difference into a rule (noise such as caches, logs and MRU lists is
+  filtered out).
+* **AI discovery**: an AI finds where a program stores its settings – via Claude Code, Codex CLI
+  (ChatGPT account), GitHub Copilot CLI, a local Ollama installation or OpenRouter. With
+  `mcp install` the same tools are available in Claude Desktop. The AI can only read and never
+  sees credentials or license files; its results are proposals you accept or discard. **Batch
+  mode** for every program without a rule (from an OEM project, a winget export or the installed
+  programs) with selection from the dry run. **Metrics**: tokens/s per step and statistics at the
+  end (tokens, speed, duration, cost).
 
-## Oberfläche
+## GUI
 
-`profilekit-gui.exe` (WinUI 3) bietet dieselben Funktionen mit Fenstern: Profil erfassen
-(Programme ankreuzen, „Installierte markieren“; die Liste zeigt je Quelle nur Programme, zu denen dort
-Einstellungen existieren), Sammeln aller installierten Programme – auch direkt auf eine Netzwerkfreigabe
-(`\\NAS\Profile\…` als Zielordner), Profil anwenden (aktueller, anderer, neuer Benutzer
-oder Default-Profil, mit Trockenlauf), Lernmodus, KI-Suche (Claude Code, ChatGPT/Codex CLI, GitHub Copilot CLI,
-Ollama oder OpenRouter – umschaltbar) mit Stapelmodus, Auswahl aus dem Trockenlauf und Vorschlagsliste sowie
-die Einstellungen für KI-Stufen, OpenRouter-Key und Claude Desktop. Alle Aktionen laufen über
-`profilekit.exe`, deren Ausgabe im Protokoll unten erscheint. Ohne Administratorrechte bietet die
-Oberfläche einen Neustart als Administrator an. Fensterposition und -größe bleiben zwischen den Starts
-erhalten. Das Programmsymbol liegt als SVG in `assets/icon/`; `node tools/make-icon.js` erzeugt daraus die `.ico`.
+`profilekit-gui.exe` (WinUI 3) offers the same functions in windows:
+
+* **Capture** – choose the source (*This PC*, *VHDX image*, *Network*), pick a user of that source
+  and tick the programs. The list shows which programs have settings for that user. "Collect
+  everything installed" runs the collector; the target folder can be a share (`\\NAS\Profiles\…`).
+* **Apply** – current, other or new user or the Default profile, compare with this computer, dry
+  run.
+* **Learning mode**, **AI discovery** (switchable AI tier, batch mode, proposal list),
+  **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+
+All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
+"Copy"), running metrics in the status line. Without administrator rights the GUI offers to
+restart as administrator. Window position and size are remembered.
 
 ## Download
 
-Unter [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest):
+From [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest):
 
-| Datei | Inhalt |
+| File | Contents |
 |---|---|
-| `Win-ProfileKit-<version>-win-x64.zip` | **Empfohlen.** Oberfläche + CLI, self-contained – entpacken, `profilekit-gui.exe` starten, keine Installation nötig. |
-| `Win-ProfileKit-<version>-win-x64-net10.zip` | Kleinere Variante für Rechner mit .NET 10 Runtime. `profilekit-gui.exe` prüft die Runtime, installiert sie bei Bedarf (offizieller Microsoft-Installer, Signatur wird geprüft, Adminrechte nötig) und startet die Oberfläche. |
-| `profilekit-cli-<version>-win-x64.zip` | Nur `profilekit.exe` + Regelkatalog, self-contained – für den OEM-Lauf. |
-| `SHA256SUMS.txt` | Prüfsummen. |
+| `Win-ProfileKit-<version>-win-x64.zip` | **Recommended.** GUI + CLI, self-contained – unzip, run `profilekit-gui.exe`, no installation needed. |
+| `Win-ProfileKit-<version>-win-x64-net10.zip` | Smaller variant for computers with the .NET 10 runtime. `profilekit-gui.exe` checks for the runtime, installs it if missing (official Microsoft installer, signature verified, administrator rights required) and starts the GUI. |
+| `profilekit-cli-<version>-win-x64.zip` | Only `profilekit.exe` + rule catalog, self-contained – for the OEM run. |
+| `SHA256SUMS.txt` | Checksums. |
 
-Im entpackten Ordner liegen nur `profilekit-gui.exe` (kleiner Starter), `profilekit.exe` (CLI),
-`rules\` (Regelkatalog) und `app\` (die eigentliche Oberfläche mit allen Abhängigkeiten).
+The unpacked folder contains only `profilekit-gui.exe` (small launcher), `profilekit.exe` (CLI),
+`rules\` (rule catalog) and `app\` (the actual GUI with all dependencies).
 
-Für Skripte: `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
-(Exitcode 0 = Runtime vorhanden/installiert, 2 = fehlt bei `-CheckOnly`, 1 = Fehler).
+For scripts: `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
+(exit code 0 = runtime present/installed, 2 = missing with `-CheckOnly`, 1 = error).
 
-## Beispiele
+## Examples
 
 ```bat
-:: Profil vom aktuellen Benutzer erfassen
-profilekit capture --out \\nas\profile\Dev --name Dev --modules notepadplusplus,7zip,windows.*
+:: capture a profile from the current user
+profilekit capture --out \\nas\profiles\Dev --name Dev --modules notepadplusplus,7zip,windows.*
 
-:: alle installierten Programme mit Regel erfassen, zusätzlich als Archiv
-profilekit capture --out D:\Profile\Alles --installed --modules windows.* --zip
+:: capture every installed program with a rule, archive only (Dev.pkprofile)
+profilekit capture --out D:\Profiles\Dev --name Dev --installed --modules windows.* --zip-only
 
-:: auf einen neuen Testbenutzer anwenden, fehlende Programme installieren (als Administrator)
-profilekit apply --profile \\nas\profile\Dev --create-user test1 --admin --install
+:: apply to a new test user and install missing programs (as administrator)
+profilekit apply --profile \\nas\profiles\Dev --create-user test1 --admin --install
 
-:: Umzug über eine Netzwerkfreigabe – auf dem alten Rechner (direkt von der Freigabe gestartet):
-\\nas\tools\profilekit.exe collect --out \\nas\profile
-:: … auf dem neuen Rechner: abgleichen, dann Fehlendes installieren oder nur Vorhandenes konfigurieren
-profilekit compare --profile \\nas\profile\ALT-PC_max
-profilekit apply --profile \\nas\profile\ALT-PC_max --current-user --install
-profilekit apply --profile \\nas\profile\ALT-PC_max --current-user --installed-only
+:: move via a network share – on the old computer (started straight from the share):
+\\nas\tools\profilekit.exe collect --out \\nas\profiles
+:: … on the new computer: compare, then install what is missing or configure only what is there
+profilekit compare --profile \\nas\profiles\OLD-PC_max
+profilekit apply --profile \\nas\profiles\OLD-PC_max --current-user --install
+profilekit apply --profile \\nas\profiles\OLD-PC_max --current-user --installed-only
 
-:: aus der VHDX einer heruntergefahrenen Hyper-V-VM (als Administrator)
+:: read the old computer over the network from the new one (max signed out there, as administrator)
+profilekit remote users --remote \\OLD-PC
+profilekit collect --remote \\OLD-PC --user max --out D:\Profiles
+
+:: from the VHDX of a shut-down Hyper-V VM (as administrator)
 profilekit vhdx users --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx"
-profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" --user test1 --out \\nas\profile
+profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" --user test1 --out \\nas\profiles
 
-:: im OEM-Lauf (Phase 2, Benutzerkontext)
-profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev --current-user --install
+:: in the OEM run (phase 2, user context)
+profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install
 ```
 
-Regel für ein neues Programm lernen:
+Learn a rule for a new program:
 
 ```bat
 profilekit learn start
-:: … Programm öffnen, Einstellungen ändern, Programm schließen …
+:: … open the program, change settings, close the program …
 profilekit learn stop --id wiztree --name WizTree --winget AntibodySoftware.WizTree
 ```
 
-Regel per KI ermitteln:
+Find a rule with AI:
 
 ```bat
-profilekit ai status                              :: was ist installiert, welche Stufe wird genutzt?
+profilekit ai status                              :: what is installed, which tier is used?
 profilekit ai discover --app WizTree --winget AntibodySoftware.WizTree
 profilekit ai accept wiztree
 
-:: alle Programme eines OEM-Projekts ohne Regel nacheinander untersuchen
+:: examine every program of an OEM project that has no rule
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json --dry-run
-profilekit ai discover --from-oemproj MusterPC2.oemproj.json
+profilekit ai discover --from-oemproj MusterPC2.oemproj.json --only wiztree,ditto
 
-:: lokal mit Ollama (Modellwahl: siehe „Lokale KI mit Ollama“)
+:: with a specific AI (claude-code, codex, copilot, ollama, openrouter)
 profilekit ai discover --app WizTree --provider ollama --model qwen3.8-profilekit
 
-:: in Claude Desktop nutzen
+:: use in Claude Desktop
 profilekit mcp install
 ```
 
-Alle Befehle: `profilekit help`.
+All commands: `profilekit help --lang en`.
 
-## Lokale KI mit Ollama
+## Local AI with Ollama
 
-Die KI-Suche ist ein Agenten-Ablauf mit Tool-Calling (bis zu 30 Schritte, Prüfung am Dateiinhalt,
-JSON-Regel mit `redact` und Keyfiles). Kleine Modelle (7–9 B) brechen dabei oft ab oder rufen
-Werkzeuge mit fehlerhaften Argumenten auf. Empfehlung für eine GPU mit 24 GB (z. B. RTX 4090):
-**`qwen3.8:27b`** (Q4_K_M, ca. 18 GB). Die Q8-Variante (ca. 30 GB) passt nicht vollständig in den
-Grafikspeicher und läuft dann deutlich langsamer.
+AI discovery is an agent loop with tool calling (up to 30 steps, verification against file
+contents, a JSON rule with `redact` and keyfiles). Small models (7–9 B) often give up or call tools
+with broken arguments. Recommendation for a 24 GB GPU (e.g. RTX 4090): **`qwen3.8:27b`** (Q4_K_M,
+about 18 GB). The Q8 variant (about 30 GB) does not fit completely into video memory and is much
+slower.
 
-**Kontextgröße festlegen:** Win-ProfileKit spricht Ollama über die OpenAI-kompatible API (`/v1`)
-an; dort lässt sich `num_ctx` nicht pro Anfrage setzen, es gilt der Wert des Modells. `read_file`
-liefert bis zu 32 KB je Aufruf (max. 128 KB) – ist der Kontext zu klein, schneidet Ollama ohne
-Meldung den Anfang ab, also den System-Prompt mit den Regeln. Deshalb eine eigene Variante anlegen:
+**Fix the context size:** Win-ProfileKit talks to Ollama through the OpenAI-compatible API (`/v1`),
+which cannot set `num_ctx` per request – the model's value applies. `read_file` returns up to 32 KB
+per call (max. 128 KB); if the context is too small, Ollama silently drops the beginning, i.e. the
+system prompt with the rules. So create a variant of your own:
 
-Datei `Modelfile`:
+File `Modelfile`:
 
 ```
 FROM qwen3.8:27b
@@ -145,21 +161,32 @@ ollama pull qwen3.8:27b
 ollama create qwen3.8-profilekit -f Modelfile
 ```
 
-Die Variante nutzt dieselben Gewichte (kein zusätzlicher Speicherplatz) und wird in der
-Oberfläche oder mit `--model qwen3.8-profilekit` ausgewählt.
+The variant uses the same weights (no extra disk space) and is selected in the GUI or with
+`--model qwen3.8-profilekit`.
 
-**KV-Cache verkleinern** (vor dem Start von Ollama setzen, danach Ollama-App neu starten):
+**Shrink the KV cache** (set before starting Ollama, then restart the Ollama app):
 
 ```bat
 setx OLLAMA_FLASH_ATTENTION 1
 setx OLLAMA_KV_CACHE_TYPE q8_0
 ```
 
-Damit läuft `qwen3.8-profilekit` auf einer RTX 4090 mit 64K Kontext vollständig auf der GPU
-(`ollama ps` → `100% GPU`). Hinweis: Qwen3.8 denkt standardmäßig vor der Antwort nach – gründlicher,
-im Stapelmodus über viele Programme aber spürbar langsamer.
+With this, `qwen3.8-profilekit` runs completely on an RTX 4090 with a 64K context
+(`ollama ps` → `100% GPU`). Note: Qwen3.8 thinks before answering by default – more thorough, but
+noticeably slower in batch mode across many programs.
 
-## Bauen
+**Timeout:** a single model call may take 300 s by default. For large models with a big context,
+raise it under *Settings → Ollama timeout* or with `profilekit ai config --ollama-timeout 900`
+(0 = unlimited).
+
+## OEM script generator
+
+In [OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-gen), add `profilekit.exe` (from
+the CLI package) and `.pkprofile` files on the *Profiles* page. The generator applies the Windows
+modules to the Default profile in phase 1 and the profiles in phase 2 to the user of the first
+sign-in or to a fixed user – also to accounts from `autounattend.xml` that have never signed in.
+
+## Building
 
 .NET 10 SDK, Windows 11 x64:
 
@@ -169,41 +196,20 @@ dotnet test tests\ProfileKit.Core.Tests
 dotnet publish src\ProfileKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts\profilekit
 ```
 
-Die CI baut auf `windows-latest`, führt die Unit-Tests und einen Integrationstest
-(`tools/smoke-test.ps1`: Benutzer anlegen, Offline-Hive, Default-Profil) aus und stellt
-`profilekit.exe` als Artefakt bereit. Ein Tag `v*` (z. B. `git tag v1.1.0 && git push origin v1.1.0`)
-startet `release.yml`, das die Release-Pakete baut, testet und als GitHub-Release veröffentlicht.
+The GUI (`src/ProfileKit.App`) is not part of `ProfileKit.sln` and builds on Windows only. CI
+builds on `windows-latest` and runs the unit tests, an integration test (`tools/smoke-test.ps1`:
+create users, offline hive, Default profile, VHDX, network source) and GUI startup tests. A tag
+`v*` starts `release.yml`, which builds, tests and publishes the release packages as a GitHub
+release. The program icon is an SVG in `assets/icon/`; `node tools/make-icon.js` builds the `.ico`
+from it.
 
-## Grenzen
+## Limitations
 
-Passwörter, DPAPI-geschützte Daten und Lizenzaktivierungen werden nicht übertragen
-(Ausnahme: Keyfiles wie `rarreg.key`). Startmenü-Layout und Taskleisten-Pins sind nicht
-enthalten. Details: [SPEC.md](SPEC.md), Abschnitt 8.
+Passwords, DPAPI-protected data and license activations are not transferred (exception:
+keyfiles such as `rarreg.key`). Start menu layout and taskbar pins are not included. With a
+network source, machine-wide values are missing while Windows is running there. Details:
+[SPEC.md](SPEC.md), section 8.
 
----
+## License
 
-## English
-
-Win-ProfileKit captures app settings and Windows preferences of a reference user into
-reusable **profiles** and applies them to **any user** – current, another (offline hive),
-the Default profile or a newly created one – with winget installs for missing programs and
-rewriting of profile paths inside files and registry values. Built for test users on
-installation VMs and for unattended OEM setup runs.
-
-Run `profilekit help --lang en` for all commands. Requirements and roadmap: [SPEC.md](SPEC.md)
-(German).
-
-Local AI with Ollama: on a 24 GB GPU (e.g. RTX 4090) use `qwen3.8:27b` and create a variant with a
-fixed context (`PARAMETER num_ctx 65536`, see the German section „Lokale KI mit Ollama“) – the
-OpenAI-compatible `/v1` API cannot set `num_ctx` per request, and a too small context silently drops
-the system prompt.
-
-Download from [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest):
-`Win-ProfileKit-<version>-win-x64.zip` (recommended, self-contained, no install needed),
-`Win-ProfileKit-<version>-win-x64-net10.zip` (smaller, needs the .NET 10 runtime –
-`profilekit-gui.exe` checks for it, installs it if missing and starts the GUI) or
-`profilekit-cli-<version>-win-x64.zip` (CLI only, for the OEM run).
-
-## Lizenz / License
-
-Apache-2.0
+[Apache License 2.0](LICENSE) · © Dirk Müller
