@@ -4,6 +4,9 @@
 
 - **Anrede: Du.** Wir duzen uns – auch in Antworten, Rückfragen und Zusammenfassungen.
 - Antworten auf Deutsch, sofern nicht anders gewünscht.
+- **README in zwei Sprachen, immer synchron:** `README.md` (Englisch, Standard) und `README.de.md`
+  (Deutsch) haben denselben Aufbau und Inhalt. Jede Änderung an einer der beiden im selben Commit
+  auch in der anderen nachziehen.
 - Verbindliche Anforderungen stehen in `SPEC.md`. Weicht eine Änderung davon ab,
   zuerst `SPEC.md` anpassen und die Abweichung im PR begründen.
 

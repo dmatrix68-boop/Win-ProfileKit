@@ -8,75 +8,53 @@ using static ProfileKit.Core.Text.Localizer;
 namespace ProfileKit.Windows;
 
 /// <summary>
-/// VHDX/VHD einer heruntergefahrenen VM als Quelle (SPEC 4.6, Punkt 3). Das Image wird schreibgeschützt eingebunden;
-/// Hives werden in einen temporären Ordner kopiert und von dort geladen, weil Windows beim Laden Protokolle schreibt.
-/// Beim Freigeben werden Hives entladen, das Image getrennt (sofern wir es eingebunden haben) und Kopien gelöscht.
+/// Windows-Installation, die von außen gelesen wird: eingebundene VHDX (<see cref="VhdxImage"/>) oder das
+/// Systemlaufwerk eines anderen Rechners über eine Freigabe (<see cref="RemoteWindowsSource"/>). Hives werden in
+/// einen temporären Ordner kopiert und von dort geladen, weil Windows beim Laden Protokolle schreibt.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class VhdxImage : IDisposable
+public abstract class OfflineWindowsSource : IDisposable
 {
-    private readonly bool _attachedByUs;
     private readonly string _tempDir;
     private HiveMount? _software;
     private bool _disposed;
 
-    private VhdxImage(string imagePath, string root, bool attachedByUs, string tempDir)
+    protected OfflineWindowsSource(string root, string machineName)
     {
-        ImagePath = imagePath;
         Root = root;
-        _attachedByUs = attachedByUs;
-        _tempDir = tempDir;
-        MachineName = GuessMachineName(imagePath);
+        MachineName = machineName;
+        _tempDir = Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "offline-" + Guid.NewGuid().ToString("N")[..8]);
     }
 
-    public string ImagePath { get; }
-
-    /// <summary>Wurzel der Windows-Partition, z. B. <c>F:\</c> oder <c>\\?\Volume{…}\</c>.</summary>
+    /// <summary>Wurzel der Windows-Installation, z. B. <c>F:\</c> oder <c>\\PC\C$</c>.</summary>
     public string Root { get; }
 
-    /// <summary>Name des Quellrechners – aus dem Dateinamen der VHDX (bei Hyper-V meist der VM-Name).</summary>
+    /// <summary>Name des Quellrechners.</summary>
     public string MachineName { get; }
 
     public IReadOnlyList<OfflineUser> Users { get; private set; } = [];
 
-    public static VhdxImage Mount(string imagePath)
-    {
-        if (!UserProfiles.IsAdministrator()) throw new UnauthorizedAccessException(T("vhdx-needs-admin"));
-        var full = Path.GetFullPath(imagePath);
-        if (!File.Exists(full)) throw new FileNotFoundException(T("vhdx-not-found", full), full);
+    /// <summary>true, wenn der SOFTWARE-Hive gelesen werden konnte (HKLM-Werte und Programmliste verfügbar).</summary>
+    public bool HasMachineHive => _software is not null;
 
-        var (roots, alreadyAttached) = Attach(full);
-        var tempDir = Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "vhdx-" + Guid.NewGuid().ToString("N")[..8]);
-        var root = roots.FirstOrDefault(OfflineImageLayout.IsWindowsRoot);
-        if (root is null)
-        {
-            if (!alreadyAttached) Detach(full);
-            throw new InvalidOperationException(T("vhdx-no-windows", full, roots.Count == 0 ? "-" : string.Join(", ", roots)));
-        }
+    /// <summary>Text für Meldungen, z. B. „VHDX“ oder „Netzwerk“.</summary>
+    protected abstract string Kind { get; }
 
-        var image = new VhdxImage(full, root, !alreadyAttached, tempDir);
-        try
-        {
-            image.LoadSoftware();
-            return image;
-        }
-        catch
-        {
-            image.Dispose();
-            throw;
-        }
-    }
-
-    private void LoadSoftware()
+    /// <summary>
+    /// Liest den SOFTWARE-Hive (ProfileList → Benutzer). Ist er gesperrt (laufender Rechner) und <paramref name="optional"/>,
+    /// werden die Benutzer aus dem Users-Ordner ermittelt und HKLM bleibt leer.
+    /// </summary>
+    protected void LoadUsers(bool optional)
     {
         Directory.CreateDirectory(_tempDir);
-        var copy = CopyHive(OfflineImageLayout.SoftwareHive(Root), Path.Combine(_tempDir, "SOFTWARE"));
-        _software = HiveMount.Load(copy);
-
-        var profileList = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        using (var root = _software.OpenRoot(writable: false))
-        using (var list = root.OpenSubKey(@"Microsoft\Windows NT\CurrentVersion\ProfileList"))
+        Dictionary<string, string>? profileList = null;
+        try
         {
+            var copy = CopyHive(OfflineImageLayout.SoftwareHive(Root), Path.Combine(_tempDir, "SOFTWARE"));
+            _software = HiveMount.Load(copy);
+            profileList = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using var root = _software.OpenRoot(writable: false);
+            using var list = root.OpenSubKey(@"Microsoft\Windows NT\CurrentVersion\ProfileList");
             foreach (var sid in list?.GetSubKeyNames() ?? [])
             {
                 if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal)) continue;
@@ -85,10 +63,16 @@ public sealed class VhdxImage : IDisposable
                     profileList[sid] = path;
             }
         }
+        catch (Exception ex) when (optional && ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            Console.Error.WriteLine(T("warning", T("remote-no-software", ex.Message)));
+            _software?.Dispose();
+            _software = null;
+        }
         Users = OfflineImageLayout.FindUsers(Root, profileList);
     }
 
-    /// <summary>Öffnet einen Benutzer des Images nur lesend als Quelle für capture/collect.</summary>
+    /// <summary>Öffnet einen Benutzer nur lesend als Quelle für capture/collect.</summary>
     public UserTarget OpenUser(string userName)
     {
         var user = Users.FirstOrDefault(u => u.UserName.Equals(userName, StringComparison.OrdinalIgnoreCase))
@@ -96,13 +80,23 @@ public sealed class VhdxImage : IDisposable
 
         var userTemp = Path.Combine(_tempDir, user.UserName);
         Directory.CreateDirectory(userTemp);
-        var userHive = HiveMount.Load(CopyHive(PathText.Join(user.MountedProfilePath, "NTUSER.DAT"), Path.Combine(userTemp, "NTUSER.DAT")));
+        string ntuserCopy;
+        try { ntuserCopy = CopyHive(PathText.Join(user.MountedProfilePath, "NTUSER.DAT"), Path.Combine(userTemp, "NTUSER.DAT")); }
+        catch (IOException ex)
+        {
+            // Bei einem laufenden Rechner ist NTUSER.DAT gesperrt, solange der Benutzer angemeldet ist
+            throw new InvalidOperationException(T("remote-user-locked", user.UserName, MachineName, ex.Message), ex);
+        }
+        var userHive = HiveMount.Load(ntuserCopy);
         HiveMount? classesHive = null;
         try
         {
             var usrClass = PathText.Join(user.MountedProfilePath, "AppData", "Local", "Microsoft", "Windows", "UsrClass.dat");
             if (File.Exists(usrClass))
-                classesHive = HiveMount.Load(CopyHive(usrClass, Path.Combine(userTemp, "UsrClass.dat")), userHive.MountName + "_Classes");
+            {
+                try { classesHive = HiveMount.Load(CopyHive(usrClass, Path.Combine(userTemp, "UsrClass.dat")), userHive.MountName + "_Classes"); }
+                catch (IOException) { /* gesperrt: Dateizuordnungen fehlen, der Rest geht */ }
+            }
 
             var context = new UserContext
             {
@@ -114,7 +108,7 @@ public sealed class VhdxImage : IDisposable
                 ProgramFilesX86 = PathText.Join(Root, "Program Files (x86)"),
             };
             var registry = new WindowsRegistryBackend(userHive.OpenRoot(writable: false), classesHive?.OpenRoot(writable: false),
-                ownsUserRoot: true, offlineSoftware: _software!.OpenRoot(writable: false));
+                ownsUserRoot: true, offlineSoftware: _software?.OpenRoot(writable: false), noMachine: _software is null);
             var target = new UserTarget(context, UserTargetMode.OfflineImage, registry)
             {
                 OriginalProfilePath = user.OriginalProfilePath,
@@ -133,17 +127,86 @@ public sealed class VhdxImage : IDisposable
     }
 
     /// <summary>Kopiert einen Hive samt Transaktionsprotokollen (.LOG1/.LOG2) und liefert den Pfad der Kopie.</summary>
-    private static string CopyHive(string source, string destination)
+    protected static string CopyHive(string source, string destination)
     {
         File.Copy(source, destination, overwrite: true);
         File.SetAttributes(destination, FileAttributes.Normal);
         foreach (var log in new[] { ".LOG", ".LOG1", ".LOG2" })
         {
             if (!File.Exists(source + log)) continue;
-            File.Copy(source + log, destination + log, overwrite: true);
-            File.SetAttributes(destination + log, FileAttributes.Normal);
+            try
+            {
+                File.Copy(source + log, destination + log, overwrite: true);
+                File.SetAttributes(destination + log, FileAttributes.Normal);
+            }
+            catch (IOException) { /* Protokolle sind optional */ }
         }
         return destination;
+    }
+
+    /// <summary>Weitere Aufräumarbeiten der Unterklasse (z. B. Image trennen) – nach dem Entladen der Hives.</summary>
+    protected virtual void Release() { }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _software?.Dispose();
+        Release();
+        try { if (Directory.Exists(_tempDir)) Directory.Delete(_tempDir, recursive: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* Reste in %TEMP% sind unkritisch */ }
+    }
+}
+
+/// <summary>
+/// VHDX/VHD einer heruntergefahrenen VM als Quelle (SPEC 4.6, Punkt 3). Das Image wird schreibgeschützt eingebunden
+/// und beim Freigeben wieder getrennt (sofern wir es eingebunden haben).
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class VhdxImage : OfflineWindowsSource
+{
+    private readonly bool _attachedByUs;
+
+    private VhdxImage(string imagePath, string root, bool attachedByUs) : base(root, GuessMachineName(imagePath))
+    {
+        ImagePath = imagePath;
+        _attachedByUs = attachedByUs;
+    }
+
+    public string ImagePath { get; }
+
+    protected override string Kind => "VHDX";
+
+    public static VhdxImage Mount(string imagePath)
+    {
+        if (!UserProfiles.IsAdministrator()) throw new UnauthorizedAccessException(T("vhdx-needs-admin"));
+        var full = Path.GetFullPath(imagePath);
+        if (!File.Exists(full)) throw new FileNotFoundException(T("vhdx-not-found", full), full);
+
+        var (roots, alreadyAttached) = Attach(full);
+        var root = roots.FirstOrDefault(OfflineImageLayout.IsWindowsRoot);
+        if (root is null)
+        {
+            if (!alreadyAttached) Detach(full);
+            throw new InvalidOperationException(T("vhdx-no-windows", full, roots.Count == 0 ? "-" : string.Join(", ", roots)));
+        }
+
+        var image = new VhdxImage(full, root, !alreadyAttached);
+        try
+        {
+            image.LoadUsers(optional: false);
+            return image;
+        }
+        catch
+        {
+            image.Dispose();
+            throw;
+        }
+    }
+
+    protected override void Release()
+    {
+        if (_attachedByUs) Detach(ImagePath);
     }
 
     private static readonly Regex CheckpointSuffix = new(@"_[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$", RegexOptions.CultureInvariant);
@@ -223,13 +286,42 @@ public sealed class VhdxImage : IDisposable
         return (process.ExitCode, stdout.Result, stderr.Result);
     }
 
-    public void Dispose()
+}
+
+/// <summary>
+/// Systemlaufwerk eines anderen, laufenden Rechners über eine Freigabe, z. B. <c>\\ALT-PC\C$</c> (Administratorfreigabe).
+/// Dateien werden direkt gelesen, die Registry des Benutzers aus einer Kopie seiner NTUSER.DAT – das geht nur, solange
+/// er dort nicht angemeldet ist. Der SOFTWARE-Hive ist auf einem laufenden Rechner gesperrt; dann fehlen HKLM-Werte und
+/// die Programmliste aus „Apps &amp; Features“.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class RemoteWindowsSource : OfflineWindowsSource
+{
+    private RemoteWindowsSource(string root, string machine) : base(root, machine) { }
+
+    protected override string Kind => "Netzwerk";
+
+    /// <summary>
+    /// Öffnet <paramref name="path"/>: <c>\\PC</c> (→ <c>\\PC\C$</c>), <c>\\PC\C$</c> oder <c>\\PC\C$\Users</c>; auch ein
+    /// lokaler Pfad auf ein Windows-Laufwerk geht.
+    /// </summary>
+    public static RemoteWindowsSource Open(string path)
     {
-        if (_disposed) return;
-        _disposed = true;
-        _software?.Dispose();
-        if (_attachedByUs) Detach(ImagePath);
-        try { if (Directory.Exists(_tempDir)) Directory.Delete(_tempDir, recursive: true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* Reste in %TEMP% sind unkritisch */ }
+        if (!UserProfiles.IsAdministrator()) throw new UnauthorizedAccessException(T("remote-needs-admin"));
+        var root = OfflineImageLayout.NormalizeRemoteRoot(path);
+        if (!Directory.Exists(PathText.Join(root, "Users")))
+            throw new InvalidOperationException(T("remote-no-windows", root));
+        var source = new RemoteWindowsSource(root, OfflineImageLayout.MachineFromRoot(root) ?? Environment.MachineName);
+        try
+        {
+            source.LoadUsers(optional: true);
+            return source;
+        }
+        catch
+        {
+            source.Dispose();
+            throw;
+        }
     }
+
 }

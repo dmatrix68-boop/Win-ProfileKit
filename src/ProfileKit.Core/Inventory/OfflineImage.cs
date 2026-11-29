@@ -60,6 +60,22 @@ public static class OfflineImageLayout
         return Directory.EnumerateFiles(dir, stem + "_*.avhdx").Order(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>
+    /// Eingabe für eine Netzwerkquelle vereinheitlichen: <c>\\PC</c> → <c>\\PC\C$</c>, ein abschließendes <c>\Users</c>
+    /// entfällt, <c>/</c> wird zu <c>\</c>; <c>D:</c> → <c>D:\</c>.
+    /// </summary>
+    public static string NormalizeRemoteRoot(string path)
+    {
+        var p = path.Trim().Trim('"').Replace('/', '\\').TrimEnd('\\');
+        if (p.EndsWith(@"\Users", StringComparison.OrdinalIgnoreCase)) p = p[..^6].TrimEnd('\\');
+        if (p.StartsWith(@"\\", StringComparison.Ordinal) && p.Length > 2 && p[2..].IndexOf('\\') < 0) p += @"\C$";
+        return p.Length == 2 && p[1] == ':' ? p + "\\" : p;
+    }
+
+    /// <summary>Rechnername aus <c>\\PC\Freigabe</c>; null bei lokalen Pfaden.</summary>
+    public static string? MachineFromRoot(string root) =>
+        root.StartsWith(@"\\", StringComparison.Ordinal) && root.Length > 2 ? root[2..].Split('\\')[0] : null;
+
     private static string ExpandSystemDrive(string path) =>
         path.Replace("%SystemDrive%", "C:", StringComparison.OrdinalIgnoreCase).Trim();
 

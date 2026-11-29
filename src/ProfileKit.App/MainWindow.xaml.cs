@@ -184,6 +184,7 @@ public sealed partial class MainWindow : Window
             "learn" => typeof(LearnPage),
             "ai" => typeof(AiPage),
             "settings" => typeof(SettingsPage),
+            "about" => typeof(AboutPage),
             _ => typeof(OverviewPage),
         };
         ContentFrame.Navigate(page);

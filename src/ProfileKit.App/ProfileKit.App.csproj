@@ -31,5 +31,6 @@
     <None Include="..\..\rules\**\*.json;..\..\rules\*.list" LinkBase="rules" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Fenstersymbol (AppWindow.SetIcon braucht eine Datei) -->
     <None Include="..\..\assets\icon\profilekit.ico" Link="profilekit.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\assets\icon\profilekit-256.png" Link="profilekit.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
