@@ -83,7 +83,8 @@
             <TextBox x:Name="FolderBox" Header="{l:Loc Key=ui-capture-folder}" PlaceholderText="{l:Loc Key=ui-capture-folder-placeholder}" />
             <Button Grid.Column="1" Content="{l:Loc Key=ui-browse}" Click="Browse_Click" VerticalAlignment="Bottom" />
             <TextBox Grid.Column="2" x:Name="NameBox" Header="{l:Loc Key=ui-capture-name}" />
-            <CheckBox Grid.Column="3" x:Name="ZipBox" Content="{l:Loc Key=ui-capture-zip}" VerticalAlignment="Bottom" />
+            <ComboBox Grid.Column="3" x:Name="OutputBox" Header="{l:Loc Key=ui-capture-output}" MinWidth="190" VerticalAlignment="Bottom"
+                      ToolTipService.ToolTip="{l:Loc Key=ui-capture-output-hint}" SelectionChanged="Output_Changed" />
         </Grid>
 
         <Grid Grid.Row="6" ColumnSpacing="16">

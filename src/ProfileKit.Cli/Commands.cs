@@ -170,8 +170,31 @@ internal sealed class Commands(CliArgs args)
     private int CaptureRules(UserTarget source, string outDir, string name, IReadOnlyList<ModuleRule> rules,
         IReadOnlyDictionary<string, string?> versions, MachineInventory? inventory)
     {
+        // --zip-only: in einen temporären Ordner erfassen, nur das .pkprofile neben den Zielordner legen
+        var zipOnly = args.Has("zip-only");
+        var archive = Path.GetFullPath(outDir).TrimEnd(Path.DirectorySeparatorChar) + ProfilePackage.ArchiveExtension;
+        var workDir = zipOnly
+            ? Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "capture-" + Guid.NewGuid().ToString("N")[..8], name)
+            : outDir;
+        try
+        {
+            return CaptureInto(source, workDir, name, rules, versions, inventory, zipOnly || args.Has("zip") ? archive : null);
+        }
+        finally
+        {
+            if (zipOnly)
+            {
+                try { FileSystem.DeleteDirectory(Path.GetDirectoryName(workDir)!); }
+                catch (IOException) { /* Reste in %TEMP% sind unkritisch */ }
+            }
+        }
+    }
+
+    private int CaptureInto(UserTarget source, string outDir, string name, IReadOnlyList<ModuleRule> rules,
+        IReadOnlyDictionary<string, string?> versions, MachineInventory? inventory, string? archive)
+    {
         var package = new ProfilePackage(outDir);
-        Console.WriteLine(T("capture-start", name, source.Describe(), package.Root));
+        Console.WriteLine(T("capture-start", name, source.Describe(), archive is not null && args.Has("zip-only") ? archive : package.Root));
 
         var service = new CaptureService();
         var entries = new List<ModuleEntry>();
@@ -206,9 +229,9 @@ internal sealed class Commands(CliArgs args)
         if (manifest.ContainsKeyfiles)
             Console.WriteLine(T("keyfile-notice", string.Join(", ", entries.Where(e => e.ContainsKeyfiles).Select(e => e.Id))));
 
-        if (args.Has("zip"))
+        if (archive is not null)
         {
-            var archive = package.Root.TrimEnd(Path.DirectorySeparatorChar) + ProfilePackage.ArchiveExtension;
+            Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
             package.ExportArchive(archive);
             Console.WriteLine(T("archive-written", archive));
         }

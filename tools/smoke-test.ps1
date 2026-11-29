@@ -49,6 +49,12 @@ Invoke-Pk @('users')
 # --- Erfassen -------------------------------------------------------------------------
 $profileDir = Join-Path $Work 'Smoke'
 Invoke-Pk @('capture', '--out', $profileDir, '--name', 'Smoke', '--modules', 'smoke.test,windows.*', '--zip') -Allowed 0,2
+
+# Nur .pkprofile: kein Zielordner, das Archiv liegt daneben
+$zipOnlyDir = Join-Path $Work 'ZipOnly'
+Invoke-Pk @('capture', '--out', $zipOnlyDir, '--name', 'ZipOnly', '--modules', 'smoke.test', '--zip-only') -Allowed 0,2
+Assert-True (Test-Path "$zipOnlyDir.pkprofile") '--zip-only: .pkprofile geschrieben'
+Assert-True (-not (Test-Path $zipOnlyDir)) '--zip-only: kein Profilordner'
 Assert-True (Test-Path (Join-Path $profileDir 'profile.json')) 'profile.json geschrieben'
 Assert-True (Test-Path "$profileDir.pkprofile") 'Archiv geschrieben'
 Assert-True (-not (Test-Path (Join-Path $profileDir 'modules\smoke.test\files\APPDATA\ProfileKitSmoke\run.log'))) 'Ausschluss *.log wirkt'

@@ -8,6 +8,9 @@ public sealed record UiSettings
     public string? Language { get; init; }
     public string? LastProfileFolder { get; init; }
 
+    /// <summary>Ausgabe beim Erfassen: 0 = Ordner, 1 = Ordner + .pkprofile, 2 = nur .pkprofile.</summary>
+    public int CaptureOutput { get; init; }
+
     /// <summary>Fensterposition und -größe beim letzten Schließen (physische Pixel, normaler Zustand).</summary>
     public WindowPlacement? Window { get; init; }
 

@@ -13,10 +13,11 @@ internal static class HelpText
           users                           lokale Benutzerprofile anzeigen
           catalog                         Regelkatalog anzeigen
           inventory [--out datei.json]    installierte Software (winget) und passende Regeln
-          capture --out <Ordner> --name <Name> (--modules a,b | --installed) [--user <Name>] [--zip]
+          capture --out <Ordner> --name <Name> (--modules a,b | --installed) [--user <Name>] [--zip | --zip-only]
                                           Profil erfassen; Module als Liste oder Muster (windows.*),
-                                          --installed = alle installierten Programme mit Regel
-          collect --out <Ordner|\\Server\Freigabe> [--user <Name>] [--vhdx <Datei> | --remote <\\PC>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip]
+                                          --installed = alle installierten Programme mit Regel;
+                                          --zip zusätzlich als .pkprofile, --zip-only nur .pkprofile (kein Ordner)
+          collect --out <Ordner|\\Server\Freigabe> [--user <Name>] [--vhdx <Datei> | --remote <\\PC>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip | --zip-only]
                                           Sammler für den Quellrechner (auch direkt von einer Freigabe):
                                           alle installierten Programme mit Regel + Windows + Inventar
           compare --profile <Ordner|.pkprofile>
@@ -79,10 +80,11 @@ internal static class HelpText
           users                           list local user profiles
           catalog                         list the rule catalog
           inventory [--out file.json]     installed software (winget) and matching rules
-          capture --out <folder> --name <name> (--modules a,b | --installed) [--user <name>] [--zip]
+          capture --out <folder> --name <name> (--modules a,b | --installed) [--user <name>] [--zip | --zip-only]
                                           capture a profile; modules as list or pattern (windows.*),
-                                          --installed = every installed program that has a rule
-          collect --out <folder|\\server\share> [--user <name>] [--vhdx <file> | --remote <\\PC>] [--name <name>] [--only <pattern>] [--no-windows] [--zip]
+                                          --installed = every installed program that has a rule;
+                                          --zip also as .pkprofile, --zip-only just the .pkprofile (no folder)
+          collect --out <folder|\\server\share> [--user <name>] [--vhdx <file> | --remote <\\PC>] [--name <name>] [--only <pattern>] [--no-windows] [--zip | --zip-only]
                                           collector for the source computer (also straight from a share):
                                           every installed program with a rule + Windows + inventory
           compare --profile <folder|.pkprofile>

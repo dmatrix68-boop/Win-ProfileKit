@@ -35,6 +35,8 @@ public sealed partial class CapturePage : Page
         InitializeComponent();
         ModuleList.ItemsSource = _modules;
         SourceKind.ItemsSource = new[] { Localizer.T("ui-source-local"), Localizer.T("ui-source-vhdx"), Localizer.T("ui-source-remote") };
+        OutputBox.ItemsSource = new[] { Localizer.T("ui-output-folder"), Localizer.T("ui-output-both"), Localizer.T("ui-output-zip") };
+        OutputBox.SelectedIndex = Math.Clamp(UiSettings.Load().CaptureOutput, 0, 2);
         Loaded += (_, _) => Load();
     }
 
@@ -375,6 +377,21 @@ public sealed partial class CapturePage : Page
         }
     }
 
+    /// <summary>Ausgabe: 0 = Ordner, 1 = Ordner + .pkprofile, 2 = nur .pkprofile.</summary>
+    private void AddOutputArgs(List<string> args)
+    {
+        if (OutputBox.SelectedIndex == 1) args.Add("--zip");
+        else if (OutputBox.SelectedIndex == 2) args.Add("--zip-only");
+    }
+
+    /// <summary>Gewählte Ausgabe für den nächsten Start merken.</summary>
+    private void Output_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (OutputBox.SelectedIndex < 0) return;
+        var settings = UiSettings.Load();
+        if (settings.CaptureOutput != OutputBox.SelectedIndex) (settings with { CaptureOutput = OutputBox.SelectedIndex }).Save();
+    }
+
     /// <summary>Sammler: alle installierten Programme mit Regel + Windows + Inventar (SPEC 4.6).</summary>
     private async void Collect_Click(object sender, RoutedEventArgs e)
     {
@@ -385,7 +402,7 @@ public sealed partial class CapturePage : Page
 
         var args = new List<string> { "collect", "--out", parent, "--name", leaf };
         if (!await AddSourceArgsAsync(args)) return;
-        if (ZipBox.IsChecked == true) args.Add("--zip");
+        AddOutputArgs(args);
         (UiSettings.Load() with { LastProfileFolder = parent }).Save();
         await App.Window!.RunCliAsync(args);
     }
@@ -398,7 +415,7 @@ public sealed partial class CapturePage : Page
 
         var args = new List<string> { "capture", "--out", FolderBox.Text.Trim(), "--name", string.IsNullOrWhiteSpace(NameBox.Text) ? "Profil" : NameBox.Text.Trim(), "--modules", string.Join(',', selected) };
         if (!await AddSourceArgsAsync(args)) return;
-        if (ZipBox.IsChecked == true) args.Add("--zip");
+        AddOutputArgs(args);
 
         var parent = Path.GetDirectoryName(FolderBox.Text.Trim());
         if (!string.IsNullOrEmpty(parent)) (UiSettings.Load() with { LastProfileFolder = parent }).Save();
