@@ -31,6 +31,11 @@
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-apply}" Tag="apply" Icon="Import" />
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-learn}" Tag="learn" Icon="Edit" />
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-ai}" Tag="ai" Icon="Find" />
+                <NavigationViewItem Content="{l:Loc Key=ui-nav-tools}" Tag="tools">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-settings}" Tag="settings" Icon="Setting" />

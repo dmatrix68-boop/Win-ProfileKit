@@ -23,4 +23,12 @@ public static class Pickers
         var result = await picker.PickSingleFileAsync();
         return result?.Path;
     }
+
+    public static async Task<IReadOnlyList<string>> PickFilesAsync(Window window, params string[] extensions)
+    {
+        var picker = new FileOpenPicker(window.AppWindow.Id);
+        foreach (var ext in extensions) picker.FileTypeFilter.Add(ext);
+        var result = await picker.PickMultipleFilesAsync();
+        return result?.Select(r => r.Path).ToList() ?? [];
+    }
 }

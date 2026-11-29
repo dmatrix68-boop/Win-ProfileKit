@@ -112,7 +112,9 @@ Testuser-Dev/
 ```
 
 `profile.json` enthält u. a. `schemaVersion`, `name`, `createdUtc`, `toolVersion`,
-`source` (Rechner, Benutzer, SID, Profilpfad) und `modules[]`.
+`source` (Rechner, Benutzer, SID, Profilpfad) und `modules[]`. Ein Moduleintrag kann eine
+eigene `source` tragen (nach dem Zusammenführen, 4.10); beim Anwenden werden die Pfade dieses
+Moduls dann vom Profilpfad dieser Quelle umgeschrieben, sonst gilt die `source` des Profils.
 Registry-Schlüssel werden mit Wurzel `HKCU\…` bzw. `HKLM\…` gespeichert; `HKCU`
 bedeutet immer „Hive des Zielbenutzers“.
 
@@ -343,6 +345,18 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   `app\Install-DotNetRuntime.ps1` installiert und `app\profilekit-gui.exe` startet. Die
   Oberfläche sucht `profilekit.exe` und `rules\` neben sich oder eine Ebene darüber.
 
+### 4.10 Profile zusammenführen
+* Mehrere Profile (Ordner oder `.pkprofile`, mindestens zwei) werden zu einem neuen Profil
+  vereinigt (`profilekit merge`, GUI-Seite *Tools*). Die Eingänge bleiben unverändert.
+* Kommt ein Modul in mehreren Eingängen vor, wird es vollständig aus **einem** Eingang
+  übernommen – standardmäßig aus dem späteren, mit `--prefer-first` aus dem früheren. Dateien
+  und Registry-Werte verschiedener Eingänge werden innerhalb eines Moduls nicht gemischt.
+  Jeder solche Konflikt wird gemeldet.
+* `source` des Ergebnisses ist die des ersten Eingangs; Module anderer Quellen erhalten ihre
+  eigene `source` (3.4). Inventare werden vereinigt.
+* Das Ziel muss leer sein oder wird nur mit `--force` (GUI: Rückfrage) ersetzt. Ausgabe wie beim
+  Erfassen als Ordner, Ordner + `.pkprofile` oder nur `.pkprofile`.
+
 ## 5. Architektur
 
 ```
@@ -375,6 +389,7 @@ profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Na
 profilekit compare  --profile <Ordner>
 profilekit vhdx users --vhdx <Datei>       (capture/collect zusätzlich mit --vhdx <Datei> [--user <Name>])
 profilekit info     --profile <Ordner>
+profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--zip | --zip-only] [--force]
 profilekit apply    --profile <Ordner>
                     (--current-user | --user <Name> | --default-user | --create-user <Name>)
                     [--install | --installed-only] [--only <muster>] [--dry-run] [--no-backup]

@@ -60,6 +60,18 @@ Assert-True (Test-Path "$profileDir.pkprofile") 'Archiv geschrieben'
 Assert-True (-not (Test-Path (Join-Path $profileDir 'modules\smoke.test\files\APPDATA\ProfileKitSmoke\run.log'))) 'Ausschluss *.log wirkt'
 Invoke-Pk @('info', '--profile', "$profileDir.pkprofile")
 
+# --- Profile zusammenführen -------------------------------------------------------
+$mergedDir = Join-Path $Work 'Merged'
+Invoke-Pk @('merge', "$profileDir.pkprofile", "$zipOnlyDir.pkprofile", '--out', $mergedDir, '--name', 'Merged', '--zip')
+$merged = Get-Content (Join-Path $mergedDir 'profile.json') -Raw | ConvertFrom-Json
+Assert-True ($merged.modules.id -contains 'smoke.test') 'merge: smoke.test enthalten'
+Assert-True (@($merged.modules | Where-Object { $_.id -like 'windows.*' }).Count -gt 0) 'merge: Windows-Module enthalten'
+Assert-True (@($merged.modules | Where-Object { $_.id -eq 'smoke.test' }).Count -eq 1) 'merge: doppeltes Modul nur einmal'
+Assert-True (Test-Path "$mergedDir.pkprofile") 'merge: Archiv geschrieben'
+& $Exe merge "$profileDir.pkprofile" "$zipOnlyDir.pkprofile" --out $mergedDir --rules $rules --lang de | Out-Null
+Assert-True ($LASTEXITCODE -ne 0) 'merge: vorhandenes Ziel ohne --force abgelehnt'
+Invoke-Pk @('merge', "$profileDir.pkprofile", "$zipOnlyDir.pkprofile", '--out', $mergedDir, '--force')
+
 # --- Benutzer anlegen und offline anwenden ----------------------------------------
 $user = 'pktest1'
 'Pk!Smoke-2026' | & $Exe user create $user --password-stdin --lang de

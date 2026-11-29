@@ -33,6 +33,9 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   winget / missing) and optionally apply only programs already installed there.
 * **winget**: install missing programs before configuring them (`--install`).
 * **Backup** of existing files and values before overwriting, **dry run** with `--dry-run`.
+* **Merge profiles** (`merge`): combine several profiles into one, e.g. the programs of one user
+  with the Windows settings of another. Duplicate modules are taken from the later profile (or the
+  earlier one with `--prefer-first`); each module keeps its source user for path rewriting.
 * **Learning mode**: `learn start` → change the program's settings → `learn stop --id <module>`
   turns the before/after difference into a rule (noise such as caches, logs and MRU lists is
   filtered out).
@@ -54,7 +57,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 * **Apply** – current, other or new user or the Default profile, compare with this computer, dry
   run.
 * **Learning mode**, **AI discovery** (switchable AI tier, batch mode, proposal list),
-  **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+  **Tools** (merge profiles: pick `.pkprofile` files or folders, set the order, preview of
+  duplicate modules), **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"), running metrics in the status line. Without administrator rights the GUI offers to
@@ -103,6 +107,9 @@ profilekit collect --remote \\OLD-PC --user max --out D:\Profiles
 :: from the VHDX of a shut-down Hyper-V VM (as administrator)
 profilekit vhdx users --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx"
 profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" --user test1 --out \\nas\profiles
+
+:: merge two profiles into one archive (for duplicate modules the later profile wins)
+profilekit merge D:\Profiles\Anna.pkprofile D:\Profiles\Windows-Base.pkprofile --out D:\Profiles\Team --zip-only
 
 :: in the OEM run (phase 2, user context)
 profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install

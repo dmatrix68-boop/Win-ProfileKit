@@ -35,6 +35,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   schon installiert sind.
 * **winget**: fehlende Programme vor dem Konfigurieren installieren (`--install`).
 * **Sicherung** vorhandener Dateien und Werte vor dem Überschreiben, **Trockenlauf** mit `--dry-run`.
+* **Profile zusammenführen** (`merge`): mehrere Profile zu einem vereinen, z. B. die Programme
+  eines Benutzers mit den Windows-Einstellungen eines anderen. Doppelte Module kommen aus dem
+  späteren Profil (mit `--prefer-first` aus dem früheren); jedes Modul behält seinen
+  Quellbenutzer für das Umschreiben der Pfade.
 * **Lernmodus**: `learn start` → Einstellungen im Programm ändern → `learn stop --id <modul>`
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
@@ -57,7 +61,9 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   (`\\NAS\Profile\…`).
 * **Anwenden** – aktueller, anderer oder neuer Benutzer bzw. Default-Profil, Abgleich mit diesem
   Rechner, Trockenlauf.
-* **Lernmodus**, **KI-Suche** (KI-Stufe umschaltbar, Stapelmodus, Vorschlagsliste), **Einstellungen**
+* **Lernmodus**, **KI-Suche** (KI-Stufe umschaltbar, Stapelmodus, Vorschlagsliste),
+  **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
+  Vorschau doppelter Module), **Einstellungen**
   (Sprache, KI-Stufen, Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
@@ -107,6 +113,9 @@ profilekit collect --remote \\ALT-PC --user max --out D:\Profile
 :: aus der VHDX einer heruntergefahrenen Hyper-V-VM (als Administrator)
 profilekit vhdx users --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx"
 profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" --user test1 --out \\nas\profile
+
+:: zwei Profile zu einem Archiv zusammenführen (bei doppelten Modulen gewinnt das spätere Profil)
+profilekit merge D:\Profile\Anna.pkprofile D:\Profile\Windows-Basis.pkprofile --out D:\Profile\Team --zip-only
 
 :: im OEM-Lauf (Phase 2, Benutzerkontext)
 profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install

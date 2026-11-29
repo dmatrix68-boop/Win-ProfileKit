@@ -29,6 +29,9 @@ internal static class HelpText
                                           (Benutzer dort abgemeldet, Adminrechte auf beiden Rechnern)
           info --profile <Ordner|.pkprofile>
                                           Inhalt eines Profils anzeigen
+          merge <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--zip | --zip-only] [--force]
+                                          Profile (Ordner oder .pkprofile) zusammenführen; bei gleichen Modulen
+                                          gewinnt das spätere Profil (--prefer-first: das frühere)
           apply --profile <Ordner|.pkprofile>
                 (--current-user | --user <Name> | --default-user | --create-user <Name>)
                 [--install | --installed-only] [--only <Muster>] [--dry-run] [--no-backup] [--no-machine]
@@ -96,6 +99,9 @@ internal static class HelpText
                                           (user signed out there, admin rights on both computers)
           info --profile <folder|.pkprofile>
                                           show the contents of a profile
+          merge <profile> <profile> … --out <folder> [--name <name>] [--prefer-first] [--zip | --zip-only] [--force]
+                                          merge profiles (folders or .pkprofile); for a module present in several,
+                                          the later profile wins (--prefer-first: the earlier one)
           apply --profile <folder|.pkprofile>
                 (--current-user | --user <name> | --default-user | --create-user <name>)
                 [--install | --installed-only] [--only <pattern>] [--dry-run] [--no-backup] [--no-machine]

@@ -27,6 +27,13 @@ public sealed record ModuleEntry
 
     /// <summary>Beim Erfassen entfernte Einträge (Zugangsdaten), siehe <see cref="ModuleRule.Redact"/>.</summary>
     public int RedactedEntries { get; init; }
+
+    /// <summary>
+    /// Quelle dieses Moduls, wenn sie von <see cref="ProfileManifest.Source"/> abweicht (zusammengeführte Profile).
+    /// Beim Anwenden werden die Pfade dann von diesem Profilpfad umgeschrieben.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SourceInfo? Source { get; init; }
 }
 
 /// <summary>Inhalt von <c>profile.json</c>.</summary>
@@ -44,4 +51,7 @@ public sealed record ProfileManifest
 
     [JsonIgnore]
     public bool ContainsKeyfiles => Modules.Any(m => m.ContainsKeyfiles);
+
+    /// <summary>Quelle eines Moduls: eigene (bei zusammengeführten Profilen) oder die des Profils.</summary>
+    public SourceInfo SourceOf(ModuleEntry module) => module.Source ?? Source;
 }
