@@ -4,11 +4,11 @@
   "registry": [
     {
       "key": "HKCU\\Control Panel\\Mouse",
-      "values": [ "MouseSensitivity", "MouseSpeed", "MouseThreshold1", "MouseThreshold2", "DoubleClickSpeed", "MouseHoverTime", "SwapMouseButtons" ]
+      "values": [ "MouseSensitivity", "MouseSpeed", "MouseThreshold1", "MouseThreshold2", "DoubleClickSpeed", "MouseHoverTime", "SwapMouseButtons", "ReverseMouseWheelDirection" ]
     },
-    { "key": "HKCU\\Control Panel\\Desktop", "values": [ "WheelScrollLines", "WheelScrollChars" ] }
+    { "key": "HKCU\\Control Panel\\Desktop", "values": [ "WheelScrollLines", "WheelScrollChars", "MouseWheelRouting" ] }
   ],
   "postApply": [ "mouse" ],
   "origin": "Catalog",
-  "notes": "MouseSensitivity 1–20 = Zeigergeschwindigkeit; MouseSpeed/MouseThreshold1/2 = 'Zeigerpräzision verbessern'. Live-Aktivierung über SystemParametersInfo. SwapMouseButtons wirkt erst nach der Anmeldung."
+  "notes": "Seite Einstellungen > Bluetooth und Geräte > Maus. MouseSensitivity 1–20 = Zeigergeschwindigkeit; MouseSpeed/MouseThreshold1/2 = 'Zeigerpräzision verbessern'; SwapMouseButtons = primäre Maustaste; WheelScrollLines = Zeilen je Raste (-1 = ganze Bildschirmseite); MouseWheelRouting 2 = inaktive Fenster beim Darüberfahren scrollen, 0 = aus; ReverseMouseWheelDirection 1 = Scrollrichtung umgekehrt (neuere Windows-11-Builds, Quelle: elevenforum.com 'Change Mouse Scrolling Direction in Windows 11'). Live-Aktivierung über SystemParametersInfo; die Scrollrichtung wirkt erst nach der Anmeldung. Die ältere geräteweise Umkehr (FlipFlopWheel unter HKLM\\SYSTEM\\CurrentControlSet\\Enum\\HID) ist nicht enthalten."
 }

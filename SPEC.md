@@ -159,13 +159,25 @@ Als eigene Module im Katalog (`rules/windows/`), z. B.:
 | Modul | Inhalt |
 |---|---|
 | `windows.theme` | Hell/Dunkel für Apps und System, Akzentfarbe |
-| `windows.mouse` | Zeigergeschwindigkeit, Beschleunigung, Doppelklick |
+| `windows.mouse` | Zeigergeschwindigkeit, Beschleunigung, Doppelklick, primäre Taste, Mausrad (Zeilen, inaktive Fenster, Richtung) |
+| `windows.cursor` | Zeigerart, -farbe und -größe, Zeigerbilder/Schemata, Mausanzeige mit Strg, Zeigerpfade, Zeigerschatten, Touch-Anzeige |
 | `windows.clipboard` | Zwischenablageverlauf (Win+V) |
 | `windows.explorer` | Dateiendungen, versteckte Dateien, Startordner |
 | `windows.taskbar` | Ausrichtung, Suche, Widgets |
 
 Startmenü-Layout und Taskleisten-Pins (Binärblobs) sind ausdrücklich **nicht** in
 Version 1. Live-Aktivierung über `postApply`-Hinweise der Module.
+
+Manche Schalter teilen sich einen Wert mit vielen anderen (z. B. `UserPreferencesMask`). Ein
+Registry-Eintrag der Regel kann deshalb mit `bits` auf einzelne Bits beschränkt werden (genau ein
+Wert in `values`, Binär- oder DWORD-Wert; Bit 0 = niedrigstes Bit des ersten Bytes):
+
+```json
+{ "key": "HKCU\\Control Panel\\Desktop", "values": [ "UserPreferencesMask" ], "bits": [ 13, 14 ] }
+```
+
+Erfasst wird der ganze Wert; beim Anwenden werden nur die genannten Bits in den vorhandenen Wert
+des Ziels übernommen. Fehlt der Wert beim Ziel, wird er vollständig geschrieben.
 
 ### 4.6 Quellen
 1. **Lokal** – Tool läuft auf dem Quellrechner.

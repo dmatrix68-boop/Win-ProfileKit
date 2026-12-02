@@ -46,6 +46,13 @@ public sealed record RegistryRule
 
     /// <summary>Unterschlüssel mit erfassen (nur wenn <see cref="Values"/> leer ist).</summary>
     public bool Recurse { get; init; } = true;
+
+    /// <summary>
+    /// Nur diese Bits des Werts übernehmen (Bitnummer, 0 = niedrigstes Bit des ersten Bytes), z. B. einzelne
+    /// Schalter in <c>UserPreferencesMask</c>. Erfordert genau einen Eintrag in <see cref="Values"/> (Binär- oder
+    /// DWORD-Wert). Beim Anwenden bleiben alle anderen Bits des Ziels unverändert.
+    /// </summary>
+    public List<int>? Bits { get; init; }
 }
 
 /// <summary>Zu entfernende Einträge in einer Konfigurationsdatei.</summary>

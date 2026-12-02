@@ -48,7 +48,14 @@ public sealed class RuleCatalog
         ProfilePackage.ValidateId(rule.Id);
         if (string.IsNullOrWhiteSpace(rule.DisplayName)) throw new FormatException($"{rule.Id}: displayName fehlt.");
         foreach (var f in rule.Files) PathTokens.Parse(f.Path);
-        foreach (var r in rule.Registry) RegistryPath.Split(r.Key);
+        foreach (var r in rule.Registry)
+        {
+            RegistryPath.Split(r.Key);
+            if (r.Bits is not { Count: > 0 }) continue;
+            if (r.Values.Count != 1) throw new FormatException($"{rule.Id}: bits für '{r.Key}' erfordert genau einen Wert in values.");
+            if (r.Bits.Any(b => b is < 0 or >= RegistryBits.MaxBits))
+                throw new FormatException($"{rule.Id}: bits für '{r.Key}' außerhalb 0–{RegistryBits.MaxBits - 1}.");
+        }
         foreach (var e in rule.Excludes) _ = new Glob(e);
         foreach (var r in rule.Redact)
         {

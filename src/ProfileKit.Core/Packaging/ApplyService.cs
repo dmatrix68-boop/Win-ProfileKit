@@ -76,7 +76,10 @@ public sealed class ApplyService
                 continue;
             }
             var value = rewriter is null ? original : original.MapStrings(rewriter.Rewrite);
-            actions.Add(new(rule.Id, ApplyActionKind.WriteRegistry, $"{value.Key}\\{(value.Name.Length == 0 ? "(Standard)" : value.Name)}", value.Kind.ToString()));
+            var bits = BitsFor(rule, value);
+            if (bits is not null) value = RegistryBits.Merge(value, registry.Get(value.Key, value.Name), bits);
+            actions.Add(new(rule.Id, ApplyActionKind.WriteRegistry, $"{value.Key}\\{(value.Name.Length == 0 ? "(Standard)" : value.Name)}",
+                bits is null ? value.Kind.ToString() : $"{value.Kind}, Bits {string.Join(",", bits)}"));
             if (options.DryRun) continue;
 
             if (options.BackupDirectory is not null) BackupRegistryValue(options.BackupDirectory, rule.Id, registry, value);
@@ -91,6 +94,15 @@ public sealed class ApplyService
         }
 
         return new ApplyReport(actions, warnings);
+    }
+
+    /// <summary>Bits, auf die die Regel diesen Wert beschränkt; null = ganzer Wert.</summary>
+    private static List<int>? BitsFor(ModuleRule rule, RegistryValue value)
+    {
+        var key = RegistryPath.Normalize(value.Key);
+        return rule.Registry.FirstOrDefault(r => r.Bits is { Count: > 0 }
+            && string.Equals(RegistryPath.Normalize(r.Key), key, StringComparison.OrdinalIgnoreCase)
+            && r.Values.Contains(value.Name, StringComparer.OrdinalIgnoreCase))?.Bits;
     }
 
     private static void ApplyFile(ModuleRule rule, FileRule file, string packaged, string destination, PathRewriter? rewriter,
