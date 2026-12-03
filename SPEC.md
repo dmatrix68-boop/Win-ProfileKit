@@ -169,6 +169,7 @@ Als eigene Module im Katalog (`rules/windows/`), z. B.:
 | `windows.start` | Layout, Empfehlungen, zuletzt verwendet, Ordner neben Ein/Aus |
 | `windows.fonts` | Für den Benutzer installierte Schriftarten |
 | `windows.deviceusage` | Geräteverwendung (Spiele, Familie, Kreativität …) |
+| `windows.contextmenu` | Kontextmenü: App-Erweiterungen ein/aus, Untermenü für weitere Erweiterungen |
 | `windows.mouse` | Zeigergeschwindigkeit, Beschleunigung, Doppelklick, primäre Taste, Mausrad (Zeilen, inaktive Fenster, Richtung) |
 | `windows.cursor` | Zeigerart, -farbe und -größe, Zeigerbilder/Schemata, Mausanzeige mit Strg, Zeigerpfade, Zeigerschatten, Touch-Anzeige |
 | `windows.clipboard` | Zwischenablageverlauf (Win+V) |
