@@ -172,7 +172,9 @@ public sealed partial class AiPage : Page
                     : PackageSources.FromWingetExport(File.ReadAllText(file));
                 var skipFile = Path.Combine(AppPaths.Home, "rules", "no-settings.list");
                 var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
-                return BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip);
+                var rejectFile = Path.Combine(AppPaths.Home, "rules", "rejected.list");
+                var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
+                return BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip, rejectedList: rejected);
             });
             ShowPlan(plan);
         }
@@ -246,6 +248,7 @@ public sealed partial class AiPage : Page
         BatchDecision.HasRule => Localizer.T("batch-hasrule"),
         BatchDecision.HasProposal => Localizer.T("batch-hasproposal"),
         BatchDecision.NoSettings => Localizer.T("batch-nosettings"),
+        BatchDecision.Rejected => Localizer.T("batch-rejected"),
         _ => Localizer.T("batch-conflict"),
     };
 

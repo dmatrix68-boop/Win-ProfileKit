@@ -18,7 +18,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
 ## Funktionen
 
 * **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
-  aktuell 101 Programme (u. a. PowerToys, Windows Terminal, Total Commander, WinRAR inkl. Keyfile,
+  aktuell 102 Programme (u. a. PowerToys, Windows Terminal, Total Commander, WinRAR inkl. Keyfile,
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module für Maus,
   Mauszeiger und Toucheingabe, Farben, Hintergrund, Designs, Sperrbildschirm, Start, Taskleiste,
@@ -50,7 +50,8 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   `mcp install` steht dieselbe Funktion in Claude Desktop zur Verfügung. Die KI kann nur lesen,
   Zugangsdaten und Lizenzdateien bekommt sie nie zu sehen; ihre Ergebnisse sind Vorschläge, die du
   übernimmst oder verwirfst. **Stapelmodus** für alle Programme ohne Regel (aus einem OEM-Projekt,
-  einem winget-Export oder den installierten Programmen) mit Auswahl aus dem Trockenlauf.
+  einem winget-Export oder den installierten Programmen) mit Auswahl aus dem Trockenlauf; bereits
+  geprüfte und abgelehnte Programme ([rules/rejected.list](rules/rejected.list)) schlägt er nicht erneut vor.
   **Kennzahlen**: Token/s je Schritt und eine Statistik am Ende (Token, Geschwindigkeit, Dauer,
   Kosten).
 

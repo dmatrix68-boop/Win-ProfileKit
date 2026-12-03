@@ -182,7 +182,9 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
 
         var skipFile = Path.Combine(AppContext.BaseDirectory, "rules", "no-settings.list");
         var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
-        var plan = BatchPlanner.Plan(packages, loadCatalog(), Proposals.List().Select(p => p.Rule.Id).ToList(), skip, args.Has("retry"));
+        var rejectFile = Path.Combine(AppContext.BaseDirectory, "rules", "rejected.list");
+        var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
+        var plan = BatchPlanner.Plan(packages, loadCatalog(), Proposals.List().Select(p => p.Rule.Id).ToList(), skip, args.Has("retry"), rejected);
 
         Console.WriteLine(T("batch-plan", packages.Count));
         foreach (var item in plan)
@@ -323,6 +325,7 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         BatchDecision.HasRule => T("batch-hasrule"),
         BatchDecision.HasProposal => T("batch-hasproposal"),
         BatchDecision.NoSettings => T("batch-nosettings"),
+        BatchDecision.Rejected => T("batch-rejected"),
         _ => T("batch-conflict"),
     };
 

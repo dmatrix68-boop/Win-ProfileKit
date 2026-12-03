@@ -69,6 +69,32 @@ public class BatchDiscoveryTests
     }
 
     [Fact]
+    public void Rejected_list_skips_packages_with_reason()
+    {
+        var list = PackageSources.ParseRejectList("# Kopf\nContoso.PhotoTool   # PhotoTool: nur Zustand\r\nContoso.Burner\n");
+        Assert.Equal([new RejectedEntry("Contoso.PhotoTool", "PhotoTool: nur Zustand"), new RejectedEntry("Contoso.Burner", null)], list);
+
+        var plan = BatchPlanner.Plan(PackageSources.FromOemProject(OemProject), Catalog, [], Skip, rejectedList: list)
+            .ToDictionary(i => i.Package.Name);
+        Assert.Equal(BatchDecision.Rejected, plan["Contoso PhotoTool"].Decision);
+        Assert.Equal("PhotoTool: nur Zustand", plan["Contoso PhotoTool"].Detail);
+        Assert.Equal(BatchDecision.Rejected, plan["Contoso Burner"].Decision);
+        Assert.Equal(BatchDecision.HasRule, plan["7-Zip"].Decision);        // Regel geht vor
+    }
+
+    [Fact]
+    public void Shipped_rejected_list_covers_versioned_ids_and_has_reasons()
+    {
+        var list = PackageSources.ParseRejectList(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "rules", "rejected.list")));
+        Assert.All(list, e => Assert.False(string.IsNullOrWhiteSpace(e.Reason), e.Pattern));
+        var packages = new[] { new SourcePackage("Snagit 2028", "TechSmith.Snagit.2028"), new SourcePackage("Python 3.14", "Python.Python.3.14") };
+        var plan = BatchPlanner.Plan(packages, Catalog, [], Skip, rejectedList: list);
+        Assert.All(plan, i => Assert.Equal(BatchDecision.Rejected, i.Decision));
+        // keine Katalogregel darf gleichzeitig als abgelehnt gelten
+        Assert.DoesNotContain(Catalog.Rules, r => r.WingetId is not null && list.Any(e => new ProfileKit.Core.Paths.Glob(e.Pattern).IsMatch(r.WingetId)));
+    }
+
+    [Fact]
     public void Winget_export_and_errors()
     {
         var packages = PackageSources.FromWingetExport(Winget.WingetExport.Create([new("VideoLAN.VLC"), new("New.Tool")]));
