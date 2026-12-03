@@ -20,7 +20,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module für Maus,
   Mauszeiger und Toucheingabe, Farben, Hintergrund, Designs, Sperrbildschirm, Start, Taskleiste,
-  Schriftarten, Texteingabe, Dynamische Beleuchtung, Geräteverwendung, Kontextmenü, Zwischenablageverlauf und Explorer. Offene und bewusst abgelehnte Programme:
+  Schriftarten, Texteingabe, Dynamische Beleuchtung, Geräteverwendung, Kontextmenü, Datenschutz, Tastatur, Spielen, Zwischenablageverlauf und Explorer. Offene und bewusst abgelehnte Programme:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
 * **Quellen**: dieser PC (aktueller oder anderer Benutzer), die **VHDX** einer heruntergefahrenen
   Hyper-V-VM oder ein **anderer Rechner im Netzwerk** (`\\PC\C$`, Benutzer dort abgemeldet).

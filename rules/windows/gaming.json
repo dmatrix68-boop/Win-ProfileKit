@@ -1,0 +1,20 @@
+{
+  "id": "windows.gaming",
+  "displayName": "Windows: Spielen / Gaming",
+  "registry": [
+    { "key": "HKCU\\System\\GameConfigStore", "values": [ "GameDVR_Enabled" ] },
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+      "values": [
+        "AppCaptureEnabled", "AudioCaptureEnabled", "AudioEncodingBitrate", "MicrophoneCaptureEnabled", "SystemAudioGain", "MicrophoneGain",
+        "EchoCancellationEnabled", "CursorCaptureEnabled", "HistoricalCaptureEnabled", "HistoricalCaptureOnBatteryAllowed",
+        "HistoricalCaptureOnWirelessDisplayAllowed", "HistoricalBufferLength", "HistoricalBufferLengthUnit", "MaximumRecordLength",
+        "VideoEncodingBitrateMode", "VideoEncodingResolutionMode", "VideoEncodingFrameRateMode",
+        "CustomVideoEncodingBitrate", "CustomVideoEncodingHeight", "CustomVideoEncodingWidth"
+      ]
+    },
+    { "key": "HKCU\\Software\\Microsoft\\GameBar", "values": [ "UseNexusForGamebarEnabled", "ShowStartupPanel", "AutoGameModeEnabled" ] }
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen > Spielen. GameConfigStore\\GameDVR_Enabled und GameDVR\\AppCaptureEnabled 0 = Spieleaufzeichnung aus (Tweak-Katalog des OEM-Generators, dmatrix68-boop/OEM-script-gen). Seite Aufnahmen: Audio-, Mikrofon- und Mauszeigeraufnahme, Hintergrundaufnahme (Historical*), maximale Aufnahmedauer, Bildrate und Qualität. Xbox Game Bar: UseNexusForGamebarEnabled = Game Bar mit der Controller-Taste öffnen; Spielmodus: AutoGameModeEnabled. Nicht übernommen: Tastenkombinationen (VK*), Zähler (KGL*, LastGameActivity) und die übrigen Werte in GameConfigStore (Vollbildoptimierung, von Windows verwaltet). Der Speicherort der Aufnahmen gehört zum Videos-Ordner und wird nicht übertragen. Quelle: Registry eines Referenzsystems, nicht von Microsoft dokumentiert. Greift nach der nächsten Anmeldung."
+}

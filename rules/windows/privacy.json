@@ -1,0 +1,22 @@
+{
+  "id": "windows.privacy",
+  "displayName": "Windows: Datenschutz und Tipps / Privacy and tips",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "values": [
+        "SubscribedContent-338393Enabled", "SubscribedContent-353694Enabled", "SubscribedContent-353696Enabled",
+        "SubscribedContent-338389Enabled", "SubscribedContent-310093Enabled", "SubscribedContent-338388Enabled",
+        "SilentInstalledAppsEnabled", "SystemPaneSuggestionsEnabled", "PreInstalledAppsEnabled"
+      ]
+    },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "values": [ "Enabled" ] },
+    { "key": "HKCU\\Control Panel\\International\\User Profile", "values": [ "HttpAcceptLanguageOptOut" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "values": [ "ScoobeSystemSettingEnabled" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "values": [ "TailoredExperiencesWithDiagnosticDataEnabled" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "values": [ "BingSearchEnabled" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "values": [ "HasAccepted" ] }
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen > Datenschutz und Sicherheit > Allgemein: AdvertisingInfo\\Enabled = Werbe-ID; HttpAcceptLanguageOptOut 1 = Websites erhalten keine Sprachliste; SubscribedContent-338393/353694/353696 = vorgeschlagene Inhalte in der Einstellungen-App. System > Benachrichtigungen > Weitere Einstellungen: SubscribedContent-310093 = Willkommensseite nach Updates, ScoobeSystemSettingEnabled = 'Einrichtung des Geräts abschließen' vorschlagen, SubscribedContent-338389 = Tipps und Vorschläge. Diagnose und Feedback: TailoredExperiencesWithDiagnosticDataEnabled = maßgeschneiderte Erfahrungen. Spracherkennung: OnlineSpeechPrivacy\\HasAccepted = Online-Spracherkennung (Schlüssel fehlt, bis der Schalter einmal umgelegt wurde). Search\\BingSearchEnabled 0 = keine Websuche im Startmenü. Ohne Schalter in den Einstellungen: SubscribedContent-338388 und SystemPaneSuggestionsEnabled = App-Vorschläge im Startmenü, SilentInstalledAppsEnabled/PreInstalledAppsEnabled = automatische Installation vorgeschlagener Apps. Richtlinien (HKLM\\SOFTWARE\\Policies, HKCU\\Software\\Policies) wie Telemetrie, Cortana oder Click to Do sind Gerätekonfiguration und nicht enthalten. Quelle: Tweak-Katalog des OEM-Generators (dmatrix68-boop/OEM-script-gen, js/catalog.js, dort teils aus builtbybel/FluentCleaner) und Registry eines Referenzsystems; nicht von Microsoft dokumentiert. Manche Werte greifen erst nach der nächsten Anmeldung."
+}
