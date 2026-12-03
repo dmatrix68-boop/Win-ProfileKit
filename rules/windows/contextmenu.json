@@ -1,0 +1,12 @@
+{
+  "id": "windows.contextmenu",
+  "displayName": "Windows: Kontextmenü / Context menu",
+  "registry": [
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ContextMenu\\Preferences\\extensions" },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ContextMenu\\Preferences\\verbs" },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ContextMenu\\Preferences\\ShowMore", "values": [ "Enabled" ] }
+  ],
+  "postApply": [ "explorer" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Kontextmenü. Je App-Erweiterung ein Unterschlüssel extensions\\<Paketfamilienname> mit Enabled 1 = Ein, 0 = Aus; Apps ohne Unterschlüssel behalten beim Ziel ihren Standard. Dateiaktionen unter verbs\\<Name> mit Enabled: sendto = Senden an, print = Drucken, link = Verknüpfung erstellen, copyaspath = Als Pfad kopieren, rotate90 = Bild drehen. Windows legt einen Unterschlüssel erst an, wenn der Schalter einmal umgelegt wurde (per Registry-Vergleich geprüft); ShowMore\\Enabled = App-Erweiterungen außerhalb des Hauptmenüs in einem Untermenü anzeigen. Nicht übernommen: DefaultState (von Windows verwaltet) und die Hinweiszähler CustomizeMenuTip*. Ein Schalter wirkt erst, wenn die App beim Ziel installiert ist. Quelle: Registry eines Referenzsystems (Abgleich mit der Einstellungsseite), nicht von Microsoft dokumentiert."
+}
