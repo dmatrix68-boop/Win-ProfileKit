@@ -39,6 +39,8 @@ Set-Content (Join-Path $appDir 'run.log') 'soll nicht mit' -Encoding UTF8
 New-Item 'HKCU:\Software\ProfileKitSmoke\Sub' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\ProfileKitSmoke' -Name LastDir -Value "$env:USERPROFILE\Downloads"
 Set-ItemProperty 'HKCU:\Software\ProfileKitSmoke\Sub' -Name Width -Value 800 -Type DWord
+# Auf frischen Runner-Images fehlt der Schlüssel, bis jemand die Zwischenablage-Einstellungen geöffnet hat.
+if (-not (Test-Path 'HKCU:\Software\Microsoft\Clipboard')) { New-Item 'HKCU:\Software\Microsoft\Clipboard' | Out-Null }
 Set-ItemProperty 'HKCU:\Software\Microsoft\Clipboard' -Name EnableClipboardHistory -Value 1 -Type DWord
 
 # --- Grundbefehle -------------------------------------------------------------------
