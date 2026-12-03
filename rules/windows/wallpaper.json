@@ -1,0 +1,14 @@
+{
+  "id": "windows.wallpaper",
+  "displayName": "Windows: Hintergrund / Desktop background",
+  "files": [
+    { "path": "%APPDATA%\\Microsoft\\Windows\\Themes\\TranscodedWallpaper" }
+  ],
+  "registry": [
+    { "key": "HKCU\\Control Panel\\Desktop", "values": [ "Wallpaper", "WallpaperStyle", "TileWallpaper" ] },
+    { "key": "HKCU\\Control Panel\\Colors", "values": [ "Background" ] }
+  ],
+  "postApply": [ "wallpaper" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Hintergrund. Wallpaper = Pfad des Bilds (leer = Volltonfarbe); WallpaperStyle 0 Zentriert, 2 Gestreckt, 6 Angepasst, 10 Ausgefüllt, 22 Strecken über Bildschirme (mit TileWallpaper 1 = Kachel); Colors\\Background = Volltonfarbe 'R G B'. TranscodedWallpaper ist die Kopie des aktuellen Bilds, die Windows selbst anzeigt; sie wird mitgenommen, weil das Originalbild oft außerhalb der erfassten Pfade liegt. Fehlt das Originalbild beim Ziel, setzt die Live-Aktivierung eine Kopie von TranscodedWallpaper als Hintergrund. Diashow (Ordner als binäre ID-Liste mit absolutem Pfad) und Windows-Blickpunkt sind nicht enthalten. Werte laut Microsoft-Doku 'Windows 11 settings' (Background) und Registry eines Referenzsystems."
+}

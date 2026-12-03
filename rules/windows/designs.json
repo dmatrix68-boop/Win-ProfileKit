@@ -1,0 +1,19 @@
+{
+  "id": "windows.designs",
+  "displayName": "Windows: Designs, Desktopsymbole und Sounds / Themes, desktop icons and sounds",
+  "files": [
+    { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Themes" }
+  ],
+  "registry": [
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes", "values": [ "CurrentTheme" ] },
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "values": [ "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "{59031a47-3f72-44a7-89c5-5595fe6b30ee}", "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", "{645FF040-5081-101B-9F08-00AA002F954E}", "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" ]
+    },
+    { "key": "HKCU\\AppEvents\\Schemes" }
+  ],
+  "excludes": [ "**\\*.tmp" ],
+  "postApply": [ "explorer" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Designs. %LOCALAPPDATA%\\Microsoft\\Windows\\Themes enthält die eigenen .theme-Dateien (gespeicherte Designs, auch von Auto Dark Mode); CurrentTheme = zuletzt gewähltes Design. HideDesktopIcons\\NewStartPanel: die fünf Symbole aus 'Desktopsymboleinstellungen' (0 = anzeigen, 1 = ausblenden): Computer {20D04FE0-…}, Benutzerdateien {59031a47-…}, Netzwerk {F02C1A0D-…}, Papierkorb {645FF040-…}, Systemsteuerung {5399E694-…}. Die übrigen Werte dort (bei einem Referenzsystem über 800) gehören zu Namespace-Erweiterungen installierter Apps und werden nicht übernommen. AppEvents\\Schemes: Soundschema (Standardwert) und die Klänge je Ereignis; Pfade zeigen meist auf C:\\Windows\\Media. Farben, Hintergrund und Mauszeiger eines Designs stehen in windows.theme, windows.wallpaper und windows.cursor. Desktopsymbole erscheinen nach dem Aktualisieren des Desktops bzw. nach der Anmeldung."
+}

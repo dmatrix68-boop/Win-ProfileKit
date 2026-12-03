@@ -4,11 +4,14 @@
   "registry": [
     {
       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "values": [ "TaskbarAl", "ShowTaskViewButton", "TaskbarDa", "TaskbarSd" ]
+      "values": [ "TaskbarAl", "ShowTaskViewButton", "TaskbarDa", "TaskbarSd", "TaskbarGlomLevel", "MMTaskbarGlomLevel", "MMTaskbarEnabled", "MMTaskbarMode", "TaskbarBadges", "TaskbarFlashing", "TaskbarSn", "ShowSecondsInSystemClock", "TaskbarSmallIcons", "ShowCopilotButton" ]
     },
-    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "values": [ "SearchboxTaskbarMode" ] }
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "values": [ "TaskbarEndTask" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "values": [ "SearchboxTaskbarMode" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds\\DSB", "values": [ "OpenOnHover" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3", "values": [ "Settings" ], "bits": [ 64 ] }
   ],
   "postApply": [ "taskbar" ],
   "origin": "Catalog",
-  "notes": "TaskbarAl 0 = links, 1 = Mitte; SearchboxTaskbarMode 0–3. TaskbarDa (Widgets) ist bei aktuellen Builds durch den UCPD-Treiber gegen Schreiben geschützt – dann erscheint eine Warnung. Taskleisten-Pins sind nicht enthalten."
+  "notes": "Seite Einstellungen > Personalisierung > Taskleiste. Laut Microsoft-Doku 'Windows 11 settings': TaskbarAl 0 = links, 1 = Mitte; TaskbarGlomLevel/MMTaskbarGlomLevel 0 immer, 1 wenn voll, 2 nie gruppieren; MMTaskbarEnabled = auf allen Bildschirmen; MMTaskbarMode 0 alle, 1 Haupt- und Fensterbildschirm, 2 nur Fensterbildschirm; TaskbarBadges, TaskbarFlashing, TaskbarSn (Fenster teilen), TaskbarSd (Desktop anzeigen), Feeds\\DSB\\OpenOnHover (letzte Suchen beim Darüberfahren); SearchboxTaskbarMode 0–3. Aus der Registry eines Referenzsystems: ShowSecondsInSystemClock, TaskbarSmallIcons, ShowCopilotButton, TaskbarDeveloperSettings\\TaskbarEndTask ('Task beenden'). StuckRects3\\Settings: nur Bit 64 (Byte 8, Bit 0) = automatisch ausblenden; der Rest des Werts beschreibt Lage und Größe auf diesem Rechner. TaskbarDa (Widgets) ist bei aktuellen Builds durch den UCPD-Treiber gegen Schreiben geschützt – dann erscheint eine Warnung. Taskleisten-Pins und Infobereichssymbole sind nicht enthalten."
 }

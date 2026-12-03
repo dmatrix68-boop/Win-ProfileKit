@@ -145,6 +145,8 @@ für Version 1 nicht vorgesehen (privater Einsatz), das Format lässt sie späte
 * Vor dem Überschreiben wird ein Backup im Zielbenutzer angelegt
   (`%LOCALAPPDATA%\Win-ProfileKit\Backups\<Zeitstempel>`).
 * Trockenlauf (`--dry-run`) zeigt alle Änderungen ohne sie auszuführen.
+* Dateien, die beim Ziel schon denselben Inhalt haben (nach dem Umschreiben der Pfade), werden
+  übersprungen – auch wenn sie gerade in Benutzung sind (z. B. geladene Schriftarten).
 * Nach dem Anwenden für den angemeldeten Benutzer: Einstellungen live aktivieren
   (`SystemParametersInfo`, `WM_SETTINGCHANGE`), wo möglich.
 
@@ -158,12 +160,20 @@ Als eigene Module im Katalog (`rules/windows/`), z. B.:
 
 | Modul | Inhalt |
 |---|---|
-| `windows.theme` | Hell/Dunkel für Apps und System, Akzentfarbe |
+| `windows.theme` | Hell/Dunkel für Apps und System, Transparenz, Akzentfarbe (auch automatisch) |
+| `windows.wallpaper` | Hintergrundbild samt Kopie (`TranscodedWallpaper`), Anpassung, Volltonfarbe |
+| `windows.designs` | Eigene `.theme`-Dateien, Desktopsymbole, Soundschema |
+| `windows.lighting` | Dynamische Beleuchtung (ohne gerätebezogene Daten) |
+| `windows.lockscreen` | Windows-Blickpunkt, Tipps auf dem Sperrbildschirm |
+| `windows.textinput` | Bildschirmtastatur, Spracheingabe |
+| `windows.start` | Layout, Empfehlungen, zuletzt verwendet, Ordner neben Ein/Aus |
+| `windows.fonts` | Für den Benutzer installierte Schriftarten |
+| `windows.deviceusage` | Geräteverwendung (Spiele, Familie, Kreativität …) |
 | `windows.mouse` | Zeigergeschwindigkeit, Beschleunigung, Doppelklick, primäre Taste, Mausrad (Zeilen, inaktive Fenster, Richtung) |
 | `windows.cursor` | Zeigerart, -farbe und -größe, Zeigerbilder/Schemata, Mausanzeige mit Strg, Zeigerpfade, Zeigerschatten, Touch-Anzeige |
 | `windows.clipboard` | Zwischenablageverlauf (Win+V) |
 | `windows.explorer` | Dateiendungen, versteckte Dateien, Startordner |
-| `windows.taskbar` | Ausrichtung, Suche, Widgets |
+| `windows.taskbar` | Ausrichtung, Suche, Widgets, Gruppieren, mehrere Bildschirme, Badges, Uhr mit Sekunden, „Task beenden“, automatisch ausblenden |
 
 Startmenü-Layout und Taskleisten-Pins (Binärblobs) sind ausdrücklich **nicht** in
 Version 1. Live-Aktivierung über `postApply`-Hinweise der Module.

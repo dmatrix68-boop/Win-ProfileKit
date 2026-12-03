@@ -10,9 +10,10 @@
     {
       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
       "values": [ "AccentPalette", "AccentColorMenu", "StartColorMenu" ]
-    }
+    },
+    { "key": "HKCU\\Control Panel\\Desktop", "values": [ "AutoColorization" ] }
   ],
   "postApply": [ "theme" ],
   "origin": "Catalog",
-  "notes": "Hell/Dunkel-Modus, Transparenz und Akzentfarbe. Hintergrundbild und .theme-Dateien sind nicht enthalten."
+  "notes": "Seite Einstellungen > Personalisierung > Farben: Hell/Dunkel-Modus, Transparenz, Akzentfarbe, Akzentfarbe auf Start/Taskleiste (Personalize\\ColorPrevalence) und Titelleisten (DWM\\ColorPrevalence), AutoColorization 1 = Akzentfarbe automatisch aus dem Hintergrund (laut Microsoft-Doku 'Windows 11 settings'). Hintergrundbild, .theme-Dateien und Mauszeiger stehen in windows.wallpaper, windows.designs und windows.cursor."
 }

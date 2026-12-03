@@ -18,7 +18,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   101 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) and Windows modules for mouse, mouse
-  pointer and touch, theme, clipboard history, Explorer and taskbar. Open and deliberately rejected programs:
+  pointer and touch, colors, background, themes, lock screen, Start, taskbar, fonts, text input,
+  Dynamic Lighting, device usage, clipboard history and Explorer. Open and deliberately rejected programs:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
 * **Sources**: this PC (current or another user), the **VHDX** of a shut-down Hyper-V VM or
   **another computer on the network** (`\\PC\C$`, user signed out there).
