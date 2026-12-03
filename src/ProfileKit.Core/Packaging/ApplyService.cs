@@ -108,6 +108,25 @@ public sealed class ApplyService
     private static void ApplyFile(ModuleRule rule, FileRule file, string packaged, string destination, PathRewriter? rewriter,
         ApplyOptions options, List<ApplyAction> actions, List<string> warnings, string displayPath)
     {
+        byte[] content;
+        try
+        {
+            var bytes = File.ReadAllBytes(packaged);
+            content = rewriter?.RewriteBytes(bytes) ?? bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            warnings.Add($"Datei im Profil nicht lesbar: {packaged} – {ex.Message}");
+            return;
+        }
+
+        // Gleicher Inhalt beim Ziel: nicht anfassen (z. B. geladene Schriftarten, die gesperrt sind).
+        if (HasSameContent(destination, content))
+        {
+            actions.Add(new(rule.Id, ApplyActionKind.Skip, destination, "unverändert"));
+            return;
+        }
+
         var detail = file.Kind == FileKind.Keyfile ? "Keyfile" : null;
         actions.Add(new(rule.Id, ApplyActionKind.WriteFile, destination, detail));
         if (options.DryRun) return;
@@ -122,14 +141,29 @@ public sealed class ApplyService
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            var bytes = File.ReadAllBytes(packaged);
-            var rewritten = rewriter?.RewriteBytes(bytes);
-            File.WriteAllBytes(destination, rewritten ?? bytes);
+            File.WriteAllBytes(destination, content);
             File.SetLastWriteTimeUtc(destination, File.GetLastWriteTimeUtc(packaged));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             warnings.Add($"Datei nicht schreibbar: {destination} – {ex.Message}");
+        }
+    }
+
+    private static bool HasSameContent(string path, byte[] content)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != content.Length) return false;
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var existing = new byte[content.Length];
+            stream.ReadExactly(existing);
+            return existing.AsSpan().SequenceEqual(content);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

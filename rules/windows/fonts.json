@@ -1,0 +1,13 @@
+{
+  "id": "windows.fonts",
+  "displayName": "Windows: Schriftarten des Benutzers / User fonts",
+  "files": [
+    { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Fonts" }
+  ],
+  "registry": [
+    { "key": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts", "recurse": false }
+  ],
+  "postApply": [ "fonts" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Schriftarten: nur Schriften, die 'für mich' installiert wurden (Dateien in %LOCALAPPDATA%\\Microsoft\\Windows\\Fonts, Anmeldung je Schrift als Wert unter HKCU\\…\\Fonts mit absolutem Pfad, der beim Anwenden auf den Zielbenutzer umgeschrieben wird). Die Unterschlüssel gehören zu App-Paketen (z. B. Windows Terminal) und werden nicht übernommen. Für alle Benutzer installierte Schriften (C:\\Windows\\Fonts, HKLM) sind nicht enthalten. Live-Aktivierung über AddFontResourceEx und WM_FONTCHANGE."
+}

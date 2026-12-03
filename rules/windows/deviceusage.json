@@ -1,0 +1,15 @@
+{
+  "id": "windows.deviceusage",
+  "displayName": "Windows: Geräteverwendung / Device usage",
+  "registry": [
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\business", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\creative", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\development", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\entertainment", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\family", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\gaming", "values": [ "Intent", "Priority" ] },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudExperienceHost\\Intent\\schoolwork", "values": [ "Intent", "Priority" ] }
+  ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Geräteverwendung: je Verwendungszweck ein Unterschlüssel mit Intent 1 = ausgewählt, 0 = nicht ausgewählt, und Priority (Reihenfolge). Die übrigen Unterschlüssel von Intent sind Zustände der Einrichtung (OOBE) und werden nicht übernommen, ebenso Timestamp. Quelle: Registry eines Referenzsystems, nicht von Microsoft dokumentiert."
+}

@@ -69,7 +69,9 @@ public class CaptureApplyTests
         var report = new ApplyService().ApplyModule(package, "tool", source, neu, targetReg, new ApplyOptions { BackupDirectory = backup });
 
         Assert.Empty(report.Warnings);
-        Assert.Equal(3, report.FilesWritten);
+        // license.key liegt maschinenweit (%PROGRAMFILES%) und ist beim Ziel schon identisch vorhanden → übersprungen
+        Assert.Equal(2, report.FilesWritten);
+        Assert.Contains(report.Actions, a => a.Kind == ApplyActionKind.Skip && a.Target.EndsWith("license.key") && a.Detail == "unverändert");
         Assert.Equal(2, report.ValuesWritten);
 
         var config = File.ReadAllText(PathTokens.Expand(@"%APPDATA%\Tool\config.ini", neu));
@@ -107,6 +109,31 @@ public class CaptureApplyTests
         Assert.Equal(1, report.ValuesWritten);
         Assert.False(Directory.Exists(neu.ProfilePath));
         Assert.Empty(targetReg.All);
+    }
+
+    [Fact]
+    public void Unchanged_files_are_skipped_on_second_apply()
+    {
+        using var root = new TempRoot();
+        var alt = root.User("alt");
+        var neu = root.User("neu");
+        Write(PathTokens.Expand(@"%APPDATA%\Tool\config.ini", alt), $"last={alt.ProfilePath}");
+        var package = new ProfilePackage(Path.Combine(root.Path, "p"));
+        var entry = new CaptureService().CaptureModule(package, Rule(), alt, new MemoryRegistryBackend()).Entry;
+        var source = new SourceInfo { Machine = "m", UserName = "alt", ProfilePath = alt.ProfilePath };
+
+        var first = new ApplyService().ApplyModule(package, entry.Id, source, neu, new MemoryRegistryBackend(), new ApplyOptions());
+        Assert.Equal(1, first.FilesWritten);
+
+        // Inhalt beim Ziel ist bereits umgeschrieben → identisch → wird nicht erneut geschrieben
+        var second = new ApplyService().ApplyModule(package, entry.Id, source, neu, new MemoryRegistryBackend(), new ApplyOptions());
+        Assert.Equal(0, second.FilesWritten);
+        Assert.Contains(second.Actions, a => a.Kind == ApplyActionKind.Skip && a.Detail == "unverändert");
+
+        Write(PathTokens.Expand(@"%APPDATA%\Tool\config.ini", neu), "geändert");
+        var third = new ApplyService().ApplyModule(package, entry.Id, source, neu, new MemoryRegistryBackend(), new ApplyOptions());
+        Assert.Equal(1, third.FilesWritten);
+        Assert.Equal($"last={neu.ProfilePath}", File.ReadAllText(PathTokens.Expand(@"%APPDATA%\Tool\config.ini", neu)));
     }
 
     [Fact]

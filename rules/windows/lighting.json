@@ -1,0 +1,12 @@
+{
+  "id": "windows.lighting",
+  "displayName": "Windows: Dynamische Beleuchtung / Dynamic Lighting",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Microsoft\\Lighting",
+      "values": [ "AmbientLightingEnabled", "ControlledByForegroundApp", "UseSystemAccentColor", "Brightness", "EffectType", "EffectMode", "Speed", "Color", "Color2" ]
+    }
+  ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Dynamische Beleuchtung: Ein/Aus, Steuerung durch Vordergrund-App, Helligkeit, Effekt, Geschwindigkeit und Farben (ARGB als DWORD). Die Unterschlüssel Devices und Providers beschreiben die angeschlossenen Geräte dieses Rechners und werden bewusst nicht übernommen. Quelle: Registry eines Referenzsystems."
+}

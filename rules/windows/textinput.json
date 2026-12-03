@@ -1,0 +1,10 @@
+{
+  "id": "windows.textinput",
+  "displayName": "Windows: Texteingabe / Text input",
+  "registry": [
+    { "key": "HKCU\\Software\\Microsoft\\TabletTip\\1.7", "recurse": false },
+    { "key": "HKCU\\Software\\Microsoft\\Input\\Settings", "recurse": false }
+  ],
+  "origin": "Catalog",
+  "notes": "Seiten Einstellungen > Personalisierung > Texteingabe und Zeit und Sprache > Eingabe: Bildschirmtastatur (Größe, Design, Tastentöne, Autokorrektur), Spracheingabe, Emoji-Schaltfläche. Windows legt die Werte erst an, wenn eine Einstellung geändert wurde; übernommen werden alle Werte beider Schlüssel ohne Unterschlüssel (die Unterschlüssel von Input\\Settings sind sprachabhängig). Schlüssel laut Microsoft-Doku 'Windows 11 settings' (Typing)."
+}

@@ -23,7 +23,9 @@ public static class LiveSettings
                 "cursor" => ApplyCursor(),
                 "theme" => Broadcast("ImmersiveColorSet"),
                 "explorer" => Broadcast(null) && Broadcast("TraySettings"),
-                "taskbar" => Broadcast("TraySettings"),
+                "taskbar" => ApplyTaskbarAutoHide() | Broadcast("TraySettings"),
+                "wallpaper" => ApplyWallpaper(),
+                "fonts" => ApplyFonts(),
                 _ => false,
             };
             if (ok) applied.Add(hint);
@@ -85,6 +87,70 @@ public static class LiveSettings
         // Zeigerbilder und CursorBaseSize neu aus HKCU\Control Panel\Cursors laden.
         // Touch-Anzeige (ContactVisualization) wirkt erst nach der Anmeldung.
         NativeMethods.SystemParametersInfo(NativeMethods.SPI_SETCURSORS, 0, IntPtr.Zero, Flags);
+        return true;
+    }
+
+    /// <summary>
+    /// Setzt den Hintergrund aus HKCU\Control Panel\Desktop\Wallpaper. Fehlt das Bild (lag beim Quellbenutzer
+    /// außerhalb der erfassten Pfade), wird die mitgenommene Kopie TranscodedWallpaper verwendet.
+    /// </summary>
+    private static bool ApplyWallpaper()
+    {
+        using var desktop = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
+        if (desktop is null) return false;
+
+        using (var colors = Registry.CurrentUser.OpenSubKey(@"Control Panel\Colors"))
+        {
+            var rgb = (colors?.GetValue("Background") as string)?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (rgb is { Length: 3 } && rgb.All(p => byte.TryParse(p, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+            {
+                var color = byte.Parse(rgb[0], CultureInfo.InvariantCulture)
+                    | byte.Parse(rgb[1], CultureInfo.InvariantCulture) << 8
+                    | byte.Parse(rgb[2], CultureInfo.InvariantCulture) << 16;
+                NativeMethods.SetSysColors(1, [NativeMethods.COLOR_DESKTOP], [color]);
+            }
+        }
+
+        var wallpaper = Environment.ExpandEnvironmentVariables(desktop.GetValue("Wallpaper") as string ?? string.Empty);
+        if (wallpaper.Length > 0 && !File.Exists(wallpaper))
+        {
+            var themes = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft", "Windows", "Themes");
+            var transcoded = Path.Combine(themes, "TranscodedWallpaper");
+            if (!File.Exists(transcoded)) return false;
+            wallpaper = Path.Combine(themes, "ProfileKit-Hintergrund.jpg");
+            File.Copy(transcoded, wallpaper, overwrite: true);
+        }
+        // Leerer Pfad = kein Bild, nur Volltonfarbe. WallpaperStyle/TileWallpaper liest Windows dabei aus der Registry.
+        return NativeMethods.SystemParametersInfo(NativeMethods.SPI_SETDESKWALLPAPER, 0, wallpaper, Flags);
+    }
+
+    /// <summary>Lädt die für den Benutzer angemeldeten Schriften in die laufende Sitzung.</summary>
+    private static bool ApplyFonts()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\Fonts");
+        if (key is null) return false;
+        foreach (var name in key.GetValueNames())
+        {
+            if (key.GetValue(name) is string path && Path.IsPathRooted(path) && File.Exists(path))
+                NativeMethods.AddFontResourceEx(path, 0, IntPtr.Zero);
+        }
+        NativeMethods.SendMessageTimeout(NativeMethods.HWND_BROADCAST, NativeMethods.WM_FONTCHANGE, UIntPtr.Zero, null,
+            NativeMethods.SMTO_ABORTIFHUNG, 3000, out _);
+        return true;
+    }
+
+    /// <summary>„Taskleiste automatisch ausblenden“ aus StuckRects3 (Byte 8, Bit 0) an Explorer übergeben.</summary>
+    private static bool ApplyTaskbarAutoHide()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3");
+        if (key?.GetValue("Settings") is not byte[] { Length: > 8 } settings) return false;
+        var data = new NativeMethods.APPBARDATA
+        {
+            cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.APPBARDATA>(),
+            hWnd = NativeMethods.FindWindow("Shell_TrayWnd", null),
+            lParam = new IntPtr((settings[8] & 0x01) != 0 ? NativeMethods.ABS_AUTOHIDE : NativeMethods.ABS_ALWAYSONTOP),
+        };
+        NativeMethods.SHAppBarMessage(NativeMethods.ABM_SETSTATE, ref data);
         return true;
     }
 

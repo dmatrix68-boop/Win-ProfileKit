@@ -1,0 +1,17 @@
+{
+  "id": "windows.start",
+  "displayName": "Windows: Start",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "values": [ "Start_Layout", "Start_IrisRecommendations", "Start_TrackDocs", "Start_TrackProgs", "Start_AccountNotifications", "Start_RecoPersonalizedSites" ]
+    },
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+      "values": [ "VisiblePlaces", "ShowRecentList", "ShowFrequentList", "ShowAllPinsList", "AllAppsViewMode" ]
+    }
+  ],
+  "postApply": [ "explorer" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Start. Laut Microsoft-Doku 'Windows 11 settings': Start_Layout 0 Standard, 1 mehr Pins, 2 mehr Empfehlungen; Start_IrisRecommendations = Empfehlungen; Start_TrackDocs = empfohlene/zuletzt verwendete Dateien und Sprunglisten; ShowAllPinsList = alle Pins anzeigen; ShowRecentList = zuletzt hinzugefügte Apps; VisiblePlaces = Ordner neben dem Ein/Aus-Knopf (Liste von GUIDs). Ohne Microsoft-Beleg, aus der Registry eines Referenzsystems: Start_TrackProgs (häufig verwendete Apps), Start_AccountNotifications, Start_RecoPersonalizedSites, ShowFrequentList, AllAppsViewMode. Angeheftete Apps (Start\\Config) sind laut SPEC ausgeschlossen. Manche Werte greifen erst nach der nächsten Anmeldung."
+}

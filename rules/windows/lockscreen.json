@@ -1,0 +1,12 @@
+{
+  "id": "windows.lockscreen",
+  "displayName": "Windows: Sperrbildschirm / Lock screen",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "values": [ "RotatingLockScreenEnabled", "RotatingLockScreenOverlayEnabled", "SubscribedContent-338387Enabled" ]
+    }
+  ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Personalisierung > Sperrbildschirm. RotatingLockScreenEnabled 1 = Windows-Blickpunkt; RotatingLockScreenOverlayEnabled und SubscribedContent-338387Enabled = Infos, Tipps und Tricks auf dem Sperrbildschirm. Ein eigenes Sperrbild liegt in einem geschützten Systemordner unter %PROGRAMDATA%\\Microsoft\\Windows\\SystemData und lässt sich nicht übernehmen; die Diashow speichert Ordner als binäre ID-Liste mit absolutem Pfad. Microsoft dokumentiert für den Sperrbildschirm keine Registry-Werte (nur Windows.Data.LockScreenSettings); Quelle der Wertnamen: Registry eines Referenzsystems und gängige Anleitungen (elevenforum.com)."
+}
