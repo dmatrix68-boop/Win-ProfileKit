@@ -1,0 +1,40 @@
+# Geprüfte und abgelehnte KI-Vorschläge.
+# Der Stapelmodus von 'profilekit ai discover' schlägt sie nicht erneut vor und zeigt den Grund im Plan.
+# Eine winget-ID oder ein Programmname je Zeile, '*' als Platzhalter; der Kommentar hinter dem
+# Eintrag ist die Begründung ("Programm: Grund"). Einzeln lassen sie sich weiter mit
+# 'profilekit ai discover --app <Programm>' untersuchen.
+# Pakete ganz ohne Einstellungen (Laufzeitumgebungen, Treiber) stehen in no-settings.list.
+
+# Konto- oder Sync-Zustand – nach der Anmeldung neu einrichten
+Amazon.SendToKindle                        # Amazon Send to Kindle: nur die Geräteliste des Kontos, wird nach der Anmeldung neu geladen
+Google.GoogleDrive                         # Google Drive: Sync-Zustand des Kontos (>250 MB)
+Microsoft.OneDrive                         # OneDrive: Sync-Zustand des Kontos
+Microsoft.365Copilot                       # Microsoft 365 Copilot: Browserprofil (>1 GB) mit Konto- und Sitzungsdaten
+Microsoft.Edge.Beta                        # Edge Beta: Browserprofil, Secure Preferences an den Rechner gebunden – Edge-Synchronisierung nutzen
+Valve.Steam                                # Steam: loginusers.vdf/config.vdf enthalten Anmeldedaten, Einstellungen kommen über Steam Cloud
+
+# Zugangsdaten, die sich nicht sicher entfernen lassen
+TechSmith.Snagit.*                         # Snagit: Registry enthält Upload-Kennwort und Produktschlüssel, nicht wertweise bereinigbar; 311 MB inkl. Bibliothek
+Ubisoft.Connect                            # Ubisoft Connect: settings.yaml enthält Anmeldefelder, YAML lässt sich nicht bereinigen
+NexusMods.Vortex                           # Vortex: state.v2 (LevelDB) enthält den Nexus-API-Schlüssel
+OpenJS.NodeJS                              # Node.js: .npmrc-Tokens (//host/:_authToken) per INI-Redact nicht sicher entfernbar; %APPDATA%\npm sind installierte Pakete
+WireGuard.WireGuard                        # WireGuard: Tunnelkonfiguration mit privatem Schlüssel (DPAPI, LocalSystem), darf nicht ins Profil
+
+# rechner- oder hardwaregebunden
+Intel.IntelExtremeTuningUtility            # Intel XTU: Tuning-Profile (Spannung/Takt) sind hardwarespezifisch, Übertragung riskant
+LuculentSystems.BluetoothTweaker           # Bluetooth Tweaker: Einstellungen je Bluetooth-Gerät in HKLM plus rechnergebundene Lizenzdaten
+Microsoft.VisualStudio.*.BuildTools        # Visual Studio Build Tools: keine Benutzereinstellungen, Instanz-ID rechnerspezifisch
+Microsoft.VisualStudio.Community.Insiders  # Visual Studio Insiders: Ordner/Schlüssel enthalten die rechnerspezifische Instanz-ID (18.0_xxxxxxxx)
+Microsoft.WindowsAdminCenter               # Windows Admin Center: Server-Konfiguration mit Rechnername/Zertifikat
+Microsoft.WSL                              # WSL: Lxss registriert die Distributionen (Pfad zur VHDX), Kopieren würde WSL beschädigen
+Python.Python.3.*                          # Python: PythonCore-Registrierung (Installationspfad), Kopieren würde falsche Pfade eintragen
+Ventoy.Ventoy                              # Ventoy: Plugin-Konfiguration gehört auf den USB-Stick, Pfad enthält die Paketversion
+
+# keine nennenswerten Einstellungen
+Futuremark.FuturemarkSystemInfo            # Futuremark SystemInfo: Herstellerschlüssel enthält nur einen 3DMark-Lizenzwert
+Gyan.FFmpeg                                # FFmpeg: Kommandozeile ohne Einstellungen, Pfad enthält die Paketversion
+Intel.IntelDriverAndSupportAssistant       # Intel Driver & Support Assistant: nur Zustandswerte (installiert, letzte Benachrichtigung)
+Microsoft.WindowsApp                       # Windows App: Vorschläge beschrieben andere Programme (winapp-CLI, App Runtime), nur Erststart-Marker
+SSHFS-Win.SSHFS-Win                        # SSHFS-Win: nur Cygwin-Standarddateien und Installationspfad
+Unigine.SuperpositionBenchmark             # Unigine Superposition: nur Zustand des Dateidialogs
+Unigine.ValleyBenchmark                    # Unigine Valley: nur Zustand des Dateidialogs

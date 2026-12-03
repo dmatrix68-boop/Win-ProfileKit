@@ -335,7 +335,9 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   verdrahtet; OpenRouter-Modelle werden auf Tool-Unterstützung gefiltert.
 * Stapelmodus: `ai discover --from-oemproj <Datei> | --from-winget <Datei> | --installed` untersucht
   nacheinander alle Pakete ohne Regel und ohne offenen Vorschlag. Übersprungen werden außerdem
-  Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps) und Modul-ID-Konflikte.
+  Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps), Pakete aus `rules/rejected.list`
+  (geprüfte und abgelehnte KI-Vorschläge, Begründung als Kommentar je Zeile; der Plan zeigt sie mit Grund)
+  und Modul-ID-Konflikte. Ein abgelehntes Programm lässt sich einzeln weiter mit `ai discover --app` untersuchen.
   Aus der OEM-Projektdatei werden nur `apps.items` gelesen; winget-IDs nur für Manager/Quelle winget.
   `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge,
   `--only <id,…>` beschränkt den Lauf auf die genannten Module (Muster erlaubt).

@@ -52,6 +52,23 @@ public static class PackageSources
             .Where(l => l.Length > 0)
             .ToList();
 
+    /// <summary>
+    /// Liste geprüfter und abgelehnter Pakete (<c>rules/rejected.list</c>): Format wie <see cref="ParseSkipList"/>,
+    /// der Kommentar hinter dem Eintrag ist die Begründung.
+    /// </summary>
+    public static IReadOnlyList<RejectedEntry> ParseRejectList(string text) =>
+        text.Split('\n')
+            .Select(l => l.Trim())
+            .Select(l =>
+            {
+                var hash = l.IndexOf('#');
+                var pattern = (hash >= 0 ? l[..hash] : l).Trim();
+                var reason = hash >= 0 ? l[(hash + 1)..].Trim() : "";
+                return new RejectedEntry(pattern, reason.Length > 0 ? reason : null);
+            })
+            .Where(e => e.Pattern.Length > 0)
+            .ToList();
+
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(v.GetString()) ? v.GetString() : null;
 }
@@ -68,7 +85,12 @@ public enum BatchDecision
     NoSettings,
     /// <summary>Die Modul-ID ist schon an ein anderes Programm vergeben.</summary>
     IdConflict,
+    /// <summary>Ein früherer Vorschlag wurde geprüft und abgelehnt (<c>rules/rejected.list</c>).</summary>
+    Rejected,
 }
+
+/// <summary>Eintrag aus <c>rules/rejected.list</c>: winget-ID oder Programmname (Platzhalter erlaubt) und Begründung.</summary>
+public sealed record RejectedEntry(string Pattern, string? Reason);
 
 public sealed record BatchItem(SourcePackage Package, string ModuleId, BatchDecision Decision, string? Detail = null);
 
@@ -76,9 +98,11 @@ public sealed record BatchItem(SourcePackage Package, string ModuleId, BatchDeci
 public static class BatchPlanner
 {
     public static IReadOnlyList<BatchItem> Plan(IEnumerable<SourcePackage> packages, RuleCatalog catalog,
-        IReadOnlyCollection<string> openProposalIds, IReadOnlyList<string> skipList, bool retryProposals = false)
+        IReadOnlyCollection<string> openProposalIds, IReadOnlyList<string> skipList, bool retryProposals = false,
+        IReadOnlyList<RejectedEntry>? rejectedList = null)
     {
         var skip = skipList.Select(p => new Paths.Glob(p)).ToList();
+        var rejected = (rejectedList ?? Array.Empty<RejectedEntry>()).Select(e => (Glob: new Paths.Glob(e.Pattern), e.Reason)).ToList();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var plan = new List<BatchItem>();
 
@@ -92,6 +116,8 @@ public static class BatchPlanner
 
             if (byWinget is not null) { plan.Add(new(pkg, id, BatchDecision.HasRule, byWinget.DisplayName)); continue; }
             if (skip.Any(g => (pkg.WingetId is not null && g.IsMatch(pkg.WingetId)) || g.IsMatch(pkg.Name))) { plan.Add(new(pkg, id, BatchDecision.NoSettings)); continue; }
+            var reject = rejected.FirstOrDefault(r => (pkg.WingetId is not null && r.Glob.IsMatch(pkg.WingetId)) || r.Glob.IsMatch(pkg.Name));
+            if (reject.Glob is not null) { plan.Add(new(pkg, id, BatchDecision.Rejected, reject.Reason)); continue; }
 
             var byId = catalog.Find(id);
             if (byId is not null)

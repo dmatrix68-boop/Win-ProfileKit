@@ -1,0 +1,22 @@
+{
+  "id": "wesmar.wsa-next",
+  "displayName": "WSA-Next",
+  "wingetId": "wesmar.WSA-Next",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\KVC\\WSA-Next",
+      "values": [
+        "Source",
+        "Bluetooth",
+        "LogVisible",
+        "WindowRect"
+      ],
+      "recurse": false
+    }
+  ],
+  "processes": [
+    "WSA-Next"
+  ],
+  "origin": "Catalog",
+  "notes": "Einstellungen des WSA-Next-Starters in HKCU\\Software\\KVC\\WSA-Next: Update-Quelle (Source), Bluetooth, Protokollfenster (LogVisible) und Fensterposition. Nicht übernommen: GooglePlayRegistered (Geräte-ID der Google-Play-Registrierung), Update- und Hinweis-Zustand (UpdateChecked, ReleaseState, FileTypesNotified) sowie %LOCALAPPDATA%\\WSA-Next (nur bluetooth.log). Die Android-Daten liegen in der VHDX des Subsystems und gehören nicht ins Profil. Quelle: KI-Vorschlag (Ollama/qwen3), Registry auf einem echten System nachgeprüft."
+}

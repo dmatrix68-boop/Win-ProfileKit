@@ -17,7 +17,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 ## Features
 
 * **Rule catalog** (`rules/`): which files and registry keys belong to each program – currently
-  101 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
+  102 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) and Windows modules for mouse, mouse
   pointer and touch, colors, background, themes, lock screen, Start, taskbar, fonts, text input,
@@ -47,7 +47,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   `mcp install` the same tools are available in Claude Desktop. The AI can only read and never
   sees credentials or license files; its results are proposals you accept or discard. **Batch
   mode** for every program without a rule (from an OEM project, a winget export or the installed
-  programs) with selection from the dry run. **Metrics**: tokens/s per step and statistics at the
+  programs) with selection from the dry run; programs already reviewed and rejected
+  ([rules/rejected.list](rules/rejected.list)) are not proposed again. **Metrics**: tokens/s per step and statistics at the
   end (tokens, speed, duration, cost).
 
 ## GUI
