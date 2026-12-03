@@ -1,0 +1,16 @@
+{
+  "id": "windows.cursor",
+  "displayName": "Windows: Mauszeiger und Toucheingabe / Mouse pointer and touch",
+  "files": [
+    { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Cursors" }
+  ],
+  "registry": [
+    { "key": "HKCU\\Control Panel\\Cursors" },
+    { "key": "HKCU\\Software\\Microsoft\\Accessibility", "values": [ "CursorType", "CursorColor", "CursorSize" ] },
+    { "key": "HKCU\\Control Panel\\Mouse", "values": [ "MouseTrails" ] },
+    { "key": "HKCU\\Control Panel\\Desktop", "values": [ "UserPreferencesMask" ], "bits": [ 13, 14 ] }
+  ],
+  "postApply": [ "cursor" ],
+  "origin": "Catalog",
+  "notes": "Seite Einstellungen > Barrierefreiheit > Mauszeiger und Toucheingabe. Control Panel\\Cursors: Zeigerbilder je Rolle (Arrow, Hand …), Standardwert = Schemaname, 'Scheme Source', CursorBaseSize = Größe in Pixeln, Unterschlüssel Schemes = eigene Schemata, ContactVisualization (0 aus, 1 an, 2 dunkler und größer) und GestureVisualization = Touch-Anzeige. Accessibility: CursorType (Zeigerart weiß/schwarz/invertiert/farbig), CursorColor (Farbe als BGR) und CursorSize (Stufe 1–15) für die Anzeige in den Einstellungen. Farbige und vergrößerte Zeiger erzeugt Windows als *_eoa.cur in %LOCALAPPDATA%\\Microsoft\\Windows\\Cursors. MouseTrails 0 = aus, sonst Länge der Mauszeigerpfade. UserPreferencesMask: nur Bit 13 (Zeigerschatten, SPI_SETCURSORSHADOW) und Bit 14 (Mausanzeige mit Strg, SPI_SETMOUSESONAR); Bitnummer = (SPI_GET… − 0x1000) / 2 laut SystemParametersInfo-Dokumentation. Eigene Zeigerschemata außerhalb des Benutzerprofils (z. B. C:\\Windows\\Cursors\\<Schema>) sind nicht enthalten. Live-Aktivierung über SystemParametersInfo (SPI_SETCURSORS u. a.)."
+}

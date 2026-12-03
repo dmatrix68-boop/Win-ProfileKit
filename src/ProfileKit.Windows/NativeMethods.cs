@@ -98,6 +98,13 @@ internal static class NativeMethods
     public const uint SPI_SETDOUBLECLICKTIME = 0x0020;
     public const uint SPI_SETMOUSESPEED = 0x0071;
     public const uint SPI_SETMOUSE = 0x0004;
+    public const uint SPI_SETMOUSEBUTTONSWAP = 0x0021;
+    public const uint SPI_SETCURSORS = 0x0057;
+    public const uint SPI_SETMOUSETRAILS = 0x005D;
+    public const uint SPI_SETWHEELSCROLLLINES = 0x0069;
+    public const uint SPI_SETWHEELSCROLLCHARS = 0x006D;
+    public const uint SPI_SETCURSORSHADOW = 0x101B;
+    public const uint SPI_SETMOUSESONAR = 0x101D;
     public const uint SPIF_UPDATEINIFILE = 0x01;
     public const uint SPIF_SENDCHANGE = 0x02;
 
