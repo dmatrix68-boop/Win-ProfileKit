@@ -13,9 +13,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: ./tools/smoke-test.ps1 -Exe ./artifacts/profilekit/profilekit.exe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: profilekit-win-x64
           path: artifacts/profilekit
@@ -44,9 +44,9 @@ jobs:
     # Eigener Job: Die WinUI-Oberfläche baut nur unter Windows und blockiert so nicht die CLI.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -81,7 +81,7 @@ jobs:
         shell: pwsh
         run: ./tools/gui-startup-test.ps1 -Exe ./artifacts/profilekit-gui/profilekit-gui.exe -Arguments '--page tools' -Seconds 15
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: profilekit-gui-win-x64
           path: artifacts/profilekit-gui
