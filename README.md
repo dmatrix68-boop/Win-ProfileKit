@@ -19,7 +19,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) and Windows modules for mouse, mouse
   pointer and touch, colors, background, themes, lock screen, Start, taskbar, fonts, text input,
-  Dynamic Lighting, device usage, context menu, clipboard history and Explorer. Open and deliberately rejected programs:
+  Dynamic Lighting, device usage, context menu, privacy, keyboard, gaming, clipboard history and Explorer. Open and deliberately rejected programs:
   [rules/KANDIDATEN.md](rules/KANDIDATEN.md).
 * **Sources**: this PC (current or another user), the **VHDX** of a shut-down Hyper-V VM or
   **another computer on the network** (`\\PC\C$`, user signed out there).

@@ -8,10 +8,11 @@
     },
     {
       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
-      "values": [ "VisiblePlaces", "ShowRecentList", "ShowFrequentList", "ShowAllPinsList", "AllAppsViewMode" ]
-    }
+      "values": [ "VisiblePlaces", "ShowRecentList", "ShowFrequentList", "ShowAllPinsList", "AllAppsViewMode", "RightCompanionToggledOpen" ]
+    },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe", "values": [ "IsEnabled" ] }
   ],
   "postApply": [ "explorer" ],
   "origin": "Catalog",
-  "notes": "Seite Einstellungen > Personalisierung > Start. Laut Microsoft-Doku 'Windows 11 settings': Start_Layout 0 Standard, 1 mehr Pins, 2 mehr Empfehlungen; Start_IrisRecommendations = Empfehlungen; Start_TrackDocs = empfohlene/zuletzt verwendete Dateien und Sprunglisten; ShowAllPinsList = alle Pins anzeigen; ShowRecentList = zuletzt hinzugefügte Apps; VisiblePlaces = Ordner neben dem Ein/Aus-Knopf (Liste von GUIDs). Ohne Microsoft-Beleg, aus der Registry eines Referenzsystems: Start_TrackProgs (häufig verwendete Apps), Start_AccountNotifications, Start_RecoPersonalizedSites, ShowFrequentList, AllAppsViewMode. Angeheftete Apps (Start\\Config) sind laut SPEC ausgeschlossen. Manche Werte greifen erst nach der nächsten Anmeldung."
+  "notes": "Seite Einstellungen > Personalisierung > Start. Laut Microsoft-Doku 'Windows 11 settings': Start_Layout 0 Standard, 1 mehr Pins, 2 mehr Empfehlungen; Start_IrisRecommendations = Empfehlungen; Start_TrackDocs = empfohlene/zuletzt verwendete Dateien und Sprunglisten; ShowAllPinsList = alle Pins anzeigen; ShowRecentList = zuletzt hinzugefügte Apps; VisiblePlaces = Ordner neben dem Ein/Aus-Knopf (Liste von GUIDs). Ohne Microsoft-Beleg, aus der Registry eines Referenzsystems: Start_TrackProgs (häufig verwendete Apps), Start_AccountNotifications, Start_RecoPersonalizedSites, ShowFrequentList, AllAppsViewMode. Smartphone-Bereich im Startmenü (Tweak-Katalog des OEM-Generators, dmatrix68-boop/OEM-script-gen): Companions\\Microsoft.YourPhone_8wekyb3d8bbwe\\IsEnabled 0 = ausgeblendet, RightCompanionToggledOpen = Bereich aufgeklappt. Angeheftete Apps (Start\\Config) sind laut SPEC ausgeschlossen. Manche Werte greifen erst nach der nächsten Anmeldung."
 }

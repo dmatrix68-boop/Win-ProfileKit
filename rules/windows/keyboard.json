@@ -1,0 +1,12 @@
+{
+  "id": "windows.keyboard",
+  "displayName": "Windows: Tastatur / Keyboard",
+  "registry": [
+    { "key": "HKCU\\Control Panel\\Keyboard", "values": [ "InitialKeyboardIndicators", "KeyboardDelay", "KeyboardSpeed", "PrintScreenKeyForSnippingEnabled" ] },
+    { "key": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "values": [ "Flags" ] },
+    { "key": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "values": [ "Flags" ] },
+    { "key": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "values": [ "Flags", "AutoRepeatDelay", "AutoRepeatRate", "BounceTime", "DelayBeforeAcceptance" ] }
+  ],
+  "origin": "Catalog",
+  "notes": "InitialKeyboardIndicators 2 = NumLock beim Anmelden ein; KeyboardDelay/KeyboardSpeed = Verzögerung und Wiederholrate (Systemsteuerung > Tastatur); PrintScreenKeyForSnippingEnabled = Druck-Taste öffnet das Ausschneidetool. Einstellungen > Barrierefreiheit > Tastatur: StickyKeys\\Flags = Einrastfunktion samt Tastenkombination (506 = per fünfmal Umschalt nicht auslösbar), ToggleKeys\\Flags = Statustasten-Ton, Keyboard Response = Anschlagverzögerung. Die Flags sind Bitmasken von SystemParametersInfo (STICKYKEYS, TOGGLEKEYS, FILTERKEYS). Quelle: Tweak-Katalog des OEM-Generators (dmatrix68-boop/OEM-script-gen, js/catalog.js) und Microsoft-Doku zu STICKYKEYS/FILTERKEYS. Greift nach der nächsten Anmeldung."
+}

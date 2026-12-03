@@ -4,10 +4,14 @@
   "registry": [
     {
       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "values": [ "HideFileExt", "Hidden", "ShowSuperHidden", "LaunchTo", "NavPaneExpandToCurrentFolder", "NavPaneShowAllFolders", "SeparateProcess", "ShowCompColor" ]
-    }
+      "values": [ "HideFileExt", "Hidden", "ShowSuperHidden", "LaunchTo", "NavPaneExpandToCurrentFolder", "NavPaneShowAllFolders", "SeparateProcess", "ShowCompColor", "ShowSyncProviderNotifications" ]
+    },
+    { "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState", "values": [ "FullPath" ] },
+    { "key": "HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "values": [ "System.IsPinnedToNameSpaceTree" ] },
+    { "key": "HKCU\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "values": [ "System.IsPinnedToNameSpaceTree" ] },
+    { "key": "HKCU\\Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}", "values": [ "System.IsPinnedToNameSpaceTree" ] }
   ],
   "postApply": [ "explorer" ],
   "origin": "Catalog",
-  "notes": "HideFileExt 0 = Dateiendungen anzeigen; Hidden 1 = versteckte Dateien anzeigen; LaunchTo 1 = 'Dieser PC'. Manche Werte greifen erst nach Neustart des Explorers oder erneuter Anmeldung."
+  "notes": "HideFileExt 0 = Dateiendungen anzeigen; Hidden 1 = versteckte Dateien anzeigen; LaunchTo 1 = 'Dieser PC'; ShowSyncProviderNotifications 0 = keine Hinweise von Synchronisierungsanbietern (OneDrive-Werbung). CabinetState\\FullPath 1 = vollständiger Pfad in der Titelleiste. System.IsPinnedToNameSpaceTree 0 blendet im Navigationsbereich aus: {e88865ea…} = Katalog, {f874310e…} = Start, {018D5C66…} = OneDrive. Quelle: Tweak-Katalog des OEM-Generators (dmatrix68-boop/OEM-script-gen, js/catalog.js, dort aus builtbybel/FluentCleaner) und Registry eines Referenzsystems. Manche Werte greifen erst nach Neustart des Explorers oder erneuter Anmeldung."
 }

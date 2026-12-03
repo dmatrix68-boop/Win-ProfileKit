@@ -166,14 +166,17 @@ Als eigene Module im Katalog (`rules/windows/`), z. B.:
 | `windows.lighting` | Dynamische Beleuchtung (ohne gerätebezogene Daten) |
 | `windows.lockscreen` | Windows-Blickpunkt, Tipps auf dem Sperrbildschirm |
 | `windows.textinput` | Bildschirmtastatur, Spracheingabe |
-| `windows.start` | Layout, Empfehlungen, zuletzt verwendet, Ordner neben Ein/Aus |
+| `windows.start` | Layout, Empfehlungen, zuletzt verwendet, Ordner neben Ein/Aus, Smartphone-Bereich |
 | `windows.fonts` | Für den Benutzer installierte Schriftarten |
 | `windows.deviceusage` | Geräteverwendung (Spiele, Familie, Kreativität …) |
-| `windows.contextmenu` | Kontextmenü: App-Erweiterungen ein/aus, Untermenü für weitere Erweiterungen |
+| `windows.contextmenu` | Kontextmenü: Dateiaktionen, App-Erweiterungen ein/aus, Untermenü, klassisches Kontextmenü |
+| `windows.privacy` | Datenschutz: Werbe-ID, Sprachliste für Websites, vorgeschlagene Inhalte, Tipps, Willkommensseite, Online-Spracherkennung, Websuche im Start |
+| `windows.keyboard` | NumLock beim Anmelden, Verzögerung/Wiederholrate, Druck-Taste, Einrastfunktion, Statustasten, Anschlagverzögerung |
+| `windows.gaming` | Spieleaufzeichnung und Aufnahmeeinstellungen, Game Bar, Spielmodus |
 | `windows.mouse` | Zeigergeschwindigkeit, Beschleunigung, Doppelklick, primäre Taste, Mausrad (Zeilen, inaktive Fenster, Richtung) |
 | `windows.cursor` | Zeigerart, -farbe und -größe, Zeigerbilder/Schemata, Mausanzeige mit Strg, Zeigerpfade, Zeigerschatten, Touch-Anzeige |
 | `windows.clipboard` | Zwischenablageverlauf (Win+V) |
-| `windows.explorer` | Dateiendungen, versteckte Dateien, Startordner |
+| `windows.explorer` | Dateiendungen, versteckte Dateien, Startordner, voller Pfad in der Titelleiste, Katalog/Start/OneDrive im Navigationsbereich, OneDrive-Hinweise |
 | `windows.taskbar` | Ausrichtung, Suche, Widgets, Gruppieren, mehrere Bildschirme, Badges, Uhr mit Sekunden, „Task beenden“, automatisch ausblenden |
 
 Startmenü-Layout und Taskleisten-Pins (Binärblobs) sind ausdrücklich **nicht** in
