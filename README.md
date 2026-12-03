@@ -12,6 +12,8 @@ for the OEM script run ([OEM-script-gen](https://github.com/dmatrix68-boop/OEM-s
 Windows 11 x64 · GUI (WinUI 3) and command line · English/German ·
 Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 
+<p align="center"><img src="docs/screenshots/en/capture.png" width="800" alt="Win-ProfileKit: capture a profile"></p>
+
 ## Features
 
 * **Rule catalog** (`rules/`): which files and registry keys belong to each program – currently
@@ -64,6 +66,17 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"), running metrics in the status line. Without administrator rights the GUI offers to
 restart as administrator. Window position and size are remembered.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/en/overview.png"><img src="docs/screenshots/en/overview.png" alt="Overview"></a><br><sub>Overview</sub></td>
+    <td width="50%"><a href="docs/screenshots/en/apply.png"><img src="docs/screenshots/en/apply.png" alt="Apply a profile"></a><br><sub>Apply a profile</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/en/learn.png"><img src="docs/screenshots/en/learn.png" alt="Learning mode"></a><br><sub>Learning mode</sub></td>
+    <td width="50%"><a href="docs/screenshots/en/ai.png"><img src="docs/screenshots/en/ai.png" alt="AI discovery"></a><br><sub>AI discovery</sub></td>
+  </tr>
+</table>
 
 ## Download
 
@@ -209,7 +222,8 @@ builds on `windows-latest` and runs the unit tests, an integration test (`tools/
 create users, offline hive, Default profile, VHDX, network source) and GUI startup tests. A tag
 `v*` starts `release.yml`, which builds, tests and publishes the release packages as a GitHub
 release. The program icon is an SVG in `assets/icon/`; `node tools/make-icon.js` builds the `.ico`
-from it.
+from it. `tools/readme-screenshots.ps1` (run as administrator) takes the screenshots in
+`docs/screenshots/` and replaces user and computer names with sample names.
 
 ## Limitations
 

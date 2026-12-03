@@ -13,6 +13,8 @@ OEM-Skriptlauf ([OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-ge
 Windows 11 x64 · Oberfläche (WinUI 3) und Kommandozeile · Deutsch/Englisch ·
 Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
 
+<p align="center"><img src="docs/screenshots/de/capture.png" width="800" alt="Win-ProfileKit: Profil erfassen"></p>
+
 ## Funktionen
 
 * **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
@@ -70,6 +72,17 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
 „Kopieren“), laufende Kennzahlen in der Statuszeile. Ohne Administratorrechte bietet die
 Oberfläche einen Neustart als Administrator an. Fensterposition und -größe bleiben erhalten.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/de/overview.png"><img src="docs/screenshots/de/overview.png" alt="Übersicht"></a><br><sub>Übersicht</sub></td>
+    <td width="50%"><a href="docs/screenshots/de/apply.png"><img src="docs/screenshots/de/apply.png" alt="Profil anwenden"></a><br><sub>Profil anwenden</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/de/learn.png"><img src="docs/screenshots/de/learn.png" alt="Lernmodus"></a><br><sub>Lernmodus</sub></td>
+    <td width="50%"><a href="docs/screenshots/de/ai.png"><img src="docs/screenshots/de/ai.png" alt="KI-Suche"></a><br><sub>KI-Suche</sub></td>
+  </tr>
+</table>
 
 ## Download
 
@@ -216,7 +229,8 @@ CI baut auf `windows-latest`, führt die Unit-Tests, einen Integrationstest (`to
 Benutzer anlegen, Offline-Hive, Default-Profil, VHDX, Netzwerkquelle) und Starttests der Oberfläche
 aus. Ein Tag `v*` startet `release.yml`, das die Release-Pakete baut, testet und als GitHub-Release
 veröffentlicht. Das Programmsymbol liegt als SVG in `assets/icon/`; `node tools/make-icon.js`
-erzeugt daraus die `.ico`.
+erzeugt daraus die `.ico`. `tools/readme-screenshots.ps1` (als Administrator ausführen) nimmt die
+Screenshots in `docs/screenshots/` auf und ersetzt Benutzer- und Rechnernamen durch Beispielnamen.
 
 ## Grenzen
 
