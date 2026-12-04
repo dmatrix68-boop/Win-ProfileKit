@@ -186,9 +186,7 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
         var plan = BatchPlanner.Plan(packages, loadCatalog(), Proposals.List().Select(p => p.Rule.Id).ToList(), skip, args.Has("retry"), rejected);
 
-        Console.WriteLine(T("batch-plan", packages.Count));
-        foreach (var item in plan)
-            Console.WriteLine($"  {DecisionLabel(item.Decision),-22} {item.ModuleId,-24} {item.Package.WingetId ?? item.Package.Name}{(item.Detail is null ? "" : $"  ({item.Detail})")}");
+        foreach (var line in BatchPlanner.Describe(plan, packages.Count)) Console.WriteLine(line);
 
         var todo = plan.Where(i => i.Decision == BatchDecision.Discover).ToList();
         // --only: Auswahl aus dem Trockenlauf (Modul-IDs oder Muster, durch Komma getrennt)
@@ -318,16 +316,6 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         LastStats = stats;
         return Proposals.List().Where(p => p.CreatedUtc >= started).ToList();
     }
-
-    private static string DecisionLabel(BatchDecision d) => d switch
-    {
-        BatchDecision.Discover => T("batch-discover"),
-        BatchDecision.HasRule => T("batch-hasrule"),
-        BatchDecision.HasProposal => T("batch-hasproposal"),
-        BatchDecision.NoSettings => T("batch-nosettings"),
-        BatchDecision.Rejected => T("batch-rejected"),
-        _ => T("batch-conflict"),
-    };
 
     public int ProposalsList()
     {

@@ -101,4 +101,21 @@ public class BatchDiscoveryTests
         Assert.Equal(["VideoLAN.VLC", "New.Tool"], packages.Select(p => p.WingetId));
         Assert.Throws<InvalidDataException>(() => PackageSources.FromOemProject("""{ "apps": {} }"""));
     }
+
+    [Fact]
+    public void Describes_plan_with_header_and_one_line_per_package()
+    {
+        var packages = PackageSources.FromOemProject(OemProject);
+        var plan = BatchPlanner.Plan(packages, Catalog, ["contosoburner"], Skip);
+
+        var lines = BatchPlanner.Describe(plan, packages.Count).ToList();
+
+        Assert.Equal(Text.Localizer.T("batch-plan", 8), lines[0]);
+        Assert.Equal(plan.Count + 1, lines.Count);
+        var photo = Assert.Single(lines, l => l.Contains("contosophototool"));
+        Assert.StartsWith("  " + BatchPlanner.Label(BatchDecision.Discover), photo);
+        Assert.EndsWith("Contoso.PhotoTool", photo);
+        Assert.Contains(lines, l => l.Contains("Modern Winver"));                // ohne winget-ID: Programmname
+        Assert.Contains(lines, l => l.Contains("(7-Zip)"));                      // Detail in Klammern
+    }
 }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ProfileKit.Core.Catalog;
+using ProfileKit.Core.Text;
 using ProfileKit.Core.Winget;
 
 namespace ProfileKit.Core.Agent;
@@ -132,5 +133,27 @@ public static class BatchPlanner
             plan.Add(new(pkg, id, BatchDecision.Discover));
         }
         return plan;
+    }
+
+    /// <summary>Kurzbezeichnung einer Entscheidung, z. B. „→ KI-Suche“.</summary>
+    public static string Label(BatchDecision decision) => decision switch
+    {
+        BatchDecision.Discover => Localizer.T("batch-discover"),
+        BatchDecision.HasRule => Localizer.T("batch-hasrule"),
+        BatchDecision.HasProposal => Localizer.T("batch-hasproposal"),
+        BatchDecision.NoSettings => Localizer.T("batch-nosettings"),
+        BatchDecision.Rejected => Localizer.T("batch-rejected"),
+        _ => Localizer.T("batch-conflict"),
+    };
+
+    /// <summary>
+    /// Der Plan als Text, wie ihn <c>ai discover --dry-run</c> ausgibt: Kopfzeile mit der Zahl der Pakete in der
+    /// Quelle, dann eine Zeile je Paket. CLI und Oberfläche (Protokoll) nutzen dieselbe Ausgabe.
+    /// </summary>
+    public static IEnumerable<string> Describe(IReadOnlyList<BatchItem> plan, int packageCount)
+    {
+        yield return Localizer.T("batch-plan", packageCount);
+        foreach (var item in plan)
+            yield return $"  {Label(item.Decision),-22} {item.ModuleId,-24} {item.Package.WingetId ?? item.Package.Name}{(item.Detail is null ? "" : $"  ({item.Detail})")}";
     }
 }
