@@ -363,7 +363,7 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   frisch installierten System nötig) und arbeitet ohne Oberfläche und ohne Rückfragen.
   Exitcodes: `0` OK, `1` Fehler, `2` Teilerfolg, `3` ungültige Argumente.
 * Releases (`release.yml`, Tag `v*`) enthalten zusätzlich ein kleineres framework-abhängiges
-  Paket (`…-net10.zip`) für interaktive Nutzung auf Rechnern mit .NET 10 Runtime;
+  Paket (`…-net11.zip`) für interaktive Nutzung auf Rechnern mit .NET 11 Runtime;
   `tools/Install-DotNetRuntime.ps1` prüft und installiert die Runtime bei Bedarf. Für den
   OEM-Lauf bleibt das self-contained Paket maßgeblich.
 * Paket-Layout: Im Root liegen nur `profilekit-gui.exe`, `profilekit.exe` und `rules\`; die
@@ -399,7 +399,7 @@ src/ProfileKit.App       WinUI 3 (Windows App SDK 1.8), unpackaged + self-contai
 rules/                   Regelkatalog (JSON)
 ```
 
-* .NET 10 (LTS), C#, `Nullable` an, Warnungen sind Fehler.
+* .NET 11, C#, `Nullable` an, Warnungen sind Fehler.
 * Core hat keine Windows-Abhängigkeit und ist vollständig per Unit-Test abgedeckt.
   Registry-Zugriffe laufen über `IRegistryBackend` (Windows-Implementierung und
   In-Memory-Implementierung für Tests).

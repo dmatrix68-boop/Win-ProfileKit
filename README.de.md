@@ -92,7 +92,7 @@ Unter [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/lates
 | Datei | Inhalt |
 |---|---|
 | `Win-ProfileKit-<version>-win-x64.zip` | **Empfohlen.** Oberfläche + CLI, self-contained – entpacken, `profilekit-gui.exe` starten, keine Installation nötig. |
-| `Win-ProfileKit-<version>-win-x64-net10.zip` | Kleinere Variante für Rechner mit .NET 10 Runtime. `profilekit-gui.exe` prüft die Runtime, installiert sie bei Bedarf (offizieller Microsoft-Installer, Signatur wird geprüft, Adminrechte nötig) und startet die Oberfläche. |
+| `Win-ProfileKit-<version>-win-x64-net11.zip` | Kleinere Variante für Rechner mit .NET 11 Runtime. `profilekit-gui.exe` prüft die Runtime, installiert sie bei Bedarf (offizieller Microsoft-Installer, Signatur wird geprüft, Adminrechte nötig) und startet die Oberfläche. |
 | `profilekit-cli-<version>-win-x64.zip` | Nur `profilekit.exe` + Regelkatalog, self-contained – für den OEM-Lauf. |
 | `SHA256SUMS.txt` | Prüfsummen. |
 
@@ -217,7 +217,7 @@ sich noch nie angemeldet haben.
 
 ## Bauen
 
-.NET 10 SDK, Windows 11 x64:
+.NET 11 SDK, Windows 11 x64:
 
 ```bat
 dotnet build ProfileKit.sln -c Release

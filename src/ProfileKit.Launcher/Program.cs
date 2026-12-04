@@ -48,7 +48,7 @@ internal static class Program
         return 0;
     }
 
-    /// <summary>„10.0“ bei framework-abhängiger Oberfläche, <c>null</c> wenn sie self-contained ist.</summary>
+    /// <summary>„11.0“ bei framework-abhängiger Oberfläche, <c>null</c> wenn sie self-contained ist.</summary>
     private static string? RequiredRuntimeChannel(string runtimeConfig)
     {
         if (!File.Exists(runtimeConfig)) return null;

@@ -3,7 +3,7 @@
        Baut nur unter Windows (XAML-Compiler); deshalb nicht in ProfileKit.sln, sondern eigener CI-Schritt. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
     <RootNamespace>ProfileKit.App</RootNamespace>
     <AssemblyName>profilekit-gui</AssemblyName>

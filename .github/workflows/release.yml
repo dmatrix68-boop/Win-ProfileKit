@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Version aus Tag
         shell: pwsh
@@ -57,7 +57,7 @@ jobs:
           Copy-Item out/sc/profilekit.exe out/cli/
           Copy-Item out/sc/rules out/cli/rules -Recurse
 
-      # 2) framework-abhängig: kleiner, braucht die .NET-10-Runtime (Prüfung/Installation per Skript)
+      # 2) framework-abhängig: kleiner, braucht die .NET-11-Runtime (Prüfung/Installation per Skript)
       - name: Publish framework-dependent (GUI + CLI)
         shell: pwsh
         run: |
@@ -98,7 +98,7 @@ jobs:
         run: |
           New-Item dist -ItemType Directory | Out-Null
           Compress-Archive out/sc/*  "dist/Win-ProfileKit-$env:VERSION-win-x64.zip"
-          Compress-Archive out/fd/*  "dist/Win-ProfileKit-$env:VERSION-win-x64-net10.zip"
+          Compress-Archive out/fd/*  "dist/Win-ProfileKit-$env:VERSION-win-x64-net11.zip"
           Compress-Archive out/cli/* "dist/profilekit-cli-$env:VERSION-win-x64.zip"
           Get-ChildItem dist/*.zip | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
             Set-Content dist/SHA256SUMS.txt -Encoding ascii
@@ -116,7 +116,7 @@ jobs:
           | Datei / File | Inhalt / Contents |
           |---|---|
           | ``Win-ProfileKit-$v-win-x64.zip`` | **Empfohlen.** Oberfläche + CLI, self-contained – keine .NET-Installation nötig. / **Recommended.** GUI + CLI, self-contained – no .NET install needed. |
-          | ``Win-ProfileKit-$v-win-x64-net10.zip`` | Kleiner, für Rechner mit **.NET 10 Runtime**. ``profilekit-gui.exe`` prüft die Runtime, installiert sie bei Bedarf und startet die Oberfläche (für Skripte: ``app\Install-DotNetRuntime.ps1``). / Smaller, for machines with the **.NET 10 runtime**. ``profilekit-gui.exe`` checks for the runtime, installs it if missing and starts the GUI (for scripts: ``app\Install-DotNetRuntime.ps1``). |
+          | ``Win-ProfileKit-$v-win-x64-net11.zip`` | Kleiner, für Rechner mit **.NET 11 Runtime**. ``profilekit-gui.exe`` prüft die Runtime, installiert sie bei Bedarf und startet die Oberfläche (für Skripte: ``app\Install-DotNetRuntime.ps1``). / Smaller, for machines with the **.NET 11 runtime**. ``profilekit-gui.exe`` checks for the runtime, installs it if missing and starts the GUI (for scripts: ``app\Install-DotNetRuntime.ps1``). |
           | ``profilekit-cli-$v-win-x64.zip`` | Nur ``profilekit.exe`` + Regelkatalog, self-contained – für den OEM-Lauf. / CLI only + rule catalog, self-contained – for the OEM run. |
           | ``SHA256SUMS.txt`` | Prüfsummen / checksums |
 

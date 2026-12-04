@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Starter im Root der Release-Pakete: startet app\profilekit-gui.exe. Zielt auf .NET Framework 4.8,
-       das in Windows 10/11 enthalten ist – läuft also auch ohne .NET-10-Runtime und ist nur wenige KB groß.
+       das in Windows 10/11 enthalten ist – läuft also auch ohne .NET-11-Runtime und ist nur wenige KB groß.
        Nur für die Release-Pakete (release.yml), deshalb nicht in ProfileKit.sln. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
