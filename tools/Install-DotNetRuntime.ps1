@@ -4,7 +4,7 @@
   Checks whether the .NET runtime (x64) required by Win-ProfileKit is present and installs it if needed.
 
 .DESCRIPTION
-  Gehört zum framework-abhängigen Paket (Win-ProfileKit-<Version>-win-x64-net10.zip).
+  Gehört zum framework-abhängigen Paket (Win-ProfileKit-<Version>-win-x64-net11.zip).
   Gesucht wird dort, wo auch profilekit.exe / profilekit-gui.exe die Runtime suchen:
   DOTNET_ROOT(_X64), registrierter Installationsort und %ProgramFiles%\dotnet.
   Fehlt sie, wird der offizielle Installer von Microsoft geladen, die Signatur geprüft und
@@ -19,7 +19,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+$')] [string] $Channel = '10.0',
+    [ValidatePattern('^\d+\.\d+$')] [string] $Channel = '11.0',
     [switch] $CheckOnly
 )
 $ErrorActionPreference = 'Stop'

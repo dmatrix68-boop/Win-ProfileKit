@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <!-- Ziel ist .NET 10 (LTS). Lokal unter Linux mit SDK 8: -p:PkTfm=net8.0 -->
-    <PkTfm Condition="'$(PkTfm)' == ''">net10.0</PkTfm>
+    <!-- Ziel ist .NET 11. Lokal unter Linux mit SDK 8: -p:PkTfm=net8.0 -->
+    <PkTfm Condition="'$(PkTfm)' == ''">net11.0</PkTfm>
     <LangVersion>12</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

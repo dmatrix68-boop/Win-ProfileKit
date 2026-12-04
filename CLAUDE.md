@@ -30,7 +30,7 @@ OEM-Skriptlauf). Verwandtes Repo: `dmatrix68-boop/OEM-script-gen`.
 
 ## Bauen und testen
 
-Ziel ist .NET 10. Die Zielplattform steht in `Directory.Build.props` (`PkTfm`).
+Ziel ist .NET 11. Die Zielplattform steht in `Directory.Build.props` (`PkTfm`).
 
 ```bash
 dotnet build ProfileKit.sln

@@ -86,7 +86,7 @@ From [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest
 | File | Contents |
 |---|---|
 | `Win-ProfileKit-<version>-win-x64.zip` | **Recommended.** GUI + CLI, self-contained – unzip, run `profilekit-gui.exe`, no installation needed. |
-| `Win-ProfileKit-<version>-win-x64-net10.zip` | Smaller variant for computers with the .NET 10 runtime. `profilekit-gui.exe` checks for the runtime, installs it if missing (official Microsoft installer, signature verified, administrator rights required) and starts the GUI. |
+| `Win-ProfileKit-<version>-win-x64-net11.zip` | Smaller variant for computers with the .NET 11 runtime. `profilekit-gui.exe` checks for the runtime, installs it if missing (official Microsoft installer, signature verified, administrator rights required) and starts the GUI. |
 | `profilekit-cli-<version>-win-x64.zip` | Only `profilekit.exe` + rule catalog, self-contained – for the OEM run. |
 | `SHA256SUMS.txt` | Checksums. |
 
@@ -210,7 +210,7 @@ sign-in or to a fixed user – also to accounts from `autounattend.xml` that hav
 
 ## Building
 
-.NET 10 SDK, Windows 11 x64:
+.NET 11 SDK, Windows 11 x64:
 
 ```bat
 dotnet build ProfileKit.sln -c Release
