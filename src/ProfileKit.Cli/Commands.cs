@@ -378,13 +378,16 @@ internal sealed class Commands(CliArgs args)
     // ---------------------------------------------------------------- merge
 
     /// <summary>
-    /// <c>merge &lt;profil&gt; &lt;profil&gt; … --out &lt;ordner&gt; [--name] [--prefer-first] [--zip | --zip-only] [--force]</c>:
-    /// mehrere Profile (Ordner oder .pkprofile) zu einem zusammenführen.
+    /// <c>merge &lt;profil&gt; &lt;profil&gt; … --out &lt;ordner&gt; [--name] [--prefer-first] [--skip &lt;modul&gt;[@&lt;nr&gt;],…]
+    /// [--zip | --zip-only] [--force]</c>: mehrere Profile (Ordner oder .pkprofile) zu einem zusammenführen.
     /// </summary>
     public int Merge()
     {
         var inputs = args.Positional.Skip(1).ToList();
         if (inputs.Count < 2) throw new CliException(T("merge-need-two"));
+        MergeSkip skip;
+        try { skip = MergeSkip.Parse(args.Get("skip"), inputs.Count); }
+        catch (FormatException ex) { throw new CliException(T("merge-skip-invalid", ex.Message, inputs.Count)); }
         var outDir = Path.GetFullPath(args.Require("out"));
         var name = args.Get("name") ?? Path.GetFileName(outDir.TrimEnd(Path.DirectorySeparatorChar));
         var zipOnly = args.Has("zip-only");
@@ -396,6 +399,7 @@ internal sealed class Commands(CliArgs args)
         if (existing is not null && !args.Has("force")) throw new CliException(T("merge-target-exists", existing));
 
         var opened = new List<(string Label, ProfilePackage Package, bool Temp)>();
+        var manifests = new List<ProfileManifest>();
         var workDir = zipOnly ? Path.Combine(Path.GetTempPath(), "Win-ProfileKit", "merge-" + Guid.NewGuid().ToString("N")[..8], name) : outDir;
         try
         {
@@ -404,14 +408,17 @@ internal sealed class Commands(CliArgs args)
                 var package = ProfilePackage.Open(input);
                 opened.Add((Path.GetFileName(input.TrimEnd('\\', '/')), package, !string.Equals(package.Root, Path.GetFullPath(input), StringComparison.OrdinalIgnoreCase)));
                 var m = package.ReadManifest();
+                manifests.Add(m);
                 Console.WriteLine(T("merge-input", opened[^1].Label, m.Modules.Count, m.Source.UserName, m.Source.Machine));
             }
+            if (ProfileMerger.Plan(manifests, args.Has("prefer-first"), skip).Items.Count == 0) throw new CliException(T("merge-nothing"));
 
             if (!zipOnly && existing is not null) FileSystem.DeleteDirectory(outDir);
             var target = new ProfilePackage(workDir);
-            var result = ProfileMerger.Merge(opened.Select(o => (o.Label, o.Package)).ToList(), target, name, args.Has("prefer-first"));
+            var result = ProfileMerger.Merge(opened.Select(o => (o.Label, o.Package)).ToList(), target, name, args.Has("prefer-first"), skip);
             foreach (var c in result.Conflicts)
                 Console.WriteLine(T("merge-conflict", c.ModuleId, c.KeptFrom, string.Join(", ", c.DroppedFrom)));
+            foreach (var id in result.Omitted) Console.WriteLine(T("merge-omitted", id));
             WriteReadme(target, result.Manifest);
             Console.WriteLine(T("merge-done", result.Manifest.Modules.Count, zipOnly ? archive : target.Root));
             if (result.Manifest.ContainsKeyfiles)

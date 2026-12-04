@@ -56,10 +56,41 @@ public sealed class SelectableItem : INotifyPropertyChanged
     private void OnChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
-/// <summary>Ein Eingangsprofil auf der Seite „Tools → Profile zusammenführen“.</summary>
-public sealed class MergeInputItem
+/// <summary>
+/// Ein Eingangsprofil auf der Seite „Tools → Profile zusammenführen“, mit seinen Modulen zum Abwählen.
+/// </summary>
+public sealed class MergeInputItem : INotifyPropertyChanged
 {
+    private string _subtitle = string.Empty;
+    private bool _isExpanded;
+
     public required string Path { get; init; }
     public required string Title { get; init; }
-    public required string Subtitle { get; init; }
+
+    /// <summary>Kennzeichnung in Meldungen und Vorschau (Datei- bzw. Ordnername).</summary>
+    public required string Label { get; init; }
+
+    /// <summary>Module des Profils; <see cref="SelectableItem.Id"/> ist die Modul-ID.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<SelectableItem> Modules { get; } = [];
+
+    public string Subtitle
+    {
+        get => _subtitle;
+        set { if (_subtitle != value) { _subtitle = value; OnChanged(); } }
+    }
+
+    /// <summary>Modulliste aufgeklappt.</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set { if (_isExpanded != value) { _isExpanded = value; OnChanged(); } }
+    }
+
+    /// <summary>Für x:Bind: Zeile nur zeigen, wenn sie Text hat.</summary>
+    public static Microsoft.UI.Xaml.Visibility HasText(string? text) =>
+        string.IsNullOrEmpty(text) ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

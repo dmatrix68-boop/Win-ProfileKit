@@ -38,7 +38,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 * **Backup** of existing files and values before overwriting, **dry run** with `--dry-run`.
 * **Merge profiles** (`merge`): combine several profiles into one, e.g. the programs of one user
   with the Windows settings of another. Duplicate modules are taken from the later profile (or the
-  earlier one with `--prefer-first`); each module keeps its source user for path rewriting.
+  earlier one with `--prefer-first`); `--skip` leaves out individual modules, per profile if needed
+  (`winrar@1`); each module keeps its source user for path rewriting.
 * **Learning mode**: `learn start` → change the program's settings → `learn stop --id <module>`
   turns the before/after difference into a rule (noise such as caches, logs and MRU lists is
   filtered out).
@@ -61,8 +62,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 * **Apply** – current, other or new user or the Default profile, compare with this computer, dry
   run.
 * **Learning mode**, **AI discovery** (switchable AI tier, batch mode, proposal list),
-  **Tools** (merge profiles: pick `.pkprofile` files or folders, set the order, preview of
-  duplicate modules), **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+  **Tools** (merge profiles: pick `.pkprofile` files or folders, set the order, expand a profile to
+  deselect modules (All/None), preview of duplicate and replaced modules), **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"), running metrics in the status line. Without administrator rights the GUI offers to

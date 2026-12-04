@@ -5,6 +5,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:l="using:ProfileKit.App"
     xmlns:s="using:ProfileKit.App.Services">
+    <Page.Resources>
+        <!-- Modul eines Eingangsprofils: abwählbar; Status zeigt, ob ein anderes Profil es ersetzt -->
+        <DataTemplate x:Key="ModuleItem" x:DataType="s:SelectableItem">
+            <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" MinWidth="0" AutomationProperties.Name="{x:Bind Title}">
+                <StackPanel>
+                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                               Visibility="{x:Bind s:MergeInputItem.HasText(Status), Mode=OneWay}" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+    </Page.Resources>
     <Grid RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -28,12 +41,47 @@
             </Grid.ColumnDefinitions>
             <ListView x:Name="InputList" SelectionMode="Single" MinHeight="160" BorderThickness="1" CanReorderItems="True" AllowDrop="True"
                       BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4" SelectionChanged="Input_SelectionChanged">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="s:MergeInputItem">
-                        <StackPanel Padding="0,4">
-                            <TextBlock Text="{x:Bind Title}" />
-                            <TextBlock Text="{x:Bind Subtitle}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
+                        <Grid Padding="0,4" RowSpacing="8" ColumnSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}" />
+                                <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <!-- Eigener Schalter statt Expander: ein Klick auf den Text wählt das Profil weiterhin aus (Nach oben/unten, Entfernen) -->
+                            <ToggleButton Grid.Column="1" IsChecked="{x:Bind IsExpanded, Mode=TwoWay}" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{l:Loc Key=ui-tools-merge-modules}"
+                                          ToolTipService.ToolTip="{l:Loc Key=ui-tools-merge-modules-hint}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{l:Loc Key=ui-tools-merge-modules}" />
+                                    <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="8" Margin="24,0,0,8" Visibility="{x:Bind IsExpanded, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{l:Loc Key=ui-select-all}" Tag="{x:Bind}" Click="ModulesAll_Click" />
+                                    <Button Content="{l:Loc Key=ui-select-none}" Tag="{x:Bind}" Click="ModulesNone_Click" />
+                                </StackPanel>
+                                <ItemsRepeater ItemsSource="{x:Bind Modules}" ItemTemplate="{StaticResource ModuleItem}">
+                                    <ItemsRepeater.Layout>
+                                        <UniformGridLayout MinItemWidth="300" MinColumnSpacing="16" MinRowSpacing="4" ItemsStretch="Fill" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
