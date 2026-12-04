@@ -156,6 +156,7 @@ public sealed partial class AiPage : Page
     /// <summary>
     /// Trockenlauf: plant den Stapel wie <c>ai discover --dry-run</c> und zeigt das Ergebnis als Liste. Was die KI
     /// untersuchen würde, ist vorausgewählt; offene Vorschläge lassen sich erneut wählen, der Rest ist nur Anzeige.
+    /// Den Plan schreibt er außerdem ins Protokoll, mit denselben Zeilen wie die CLI.
     /// </summary>
     private async void BatchPlan_Click(object sender, RoutedEventArgs e)
     {
@@ -164,7 +165,7 @@ public sealed partial class AiPage : Page
         PlanRing.IsActive = true;
         try
         {
-            var plan = await Task.Run(() =>
+            var (plan, packageCount) = await Task.Run(() =>
             {
                 IReadOnlyList<SourcePackage> packages =
                     file.Length == 0 ? PackageSources.FromInventory(new WingetClient().ListInstalled())
@@ -174,9 +175,13 @@ public sealed partial class AiPage : Page
                 var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
                 var rejectFile = Path.Combine(AppPaths.Home, "rules", "rejected.list");
                 var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
-                return BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip, rejectedList: rejected);
+                return (BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip, rejectedList: rejected),
+                        packages.Count);
             });
             ShowPlan(plan);
+            foreach (var line in BatchPlanner.Describe(plan, packageCount)) App.Window!.AppendLog(line);
+            App.Window!.AppendLog(Localizer.T("batch-todo", plan.Count(i => i.Decision == BatchDecision.Discover)));
+            App.Window!.AppendLog(string.Empty);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
                                        or System.Text.Json.JsonException or InvalidDataException or TimeoutException
@@ -203,7 +208,7 @@ public sealed partial class AiPage : Page
             {
                 Id = item.ModuleId,
                 Title = item.Package.Name,
-                Subtitle = $"{DecisionLabel(item.Decision)} · {item.ModuleId}" + (item.Package.WingetId is null ? "" : " · " + item.Package.WingetId)
+                Subtitle = $"{BatchPlanner.Label(item.Decision)} ·{item.ModuleId}" + (item.Package.WingetId is null ? "" : " · " + item.Package.WingetId)
                            + (item.Detail is null ? "" : $" ({item.Detail})"),
                 IsSelectable = item.Decision is BatchDecision.Discover or BatchDecision.HasProposal,
                 Tag = item.Decision,
@@ -241,16 +246,6 @@ public sealed partial class AiPage : Page
         PlanPanel.Visibility = Visibility.Collapsed;
         PlanRow.Height = new GridLength(0);
     }
-
-    private static string DecisionLabel(BatchDecision d) => d switch
-    {
-        BatchDecision.Discover => Localizer.T("batch-discover"),
-        BatchDecision.HasRule => Localizer.T("batch-hasrule"),
-        BatchDecision.HasProposal => Localizer.T("batch-hasproposal"),
-        BatchDecision.NoSettings => Localizer.T("batch-nosettings"),
-        BatchDecision.Rejected => Localizer.T("batch-rejected"),
-        _ => Localizer.T("batch-conflict"),
-    };
 
     /// <summary>
     /// Stapellauf. Mit Trockenlauf-Liste nur die angekreuzten Programme (<c>--only</c>; offene Vorschläge mit

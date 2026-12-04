@@ -325,7 +325,8 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   selbst als Text; dort nur die Dauer. Die Oberfläche zeigt die laufenden Werte in der Statuszeile
   (CLI-Zeilen `##status …`, nur mit `PROFILEKIT_STATUS=1`).
 * Oberfläche: Die KI-Stufe wird auf der Seite „KI-Suche“ gewählt (mit Zustand je Stufe) und gilt sofort als
-  Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste; angekreuzte Programme
+  Standard. „Plan anzeigen“ ist ein Trockenlauf und zeigt die Pakete als Liste, den Plan zusätzlich
+  im Protokoll (dieselben Zeilen wie `ai discover --dry-run`); angekreuzte Programme
   gehen per `--only` in den Stapellauf (offene Vorschläge zusätzlich mit `--retry`).
 * Stufen 2/3: eigener Agenten-Ablauf über die OpenAI-kompatible Chat-Completions-API
   (Ollama `…/v1`, OpenRouter), max. 30 Schritte (einstellbar), Timeout je Modellaufruf bei Ollama
