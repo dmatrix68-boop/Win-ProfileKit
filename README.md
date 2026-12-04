@@ -218,7 +218,11 @@ dotnet test tests\ProfileKit.Core.Tests
 dotnet publish src\ProfileKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts\profilekit
 ```
 
-The GUI (`src/ProfileKit.App`) is not part of `ProfileKit.sln` and builds on Windows only. CI
+The GUI (`src/ProfileKit.App`) is not part of `ProfileKit.sln` and builds on Windows only. In
+Visual Studio 2026 (workloads “.NET desktop development” or “WinUI application development”, Windows
+SDK 10.0.22621) open `ProfileKit.VS.slnx`: it contains all projects including GUI and launcher, and
+F5 starts the GUI. A local build places a self-contained `profilekit.exe` next to the GUI, because
+the GUI runs its actions through the CLI. CI
 builds on `windows-latest` and runs the unit tests, an integration test (`tools/smoke-test.ps1`:
 create users, offline hive, Default profile, VHDX, network source) and GUI startup tests. A tag
 `v*` starts `release.yml`, which builds, tests and publishes the release packages as a GitHub

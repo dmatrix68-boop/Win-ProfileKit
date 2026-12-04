@@ -1,0 +1,17 @@
+<Solution>
+  <!-- Für Visual Studio unter Windows: alle Projekte inklusive Oberfläche und Starter. Startprojekt ist die
+       Oberfläche (erstes Projekt). ProfileKit.sln bleibt ohne beide, weil der XAML-Compiler nur unter Windows läuft.
+       Die Oberfläche gibt es nur als x64; die übrigen Projekte bauen als Any CPU. -->
+  <Folder Name="/src/">
+    <Project Path="src/ProfileKit.App/ProfileKit.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/ProfileKit.Core/ProfileKit.Core.csproj" />
+    <Project Path="src/ProfileKit.Windows/ProfileKit.Windows.csproj" />
+    <Project Path="src/ProfileKit.Cli/ProfileKit.Cli.csproj" />
+    <Project Path="src/ProfileKit.Launcher/ProfileKit.Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ProfileKit.Core.Tests/ProfileKit.Core.Tests.csproj" />
+  </Folder>
+</Solution>

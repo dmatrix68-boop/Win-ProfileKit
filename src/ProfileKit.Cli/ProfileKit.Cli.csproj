@@ -6,6 +6,9 @@
     <AssemblyName>profilekit</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\icon\profilekit.ico</ApplicationIcon>
+    <!-- Unter Windows auch für win-x64 wiederherstellen: die Oberfläche baut die CLI für den lokalen Start
+         self-contained mit (ProfileKit.App.csproj, PkCopyCliForLocalRun). -->
+    <RuntimeIdentifiers Condition="'$(OS)' == 'Windows_NT'">win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ProfileKit.Core\ProfileKit.Core.csproj" />

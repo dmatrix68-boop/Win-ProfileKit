@@ -33,4 +33,24 @@
     <None Include="..\..\assets\icon\profilekit.ico" Link="profilekit.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\assets\icon\profilekit-256.png" Link="profilekit.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Lokaler Start (Visual Studio, F5): Die Oberfläche führt Aktionen über profilekit.exe aus und sucht sie neben
+       sich (AppPaths). Beim normalen Build wird die CLI deshalb mitgebaut und daneben gelegt – self-contained, denn
+       neben der self-contained Oberfläche liegt hostfxr.dll, und eine framework-abhängige CLI fände dort keine
+       Runtime. Beim Veröffentlichen (CI, Release) legen die Workflows die CLI selbst daneben. -->
+  <Target Name="PkCopyCliForLocalRun" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true'">
+    <MSBuild Projects="..\ProfileKit.Cli\ProfileKit.Cli.csproj" Targets="Build"
+             Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=true"
+             RemoveProperties="Platform;TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_PkCliAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <_PkCliFile Include="@(_PkCliAssembly->'%(RootDir)%(Directory)profilekit.exe')" />
+      <_PkCliFile Include="@(_PkCliAssembly->'%(RootDir)%(Directory)profilekit.dll')" />
+      <_PkCliFile Include="@(_PkCliAssembly->'%(RootDir)%(Directory)profilekit.pdb')" />
+      <_PkCliFile Include="@(_PkCliAssembly->'%(RootDir)%(Directory)profilekit.deps.json')" />
+      <_PkCliFile Include="@(_PkCliAssembly->'%(RootDir)%(Directory)profilekit.runtimeconfig.json')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PkCliFile)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('%(FullPath)')" />
+  </Target>
 </Project>
