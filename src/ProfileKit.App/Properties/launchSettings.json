@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "profilekit-gui": {
+      "commandName": "Project",
+      "nativeDebugging": false
+    },
+    "profilekit-gui (KI-Suche)": {
+      "commandName": "Project",
+      "commandLineArgs": "--page ai"
+    }
+  }
+}

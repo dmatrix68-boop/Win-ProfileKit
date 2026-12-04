@@ -225,7 +225,11 @@ dotnet test tests\ProfileKit.Core.Tests
 dotnet publish src\ProfileKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts\profilekit
 ```
 
-Die Oberfläche (`src/ProfileKit.App`) ist nicht in `ProfileKit.sln` und baut nur unter Windows. Die
+Die Oberfläche (`src/ProfileKit.App`) ist nicht in `ProfileKit.sln` und baut nur unter Windows. In
+Visual Studio 2026 (Workload „.NET-Desktopentwicklung“ oder „Entwicklung von WinUI-Anwendungen“,
+Windows SDK 10.0.22621) `ProfileKit.VS.slnx` öffnen: Sie enthält alle Projekte einschließlich
+Oberfläche und Starter, F5 startet die Oberfläche. Ein lokaler Build legt eine self-contained
+`profilekit.exe` neben die Oberfläche, weil diese ihre Aktionen über die CLI ausführt. Die
 CI baut auf `windows-latest`, führt die Unit-Tests, einen Integrationstest (`tools/smoke-test.ps1`:
 Benutzer anlegen, Offline-Hive, Default-Profil, VHDX, Netzwerkquelle) und Starttests der Oberfläche
 aus. Ein Tag `v*` startet `release.yml`, das die Release-Pakete baut, testet und als GitHub-Release

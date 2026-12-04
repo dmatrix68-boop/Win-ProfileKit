@@ -39,6 +39,9 @@ dotnet test tests/ProfileKit.Core.Tests
 
 Die Oberfläche (`src/ProfileKit.App`) ist nicht in `ProfileKit.sln`: Der XAML-Compiler läuft nur unter
 Windows. Sie wird im CI-Job `gui` gebaut und beim Start geprüft (`tools/gui-startup-test.ps1`).
+Für Visual Studio gibt es `ProfileKit.VS.slnx` mit allen Projekten (Startprojekt: Oberfläche). Der
+normale Build der Oberfläche baut die CLI self-contained mit und legt sie daneben (Target
+`PkCopyCliForLocalRun`, nicht beim Veröffentlichen).
 Texte der Oberfläche stehen in `src/ProfileKit.Core/Text/LocalizerUi.cs`; in XAML `{l:Loc Key=…}`.
 Ein Test prüft, dass jeder verwendete Schlüssel in beiden Sprachen existiert.
 
