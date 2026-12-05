@@ -40,8 +40,9 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
 * **Sicherung** vorhandener Dateien und Werte vor dem Überschreiben, **Trockenlauf** mit `--dry-run`.
 * **Profile zusammenführen** (`merge`): mehrere Profile zu einem vereinen, z. B. die Programme
   eines Benutzers mit den Windows-Einstellungen eines anderen. Doppelte Module kommen aus dem
-  späteren Profil (mit `--prefer-first` aus dem früheren); jedes Modul behält seinen
-  Quellbenutzer für das Umschreiben der Pfade.
+  späteren Profil (mit `--prefer-first` aus dem früheren); `--skip` lässt einzelne Module weg, bei
+  Bedarf nur in einem Profil (`winrar@1`); jedes Modul behält seinen Quellbenutzer für das
+  Umschreiben der Pfade.
 * **Lernmodus**: `learn start` → Einstellungen im Programm ändern → `learn stop --id <modul>`
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
@@ -67,7 +68,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Rechner, Trockenlauf.
 * **Lernmodus**, **KI-Suche** (KI-Stufe umschaltbar, Stapelmodus, Vorschlagsliste),
   **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
-  Vorschau doppelter Module), **Einstellungen**
+  Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module), **Einstellungen**
   (Sprache, KI-Stufen, Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit

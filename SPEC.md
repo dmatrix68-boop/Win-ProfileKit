@@ -381,6 +381,11 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   übernommen – standardmäßig aus dem späteren, mit `--prefer-first` aus dem früheren. Dateien
   und Registry-Werte verschiedener Eingänge werden innerhalb eines Moduls nicht gemischt.
   Jeder solche Konflikt wird gemeldet.
+* Module lassen sich je Eingang abwählen (`--skip <Modul>[@<Nr.>],…`, Muster mit `*` erlaubt; ohne
+  `@<Nr.>` in allen Eingängen, Nr. = Position des Eingangs ab 1). Ein abgewähltes Modul zählt für
+  Konflikte nicht mit; ist es in keinem Eingang mehr gewählt, fehlt es im Ergebnis (wird gemeldet).
+  Bleibt kein Modul übrig, bricht `merge` ab. GUI: Jedes Profil lässt sich aufklappen und zeigt seine
+  Module mit Häkchen sowie „Alle“/„Keine“; die Vorschau zeigt, welche Module ersetzt werden.
 * `source` des Ergebnisses ist die des ersten Eingangs; Module anderer Quellen erhalten ihre
   eigene `source` (3.4). Inventare werden vereinigt.
 * Das Ziel muss leer sein oder wird nur mit `--force` (GUI: Rückfrage) ersetzt. Ausgabe wie beim
@@ -418,7 +423,7 @@ profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Na
 profilekit compare  --profile <Ordner>
 profilekit vhdx users --vhdx <Datei>       (capture/collect zusätzlich mit --vhdx <Datei> [--user <Name>])
 profilekit info     --profile <Ordner>
-profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--zip | --zip-only] [--force]
+profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…] [--zip | --zip-only] [--force]
 profilekit apply    --profile <Ordner>
                     (--current-user | --user <Name> | --default-user | --create-user <Name>)
                     [--install | --installed-only] [--only <muster>] [--dry-run] [--no-backup]
