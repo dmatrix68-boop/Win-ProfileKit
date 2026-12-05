@@ -231,10 +231,15 @@ Visual Studio 2026 (Workload „.NET-Desktopentwicklung“ oder „Entwicklung v
 Windows SDK 10.0.22621) `ProfileKit.VS.slnx` öffnen: Sie enthält alle Projekte einschließlich
 Oberfläche und Starter, F5 startet die Oberfläche. Ein lokaler Build legt eine self-contained
 `profilekit.exe` neben die Oberfläche, weil diese ihre Aktionen über die CLI ausführt. Die
+Version kommt aus dem letzten Git-Tag `vX.Y.Z` (`Directory.Build.targets`; mit Commits nach dem Tag
+oder lokalen Änderungen zeigt die Über-Seite z. B. `1.7.0+3.g69c320a.dirty`); Releases übergeben
+`-p:Version=<Tag>`. Die
 CI baut auf `windows-latest`, führt die Unit-Tests, einen Integrationstest (`tools/smoke-test.ps1`:
 Benutzer anlegen, Offline-Hive, Default-Profil, VHDX, Netzwerkquelle) und Starttests der Oberfläche
 aus. Ein Tag `v*` startet `release.yml`, das die Release-Pakete baut, testet und als GitHub-Release
-veröffentlicht. Das Programmsymbol liegt als SVG in `assets/icon/`; `node tools/make-icon.js`
+veröffentlicht. Dieselben Pakete baut `pwsh tools\build-release.ps1` lokal (nach
+`artifacts\release\dist`, Version aus dem Git-Tag oder `-Version 1.7.1`; mit Unit- und Starttests der
+Oberfläche, den systemverändernden Integrationstest nur mit `-Smoke`). Das Programmsymbol liegt als SVG in `assets/icon/`; `node tools/make-icon.js`
 erzeugt daraus die `.ico`. `tools/readme-screenshots.ps1` (als Administrator ausführen) nimmt die
 Screenshots in `docs/screenshots/` auf und ersetzt Benutzer- und Rechnernamen durch Beispielnamen.
 
