@@ -88,6 +88,8 @@ public enum BatchDecision
     IdConflict,
     /// <summary>Ein früherer Vorschlag wurde geprüft und abgelehnt (<c>rules/rejected.list</c>).</summary>
     Rejected,
+    /// <summary>Der Benutzer hat das Programm dauerhaft ignoriert (<see cref="IgnoreList"/>).</summary>
+    Ignored,
 }
 
 /// <summary>Eintrag aus <c>rules/rejected.list</c>: winget-ID oder Programmname (Platzhalter erlaubt) und Begründung.</summary>
@@ -100,10 +102,11 @@ public static class BatchPlanner
 {
     public static IReadOnlyList<BatchItem> Plan(IEnumerable<SourcePackage> packages, RuleCatalog catalog,
         IReadOnlyCollection<string> openProposalIds, IReadOnlyList<string> skipList, bool retryProposals = false,
-        IReadOnlyList<RejectedEntry>? rejectedList = null)
+        IReadOnlyList<RejectedEntry>? rejectedList = null, IReadOnlyList<RejectedEntry>? ignoredList = null)
     {
         var skip = skipList.Select(p => new Paths.Glob(p)).ToList();
         var rejected = (rejectedList ?? Array.Empty<RejectedEntry>()).Select(e => (Glob: new Paths.Glob(e.Pattern), e.Reason)).ToList();
+        var ignored = (ignoredList ?? Array.Empty<RejectedEntry>()).Select(e => (Glob: new Paths.Glob(e.Pattern), e.Reason)).ToList();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var plan = new List<BatchItem>();
 
@@ -116,6 +119,9 @@ public static class BatchPlanner
             var id = byWinget?.Id ?? ModuleIds.FromName(pkg.Name);
 
             if (byWinget is not null) { plan.Add(new(pkg, id, BatchDecision.HasRule, byWinget.DisplayName)); continue; }
+            // eigene Entscheidung vor den mitgelieferten Listen: ihr Grund ist der, den der Benutzer sehen will
+            var ignore = ignored.FirstOrDefault(r => (pkg.WingetId is not null && r.Glob.IsMatch(pkg.WingetId)) || r.Glob.IsMatch(pkg.Name));
+            if (ignore.Glob is not null) { plan.Add(new(pkg, id, BatchDecision.Ignored, ignore.Reason)); continue; }
             if (skip.Any(g => (pkg.WingetId is not null && g.IsMatch(pkg.WingetId)) || g.IsMatch(pkg.Name))) { plan.Add(new(pkg, id, BatchDecision.NoSettings)); continue; }
             var reject = rejected.FirstOrDefault(r => (pkg.WingetId is not null && r.Glob.IsMatch(pkg.WingetId)) || r.Glob.IsMatch(pkg.Name));
             if (reject.Glob is not null) { plan.Add(new(pkg, id, BatchDecision.Rejected, reject.Reason)); continue; }
@@ -143,6 +149,7 @@ public static class BatchPlanner
         BatchDecision.HasProposal => Localizer.T("batch-hasproposal"),
         BatchDecision.NoSettings => Localizer.T("batch-nosettings"),
         BatchDecision.Rejected => Localizer.T("batch-rejected"),
+        BatchDecision.Ignored => Localizer.T("batch-ignored"),
         _ => Localizer.T("batch-conflict"),
     };
 

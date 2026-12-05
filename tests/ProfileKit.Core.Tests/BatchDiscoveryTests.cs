@@ -83,6 +83,51 @@ public class BatchDiscoveryTests
     }
 
     [Fact]
+    public void Ignore_list_is_the_users_decision_and_wins_over_shipped_lists()
+    {
+        var text = IgnoreList.AddEntry("", "Contoso.PhotoTool", "Contoso PhotoTool: keine Einstellungen");
+        Assert.StartsWith("# ", text);                                        // neue Datei bekommt den Kopf
+        text = IgnoreList.AddEntry(text, "Microsoft.DotNet.DesktopRuntime.10", null);
+        Assert.Equal(text, IgnoreList.AddEntry(text, "contoso.phototool", "doppelt"));   // schon drin, Groß/klein egal
+
+        var list = PackageSources.ParseRejectList(text);
+        Assert.Equal([new RejectedEntry("Contoso.PhotoTool", "Contoso PhotoTool: keine Einstellungen"),
+                      new RejectedEntry("Microsoft.DotNet.DesktopRuntime.10", null)], list);
+
+        var rejected = PackageSources.ParseRejectList("Contoso.PhotoTool # mitgeliefert");
+        var plan = BatchPlanner.Plan(PackageSources.FromOemProject(OemProject), Catalog, [], Skip, rejectedList: rejected, ignoredList: list)
+            .ToDictionary(i => i.Package.Name);
+        Assert.Equal(BatchDecision.Ignored, plan["Contoso PhotoTool"].Decision);
+        Assert.Equal("Contoso PhotoTool: keine Einstellungen", plan["Contoso PhotoTool"].Detail);
+        Assert.Equal(BatchDecision.Ignored, plan[".NET Desktop Runtime 10"].Decision);     // vor no-settings.list
+        Assert.Equal(BatchDecision.Discover, plan["Contoso Burner"].Decision);
+
+        var removed = IgnoreList.RemoveEntry(text, "CONTOSO.PHOTOTOOL");
+        Assert.Equal([new RejectedEntry("Microsoft.DotNet.DesktopRuntime.10", null)], PackageSources.ParseRejectList(removed));
+        Assert.Contains("# Dauerhaft ignorierte", removed);                   // Kommentare bleiben
+        Assert.Equal(removed, IgnoreList.RemoveEntry(removed, "Contoso.PhotoTool"));
+        Assert.Throws<ArgumentException>(() => IgnoreList.AddEntry(text, "a # b", null));
+    }
+
+    [Fact]
+    public void Ignore_list_file_round_trip()
+    {
+        var dir = Directory.CreateTempSubdirectory("pk-ignore-");
+        try
+        {
+            var path = IgnoreList.PathFor(dir.FullName);
+            Assert.Empty(IgnoreList.Load(path));
+            Assert.True(IgnoreList.Add(path, "AntibodySoftware.WizTree", "WizTree: eigene Entscheidung"));
+            Assert.False(IgnoreList.Add(path, "AntibodySoftware.WizTree", null));
+            Assert.Single(IgnoreList.Load(path));
+            Assert.True(IgnoreList.Remove(path, "AntibodySoftware.WizTree"));
+            Assert.False(IgnoreList.Remove(path, "AntibodySoftware.WizTree"));
+            Assert.Empty(IgnoreList.Load(path));
+        }
+        finally { dir.Delete(recursive: true); }
+    }
+
+    [Fact]
     public void Shipped_rejected_list_covers_versioned_ids_and_has_reasons()
     {
         var list = PackageSources.ParseRejectList(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "rules", "rejected.list")));

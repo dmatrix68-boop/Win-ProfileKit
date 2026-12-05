@@ -54,6 +54,28 @@ internal sealed class Commands(CliArgs args)
         return catalog.LoadErrors.Count > 0 ? ExitCodes.Partial : ExitCodes.Ok;
     }
 
+    /// <summary>
+    /// <c>catalog delete &lt;id&gt;[,&lt;id&gt;…]</c>: Regeldateien in den Papierkorb. Gelöscht wird die Datei der geltenden
+    /// Regel; gab es darunter eine gleichnamige Katalogregel, gilt danach wieder diese.
+    /// </summary>
+    public int CatalogDelete()
+    {
+        if (args.Positional.Count <= 2) throw new CliException(T("missing-option", "<id>[,<id>…]"));
+        var ids = args.Positional.Skip(2).SelectMany(p => p.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList();
+        var catalog = LoadCatalog();
+        var failed = 0;
+        foreach (var id in ids)
+        {
+            if (catalog.FileOf(id) is not { } file) { Console.Error.WriteLine(T("catalog-unknown", id)); failed++; continue; }
+            RecycleBin.Delete(file);
+            Console.WriteLine(T("catalog-deleted", id, file));
+        }
+        var after = LoadCatalog();
+        foreach (var id in ids.Where(i => catalog.FileOf(i) is not null && after.Find(i) is not null))
+            Console.WriteLine(T("catalog-deleted-shadowed", id, after.FileOf(id)!));
+        return failed == 0 ? ExitCodes.Ok : failed == ids.Count ? ExitCodes.Error : ExitCodes.Partial;
+    }
+
     // ------------------------------------------------------------ inventory
 
     public int Inventory()

@@ -17,6 +17,19 @@
                 <Button Content="{l:Loc Key=ui-settings-apply-language}" Click="Language_Click" />
             </StackPanel>
 
+            <TextBlock Text="{l:Loc Key=ui-settings-editor}" Style="{StaticResource SectionTitle}" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="EditorBox" Header="{l:Loc Key=ui-settings-editor-path}" />
+                <Button Grid.Column="1" Content="{l:Loc Key=ui-browse}" Click="BrowseEditor_Click" VerticalAlignment="Bottom" />
+                <Button Grid.Column="2" Content="{l:Loc Key=ui-save}" Click="SaveEditor_Click" VerticalAlignment="Bottom" />
+            </Grid>
+            <TextBlock x:Name="EditorInfo" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
             <TextBlock Text="{l:Loc Key=ui-settings-ai}" Style="{StaticResource SectionTitle}" />
             <ComboBox x:Name="ProviderBox" Header="{l:Loc Key=ui-ai-provider}" MinWidth="240">
                 <x:String>auto</x:String>

@@ -12,6 +12,7 @@ internal static class HelpText
         Befehle:
           users                           lokale Benutzerprofile anzeigen
           catalog                         Regelkatalog anzeigen
+          catalog delete <id>[,<id>…]     Regeldatei(en) in den Papierkorb
           inventory [--out datei.json]    installierte Software (winget) und passende Regeln
           capture --out <Ordner> --name <Name> (--modules a,b | --installed) [--user <Name>] [--zip | --zip-only]
                                           Profil erfassen; Module als Liste oder Muster (windows.*),
@@ -60,6 +61,10 @@ internal static class HelpText
           ai proposals [--show <id>]      offene Vorschläge anzeigen
           ai accept <id>|all [--force]    Vorschlag(e) als Regel übernehmen
           ai reject <id>|all              Vorschlag(e) verwerfen
+          ai ignore <winget-ID|Programm> [--name <Name>] [--reason <Text>]
+                                          dauerhaft ignorieren (eigene Entscheidung, keine Einstellungen);
+                                          ohne Argument: Liste anzeigen
+          ai unignore <Eintrag>           nicht mehr ignorieren
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           verfügbare Modelle (live)
           ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
@@ -84,6 +89,7 @@ internal static class HelpText
         Commands:
           users                           list local user profiles
           catalog                         list the rule catalog
+          catalog delete <id>[,<id>…]     move rule file(s) to the Recycle Bin
           inventory [--out file.json]     installed software (winget) and matching rules
           capture --out <folder> --name <name> (--modules a,b | --installed) [--user <name>] [--zip | --zip-only]
                                           capture a profile; modules as list or pattern (windows.*),
@@ -132,6 +138,10 @@ internal static class HelpText
           ai proposals [--show <id>]      list open proposals
           ai accept <id>|all [--force]    accept proposal(s) as rules
           ai reject <id>|all              discard proposal(s)
+          ai ignore <winget-id|program> [--name <name>] [--reason <text>]
+                                          ignore permanently (your decision, no settings);
+                                          without argument: show the list
+          ai unignore <entry>             stop ignoring
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           available models (live)
           ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]

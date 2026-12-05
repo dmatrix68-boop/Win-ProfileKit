@@ -17,6 +17,9 @@ public sealed record UiSettings
     /// <summary>Höhe des Protokolltexts in DIPs (per Ziehgriff eingestellt); null = Standard.</summary>
     public double? LogHeight { get; init; }
 
+    /// <summary>Editor für Regeldateien (Programmdatei); null = Notepad++, falls installiert, sonst Notepad.</summary>
+    public string? Editor { get; init; }
+
     public static string Path => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Win-ProfileKit", "ui.json");
 

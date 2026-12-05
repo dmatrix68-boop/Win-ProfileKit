@@ -13,6 +13,8 @@ public sealed partial class AiPage : Page
     private static readonly HttpClient Http = new();
     private readonly ObservableCollection<SelectableItem> _proposals = [];
     private readonly ObservableCollection<SelectableItem> _plan = [];
+    private readonly Dictionary<string, Proposal> _proposalData = new(StringComparer.OrdinalIgnoreCase);
+    private List<BatchItem> _planSource = [];
     private AiAvailability? _available;
     private bool _loadingProviders;
 
@@ -94,8 +96,10 @@ public sealed partial class AiPage : Page
     private void RefreshProposals()
     {
         _proposals.Clear();
+        _proposalData.Clear();
         foreach (var p in Data.Proposals.List())
         {
+            _proposalData[p.Rule.Id] = p;
             var summary = Localizer.T("ui-ai-proposal-line", p.Agent, p.Validation.Paths.Count, p.Validation.Keys.Count, p.Validation.Warnings.Count);
             _proposals.Add(new SelectableItem { Id = p.Rule.Id, Title = $"{p.Rule.DisplayName} ({p.Rule.Id})", Subtitle = summary + "\n" + p.Rule.Notes });
         }
@@ -175,7 +179,9 @@ public sealed partial class AiPage : Page
                 var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
                 var rejectFile = Path.Combine(AppPaths.Home, "rules", "rejected.list");
                 var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
-                return (BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip, rejectedList: rejected),
+                var ignored = IgnoreList.Load(Data.IgnoreListPath);
+                return (BatchPlanner.Plan(packages, Data.LoadCatalog(), Data.Proposals.List().Select(p => p.Rule.Id).ToList(), skip,
+                                          rejectedList: rejected, ignoredList: ignored),
                         packages.Count);
             });
             ShowPlan(plan);
@@ -200,6 +206,7 @@ public sealed partial class AiPage : Page
     {
         foreach (var item in _plan) item.PropertyChanged -= PlanItem_Changed;
         _plan.Clear();
+        _planSource = plan.ToList();
         // Zu untersuchende zuerst, dann offene Vorschläge, dann der Rest
         foreach (var item in plan.OrderBy(i => i.Decision switch { BatchDecision.Discover => 0, BatchDecision.HasProposal => 1, _ => 2 })
                                  .ThenBy(i => i.Package.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -240,9 +247,55 @@ public sealed partial class AiPage : Page
         foreach (var p in _plan) p.IsSelected = false;
     }
 
+    /// <summary>Angekreuzte Programme aus dem Trockenlauf dauerhaft ignorieren; im Plan stehen sie danach als „ignoriert“.</summary>
+    private async void PlanIgnore_Click(object sender, RoutedEventArgs e)
+    {
+        var ids = _plan.Where(p => p.IsSelected && p.IsSelectable).Select(p => p.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var items = _planSource.Where(i => ids.Contains(i.ModuleId)).ToList();
+        var done = await IgnoreAsync(items.Select(i => (Pattern: i.Package.WingetId ?? i.Package.Name, Name: i.Package.Name)).ToList());
+        if (done.Count == 0) return;
+        ShowPlan(_planSource.Select(i => done.Contains(i.Package.WingetId ?? i.Package.Name)
+            ? i with { Decision = BatchDecision.Ignored, Detail = Localizer.T("ai-ignore-reason") }
+            : i).ToList());
+        RefreshProposals();
+    }
+
+    /// <summary>Angekreuzte Vorschläge: Programm dauerhaft ignorieren (die CLI verwirft den Vorschlag dabei).</summary>
+    private async void Ignore_Click(object sender, RoutedEventArgs e)
+    {
+        var targets = SelectedIds().Where(_proposalData.ContainsKey).Select(id => _proposalData[id].Rule)
+            .Select(r => (Pattern: r.WingetId ?? r.DisplayName, Name: r.DisplayName)).ToList();
+        if (targets.Count == 0) { await App.Window!.ShowMessageAsync(Localizer.T("ui-ai-proposals"), Localizer.T("ui-no-selection")); return; }
+        await IgnoreAsync(targets);
+        RefreshProposals();
+    }
+
+    /// <summary>Fragt nach und trägt die Programme per <c>ai ignore</c> ein. Liefert die eingetragenen Muster.</summary>
+    private static async Task<HashSet<string>> IgnoreAsync(IReadOnlyList<(string Pattern, string Name)> targets)
+    {
+        var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (targets.Count == 0)
+        {
+            await App.Window!.ShowMessageAsync(Localizer.T("ui-ai-ignore"), Localizer.T("ui-no-selection"));
+            return done;
+        }
+        var names = string.Join("\n", targets.Take(12).Select(t => "• " + t.Name + (t.Name == t.Pattern ? "" : $"  ({t.Pattern})")))
+                    + (targets.Count > 12 ? "\n…" : "");
+        if (!await App.Window!.ConfirmAsync(Localizer.T("ui-ai-ignore"), Localizer.T("ui-ai-ignore-confirm", targets.Count, names), Localizer.T("ui-ai-ignore")))
+            return done;
+        foreach (var t in targets)
+        {
+            var code = await App.Window!.RunCliAsync(["ai", "ignore", t.Pattern, "--name", t.Name]);
+            if (code is null) break;
+            if (code == 0) done.Add(t.Pattern);
+        }
+        return done;
+    }
+
     private void PlanDiscard_Click(object sender, RoutedEventArgs e)
     {
         _plan.Clear();
+        _planSource = [];
         PlanPanel.Visibility = Visibility.Collapsed;
         PlanRow.Height = new GridLength(0);
     }

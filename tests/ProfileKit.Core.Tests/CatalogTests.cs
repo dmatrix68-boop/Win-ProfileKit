@@ -62,6 +62,9 @@ public class CatalogTests
 
         var catalog = RuleCatalog.Load(RulesDir, own);
         Assert.Equal("Eigene", catalog.Find("7zip")!.DisplayName);
+        Assert.Equal(Path.Combine(own, "x.json"), catalog.FileOf("7zip"));          // Datei der geltenden Regel
+        Assert.StartsWith(RulesDir, RuleCatalog.Load(RulesDir).FileOf("7zip"));
+        Assert.Null(catalog.FileOf("kaputt"));
         Assert.Single(catalog.LoadErrors);
         Assert.Null(catalog.Find("kaputt"));
     }

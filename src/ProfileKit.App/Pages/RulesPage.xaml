@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ProfileKit.App.Pages.RulesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:ProfileKit.App"
+    xmlns:s="using:ProfileKit.App.Services">
+    <Page.Resources>
+        <!-- Regel: ankreuzen für Löschen/Bearbeiten (nichts vorausgewählt), Stift öffnet sie sofort im Editor -->
+        <DataTemplate x:Key="RuleItem" x:DataType="s:SelectableItem">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" MinWidth="0" AutomationProperties.Name="{x:Bind Title}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </CheckBox>
+                <Button Grid.Column="1" Click="EditOne_Click" Padding="8,6" VerticalAlignment="Center"
+                        ToolTipService.ToolTip="{l:Loc Key=ui-rules-edit-one}" AutomationProperties.Name="{l:Loc Key=ui-rules-edit-one}">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="IgnoreItem" x:DataType="s:SelectableItem">
+            <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" MinWidth="0" AutomationProperties.Name="{x:Bind Title}">
+                <StackPanel>
+                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+        <Style x:Key="StretchItem" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="160" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="{l:Loc Key=ui-nav-rules}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Loc Key=ui-rules-intro}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" Severity="Error" IsClosable="False" IsOpen="False" />
+
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="420" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FilterBox" PlaceholderText="{l:Loc Key=ui-rules-filter}" TextChanged="Filter_Changed" />
+            <Button Grid.Column="1" Content="{l:Loc Key=ui-select-all}" Click="SelectAll_Click" ToolTipService.ToolTip="{l:Loc Key=ui-rules-select-all-hint}" />
+            <Button Grid.Column="2" Content="{l:Loc Key=ui-select-none}" Click="SelectNone_Click" />
+            <Button Grid.Column="3" Content="{l:Loc Key=ui-refresh}" Click="Refresh_Click" />
+            <TextBlock x:Name="CountText" Grid.Column="4" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+
+        <ListView x:Name="RuleList" Grid.Row="3" SelectionMode="None" BorderThickness="1" ItemTemplate="{StaticResource RuleItem}"
+                  ItemContainerStyle="{StaticResource StretchItem}"
+                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4" />
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:Loc Key=ui-rules-edit}" Click="Edit_Click" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="{l:Loc Key=ui-rules-delete}" Click="Delete_Click" />
+            <TextBlock x:Name="EditorText" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="5" Spacing="4">
+            <TextBlock Text="{l:Loc Key=ui-rules-ignored}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <TextBlock x:Name="IgnoredText" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+        <ListView x:Name="IgnoredList" Grid.Row="6" SelectionMode="None" BorderThickness="1" MaxHeight="180" ItemTemplate="{StaticResource IgnoreItem}"
+                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4" />
+        <StackPanel x:Name="IgnoredActions" Grid.Row="7" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:Loc Key=ui-rules-unignore}" Click="Unignore_Click" />
+        </StackPanel>
+    </Grid>
+</Page>

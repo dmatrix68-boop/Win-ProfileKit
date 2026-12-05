@@ -32,10 +32,22 @@
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-apply}" Tag="apply" Icon="Import" />
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-learn}" Tag="learn" Icon="Edit" />
                 <NavigationViewItem Content="{l:Loc Key=ui-nav-ai}" Tag="ai" Icon="Find" />
-                <NavigationViewItem Content="{l:Loc Key=ui-nav-tools}" Tag="tools">
+                <NavigationViewItem Content="{l:Loc Key=ui-nav-tools}" Tag="tools-group" SelectsOnInvoked="False" IsExpanded="True">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE90F;" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem Content="{l:Loc Key=ui-nav-merge}" Tag="tools">
+                            <NavigationViewItem.Icon>
+                                <FontIcon Glyph="&#xE8C8;" />
+                            </NavigationViewItem.Icon>
+                        </NavigationViewItem>
+                        <NavigationViewItem Content="{l:Loc Key=ui-nav-rules}" Tag="rules">
+                            <NavigationViewItem.Icon>
+                                <FontIcon Glyph="&#xE8A5;" />
+                            </NavigationViewItem.Icon>
+                        </NavigationViewItem>
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
