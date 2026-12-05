@@ -180,8 +180,8 @@ public sealed partial class ToolsPage : Page
 
         var args = new List<string> { "merge" };
         args.AddRange(_inputs.Select(i => i.Path));
-        args.AddRange(["--out", folder]);
-        if (!string.IsNullOrWhiteSpace(NameBox.Text)) args.AddRange(["--name", NameBox.Text.Trim()]);
+        args.AddRange(new[] { "--out", folder });
+        if (!string.IsNullOrWhiteSpace(NameBox.Text)) args.AddRange(new[] { "--name", NameBox.Text.Trim() });
         if (PreferFirstBox.IsChecked == true) args.Add("--prefer-first");
         var skip = MergeSkip.Format(Deselected());
         if (skip.Length > 0) args.AddRange(new[] { "--skip", skip });
