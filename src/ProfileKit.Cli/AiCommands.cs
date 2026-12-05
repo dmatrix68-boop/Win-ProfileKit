@@ -184,7 +184,8 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var skip = File.Exists(skipFile) ? PackageSources.ParseSkipList(File.ReadAllText(skipFile)) : [];
         var rejectFile = Path.Combine(AppContext.BaseDirectory, "rules", "rejected.list");
         var rejected = File.Exists(rejectFile) ? PackageSources.ParseRejectList(File.ReadAllText(rejectFile)) : [];
-        var plan = BatchPlanner.Plan(packages, loadCatalog(), Proposals.List().Select(p => p.Rule.Id).ToList(), skip, args.Has("retry"), rejected);
+        var plan = BatchPlanner.Plan(packages, loadCatalog(), Proposals.List().Select(p => p.Rule.Id).ToList(), skip, args.Has("retry"), rejected,
+                                     IgnoreList.Load(IgnorePath));
 
         foreach (var line in BatchPlanner.Describe(plan, packages.Count)) Console.WriteLine(line);
 
@@ -370,6 +371,48 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         }
         if (!Proposals.Reject(id)) throw new CliException(T("ai-not-found", id));
         Console.WriteLine(T("ai-rejected", id));
+        return ExitCodes.Ok;
+    }
+
+    private static string IgnorePath => IgnoreList.PathFor(LocalAppData);
+
+    /// <summary>
+    /// <c>ai ignore &lt;winget-ID|Programm&gt; [--name …] [--reason …]</c>: eigene Entscheidung „keine Einstellungen“.
+    /// Der Stapelmodus überspringt das Programm künftig; offene Vorschläge dazu werden verworfen.
+    /// <c>ai ignore --list</c> zeigt die Liste.
+    /// </summary>
+    public int Ignore()
+    {
+        if (args.Has("list") || args.Positional.Count <= 2)
+        {
+            var entries = IgnoreList.Load(IgnorePath);
+            Console.WriteLine(T("ai-ignore-header", IgnorePath));
+            foreach (var e in entries) Console.WriteLine($"  {e.Pattern,-42} {e.Reason}");
+            if (entries.Count == 0) Console.WriteLine(T("ai-ignore-empty"));
+            return ExitCodes.Ok;
+        }
+
+        var pattern = args.Positional[2].Trim();
+        var reason = $"{args.Get("name") ?? pattern}: {args.Get("reason") ?? T("ai-ignore-reason")} ({DateTime.Now:yyyy-MM-dd})";
+        Console.WriteLine(T(IgnoreList.Add(IgnorePath, pattern, reason) ? "ai-ignored" : "ai-ignore-exists", pattern));
+
+        var glob = new Core.Paths.Glob(pattern);
+        var moduleId = ModuleIds.FromName(pattern);
+        foreach (var p in Proposals.List().Where(p => (p.Rule.WingetId is { } w && glob.IsMatch(w)) || glob.IsMatch(p.Rule.DisplayName)
+                                                      || p.Rule.Id.Equals(moduleId, StringComparison.OrdinalIgnoreCase)))
+        {
+            Proposals.Reject(p.Rule.Id);
+            Console.WriteLine(T("ai-rejected", p.Rule.Id));
+        }
+        return ExitCodes.Ok;
+    }
+
+    /// <summary><c>ai unignore &lt;Eintrag&gt;</c>: nimmt ein Programm wieder aus der Ignorierliste.</summary>
+    public int Unignore()
+    {
+        var pattern = Positional(2, "<winget-id | program>");
+        if (!IgnoreList.Remove(IgnorePath, pattern)) throw new CliException(T("ai-unignore-missing", pattern));
+        Console.WriteLine(T("ai-unignored", pattern));
         return ExitCodes.Ok;
     }
 

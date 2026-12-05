@@ -34,6 +34,7 @@ try
     return cli.Positional[0].ToLowerInvariant() switch
     {
         "users" => commands.Users(),
+        "catalog" when Sub(1) is "delete" => commands.CatalogDelete(),
         "catalog" => commands.Catalog(),
         "inventory" => commands.Inventory(),
         "capture" => commands.Capture(),
@@ -61,6 +62,8 @@ try
             "proposals" => ai.ProposalsList(),
             "accept" => ai.Accept(),
             "reject" => ai.Reject(),
+            "ignore" => ai.Ignore(),
+            "unignore" => ai.Unignore(),
             _ => throw new CliException(Localizer.T("unknown-command", "ai " + Sub(1))),
         },
         "learn" when cli.Positional.Count >= 2 => cli.Positional[1].ToLowerInvariant() switch

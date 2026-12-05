@@ -52,7 +52,9 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Zugangsdaten und Lizenzdateien bekommt sie nie zu sehen; ihre Ergebnisse sind Vorschläge, die du
   übernimmst oder verwirfst. **Stapelmodus** für alle Programme ohne Regel (aus einem OEM-Projekt,
   einem winget-Export oder den installierten Programmen) mit Auswahl aus dem Trockenlauf; bereits
-  geprüfte und abgelehnte Programme ([rules/rejected.list](rules/rejected.list)) schlägt er nicht erneut vor.
+  geprüfte und abgelehnte Programme ([rules/rejected.list](rules/rejected.list)) schlägt er nicht erneut vor,
+  ebenso wenig Programme, die du **dauerhaft ignorierst** („keine Einstellungen“, eigene Liste in
+  `%LOCALAPPDATA%\Win-ProfileKit\ignored.list`).
   **Kennzahlen**: Token/s je Schritt und eine Statistik am Ende (Token, Geschwindigkeit, Dauer,
   Kosten).
 
@@ -68,8 +70,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Rechner, Trockenlauf.
 * **Lernmodus**, **KI-Suche** (KI-Stufe umschaltbar, Stapelmodus, Vorschlagsliste),
   **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
-  Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module), **Einstellungen**
-  (Sprache, KI-Stufen, Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
+  Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module; **Regel-Editor**:
+  Liste aller Regeln, angekreuzte im eigenen Editor öffnen oder in den Papierkorb verschieben, „dauerhaft
+  ignorieren“ zurücknehmen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
+  Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
 „Kopieren“; Höhe mit dem Griff am oberen Rand ziehbar, Vollbild-Schalter für das ganze Fenster),

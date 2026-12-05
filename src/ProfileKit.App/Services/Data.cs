@@ -11,9 +11,11 @@ public static class Data
     public static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static string UserRulesDirectory => Path.Combine(LocalAppData, "Win-ProfileKit", "rules");
     public static string AiSettingsPath => AiSettings.PathFor(LocalAppData);
+    public static string IgnoreListPath => IgnoreList.PathFor(LocalAppData);
+    public static string CatalogDirectory => Path.Combine(AppPaths.Home, "rules");
 
     public static RuleCatalog LoadCatalog() =>
-        RuleCatalog.Load(Path.Combine(AppPaths.Home, "rules"), UserRulesDirectory);
+        RuleCatalog.Load(CatalogDirectory, UserRulesDirectory);
 
     public static ProposalStore Proposals => new(ProposalStore.DefaultDirectory(LocalAppData));
 

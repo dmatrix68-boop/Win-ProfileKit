@@ -84,6 +84,7 @@
                     <TextBlock Text="{l:Loc Key=ui-ai-batch-result}" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
                     <Button Content="{l:Loc Key=ui-ai-batch-select-open}" Click="PlanSelectOpen_Click" />
                     <Button Content="{l:Loc Key=ui-select-none}" Click="PlanSelectNone_Click" />
+                    <Button Content="{l:Loc Key=ui-ai-ignore}" Click="PlanIgnore_Click" ToolTipService.ToolTip="{l:Loc Key=ui-ai-ignore-hint}" />
                     <Button Content="{l:Loc Key=ui-ai-batch-discard}" Click="PlanDiscard_Click" />
                     <TextBlock x:Name="PlanCount" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
@@ -101,6 +102,7 @@
                 <Button Content="{l:Loc Key=ui-ai-show}" Click="Show_Click" />
                 <Button Content="{l:Loc Key=ui-ai-accept}" Click="Accept_Click" Style="{StaticResource AccentButtonStyle}" />
                 <Button Content="{l:Loc Key=ui-ai-reject}" Click="Reject_Click" />
+                <Button Content="{l:Loc Key=ui-ai-ignore}" Click="Ignore_Click" ToolTipService.ToolTip="{l:Loc Key=ui-ai-ignore-hint}" />
                 <CheckBox x:Name="ForceBox" Content="{l:Loc Key=ui-learn-force}" />
             </StackPanel>
         </Grid>

@@ -28,6 +28,34 @@ public sealed partial class SettingsPage : Page
         MaxStepsBox.Value = s.MaxSteps;
         ConsentSwitch.IsOn = s.OpenRouterConsent;
         UpdateKeyState();
+        EditorBox.Text = UiSettings.Load().Editor ?? string.Empty;
+        var npp = ExternalEditor.FindNotepadPlusPlus();
+        EditorBox.PlaceholderText = npp ?? "notepad.exe";
+        UpdateEditorInfo();
+    }
+
+    // ------------------------------------------------------------ Editor für Regeln
+
+    private void UpdateEditorInfo() =>
+        EditorInfo.Text = Localizer.T("ui-settings-editor-hint", ExternalEditor.Resolve(EditorBox.Text));
+
+    private async void BrowseEditor_Click(object sender, RoutedEventArgs e)
+    {
+        if (await Pickers.PickFileAsync(App.Window!, ".exe") is { } file) EditorBox.Text = file;
+    }
+
+    private async void SaveEditor_Click(object sender, RoutedEventArgs e)
+    {
+        var value = EditorBox.Text.Trim();
+        var resolved = ExternalEditor.Resolve(value);
+        if (value.Length > 0 && Path.IsPathRooted(resolved) && !File.Exists(resolved))
+        {
+            await App.Window!.ShowMessageAsync(Localizer.T("ui-settings-editor"), Localizer.T("ui-editor-missing", resolved));
+            return;
+        }
+        (UiSettings.Load() with { Editor = value.Length == 0 ? null : value }).Save();
+        UpdateEditorInfo();
+        await App.Window!.ShowMessageAsync(Localizer.T("ui-settings-editor"), Localizer.T("ui-saved"));
     }
 
     private void UpdateKeyState()

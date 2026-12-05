@@ -239,9 +239,13 @@ public sealed partial class MainWindow : Window
 
     public void NavigateTo(string tag)
     {
-        var item = Nav.MenuItems.Concat(Nav.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
+        var item = Flatten(Nav.MenuItems.Concat(Nav.FooterMenuItems)).FirstOrDefault(i => (string)i.Tag == tag);
         if (item is not null) Nav.SelectedItem = item;
     }
+
+    /// <summary>Einträge samt Untereinträgen (Tools → Profile zusammenführen, Regel-Editor).</summary>
+    private static IEnumerable<NavigationViewItem> Flatten(IEnumerable<object> items) =>
+        items.OfType<NavigationViewItem>().SelectMany(i => Flatten(i.MenuItems).Prepend(i));
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
@@ -253,6 +257,7 @@ public sealed partial class MainWindow : Window
             "learn" => typeof(LearnPage),
             "ai" => typeof(AiPage),
             "tools" => typeof(ToolsPage),
+            "rules" => typeof(RulesPage),
             "settings" => typeof(SettingsPage),
             "about" => typeof(AboutPage),
             _ => typeof(OverviewPage),

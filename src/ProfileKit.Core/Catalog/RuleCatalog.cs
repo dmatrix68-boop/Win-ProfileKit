@@ -9,6 +9,7 @@ namespace ProfileKit.Core.Catalog;
 public sealed class RuleCatalog
 {
     private readonly Dictionary<string, ModuleRule> _byId = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _files = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyCollection<ModuleRule> Rules => _byId.Values;
 
@@ -27,6 +28,7 @@ public sealed class RuleCatalog
                     var rule = Json.Read<ModuleRule>(file);
                     Validate(rule);
                     catalog._byId[rule.Id] = rule;
+                    catalog._files[rule.Id] = file;
                 }
                 catch (Exception ex) when (ex is System.Text.Json.JsonException or FormatException or ArgumentException or InvalidDataException)
                 {
@@ -38,6 +40,9 @@ public sealed class RuleCatalog
     }
 
     public ModuleRule? Find(string id) => _byId.GetValueOrDefault(id);
+
+    /// <summary>Datei, aus der die geltende Regel stammt (bei gleicher ID die aus dem späteren Ordner).</summary>
+    public string? FileOf(string id) => _files.GetValueOrDefault(id);
 
     public ModuleRule? FindByWingetId(string wingetId) =>
         _byId.Values.FirstOrDefault(r => string.Equals(r.WingetId, wingetId, StringComparison.OrdinalIgnoreCase));

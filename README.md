@@ -49,7 +49,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   sees credentials or license files; its results are proposals you accept or discard. **Batch
   mode** for every program without a rule (from an OEM project, a winget export or the installed
   programs) with selection from the dry run; programs already reviewed and rejected
-  ([rules/rejected.list](rules/rejected.list)) are not proposed again. **Metrics**: tokens/s per step and statistics at the
+  ([rules/rejected.list](rules/rejected.list)) are not proposed again, and neither are programs you chose to
+  **ignore permanently** ("no settings", your own list in `%LOCALAPPDATA%\Win-ProfileKit\ignored.list`). **Metrics**: tokens/s per step and statistics at the
   end (tokens, speed, duration, cost).
 
 ## GUI
@@ -63,7 +64,9 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   run.
 * **Learning mode**, **AI discovery** (switchable AI tier, batch mode, proposal list),
   **Tools** (merge profiles: pick `.pkprofile` files or folders, set the order, expand a profile to
-  deselect modules (All/None), preview of duplicate and replaced modules), **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+  deselect modules (All/None), preview of duplicate and replaced modules; **rule editor**: list of all rules,
+  open ticked ones in your editor or move them to the Recycle Bin, undo "ignore permanently"), **Settings**
+  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill

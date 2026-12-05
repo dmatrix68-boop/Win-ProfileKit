@@ -339,6 +339,12 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps), Pakete aus `rules/rejected.list`
   (geprüfte und abgelehnte KI-Vorschläge, Begründung als Kommentar je Zeile; der Plan zeigt sie mit Grund)
   und Modul-ID-Konflikte. Ein abgelehntes Programm lässt sich einzeln weiter mit `ai discover --app` untersuchen.
+* Dauerhaft ignorieren (eigene Entscheidung „keine Einstellungen“): `ai ignore <winget-ID|Programm>`
+  trägt das Programm in `%LOCALAPPDATA%\Win-ProfileKit\ignored.list` ein (Format wie `rejected.list`,
+  Begründung mit Name und Datum) und verwirft offene Vorschläge dazu; `ai unignore` nimmt es wieder heraus,
+  `ai ignore` ohne Argument zeigt die Liste. Die Liste gehört dem Benutzer, nicht dem Katalog; der
+  Stapelmodus prüft sie direkt nach vorhandenen Regeln (Entscheidung „ignoriert“ mit Begründung).
+  Oberfläche: „Dauerhaft ignorieren“ bei den Vorschlägen und im Trockenlauf (nach Rückfrage).
   Aus der OEM-Projektdatei werden nur `apps.items` gelesen; winget-IDs nur für Manager/Quelle winget.
   `--dry-run` zeigt nur den Plan, `--limit n` begrenzt die Anzahl, `--retry` wiederholt offene Vorschläge,
   `--only <id,…>` beschränkt den Lauf auf die genannten Module (Muster erlaubt).
@@ -391,6 +397,17 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
 * Das Ziel muss leer sein oder wird nur mit `--force` (GUI: Rückfrage) ersetzt. Ausgabe wie beim
   Erfassen als Ordner, Ordner + `.pkprofile` oder nur `.pkprofile`.
 
+### 4.11 Regel-Editor
+* GUI-Seite *Tools → Regel-Editor*: Liste aller geladenen Regeln (Katalog und eigene, mit winget-ID,
+  Herkunft und Datei), filterbar. Nichts ist vorausgewählt (opt-in).
+* *Bearbeiten* öffnet die angekreuzten Regeldateien (oder eine über den Stift der Zeile) im externen
+  Editor. Editor in den Einstellungen (`ui.json`, `editor`); leer = Notepad++, falls installiert, sonst
+  der Windows-Editor. Fehlerhafte Regeldateien nach dem Bearbeiten zeigt die Seite beim Aktualisieren an.
+* *Löschen* verschiebt die angekreuzten Regeldateien nach Rückfrage in den Papierkorb
+  (`profilekit catalog delete <id>[,<id>…]`). Gelöscht wird die Datei der geltenden Regel; verdeckte
+  eine eigene Regel eine Katalogregel gleicher ID, gilt danach wieder diese (wird gemeldet).
+* Darunter die dauerhaft ignorierten Programme (4.8) mit „Nicht mehr ignorieren“.
+
 ## 5. Architektur
 
 ```
@@ -417,6 +434,7 @@ rules/                   Regelkatalog (JSON)
 profilekit users                                   lokale Benutzerprofile anzeigen
 profilekit inventory [--out datei.json]            installierte Software + passende Regeln
 profilekit catalog                                 Regelkatalog anzeigen
+profilekit catalog delete <id>[,<id>…]             Regeldateien in den Papierkorb
 profilekit capture  --out <Ordner> --name <Name> (--modules a,b | --installed)
                     [--user <Name>]
 profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip]
@@ -435,6 +453,7 @@ profilekit ai status | models | config | key set|remove
 profilekit ai discover --app <Programm> [--winget <id>] [--id <modul-id>] [--provider …] [--model …]
 profilekit ai discover (--from-oemproj <Datei> | --from-winget <Datei> | --installed) [--limit n] [--retry] [--dry-run]
 profilekit ai proposals [--show <id>] | accept <id>|all [--force] | reject <id>|all
+profilekit ai ignore [<winget-ID|Programm> [--name <Name>] [--reason <Text>]] | unignore <Eintrag>
 profilekit mcp | mcp install [--uninstall] | mcp config
 Global: --lang de|en, --rules <Ordner>, --verbose
 ```
@@ -446,7 +465,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
 | **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅, Netzwerkquelle ✅ |
 | **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
-| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Einstellungen |
+| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Tools (Zusammenführen, Regel-Editor), Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |
 
 ## 8. Bewusst ausgeschlossen (Version 1)
