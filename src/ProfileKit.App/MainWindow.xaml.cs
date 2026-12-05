@@ -80,7 +80,9 @@ public sealed partial class MainWindow : Window
     public bool IsBusy => _runner.IsRunning;
 
     /// <summary>Führt die CLI aus; Ausgabe landet im Protokoll. Liefert den Exitcode oder null, wenn schon etwas läuft.</summary>
-    public async Task<int?> RunCliAsync(IEnumerable<string> args, string? stdin = null)
+    /// <remarks>IList statt IEnumerable: Collection-Ausdrücke wie ["ai", "status"] bekommen so einen festen Typ (List);
+    /// sonst warnt CsWinRT (CsWinRT1032, Trimming).</remarks>
+    public async Task<int?> RunCliAsync(IList<string> args, string? stdin = null)
     {
         if (_runner.IsRunning)
         {
