@@ -14,8 +14,8 @@
 
   Als Administrator ausführen, sonst zeigt die Oberfläche den Hinweis "Ohne Administratorrechte".
   Beispiel:
-    dotnet publish src/ProfileKit.App -c Release -r win-x64 -p:Platform=x64 --self-contained -p:Version=1.5.0 -o out\gui
-    dotnet publish src/ProfileKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=1.5.0 -o out\gui
+    dotnet publish src/ProfileKit.App -c Release -r win-x64 -p:Platform=x64 --self-contained -o out\gui
+    dotnet publish src/ProfileKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out\gui
     .\tools\readme-screenshots.ps1 -Exe out\gui\profilekit-gui.exe
 #>
 param(

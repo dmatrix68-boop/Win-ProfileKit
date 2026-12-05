@@ -1,0 +1,47 @@
+<Project>
+  <!--
+    Version ohne -p:Version (lokaler Build, Visual Studio): aus dem letzten Git-Tag vX.Y.Z.
+      genau auf dem Tag, ohne Änderungen:   Version 1.7.0, InformationalVersion 1.7.0+<Commit> (wie im Release)
+      Commits nach dem Tag / Änderungen:    Version 1.7.0, InformationalVersion 1.7.0+3.g69c320a(.dirty)
+    Ohne Git oder ohne Tag (z. B. flacher Checkout in der CI): 0.0.0.
+    Git ohne optionale Sperren: Die Projekte bauen parallel, und die Prüfung auf Änderungen (dirty) frischt sonst den
+    Git-Index unter Sperre auf – gleichzeitige Aufrufe scheitern dann.
+    Der Release-Workflow übergibt -p:Version=<Tag>; dann läuft dieses Target nicht (PkVersionFromGit, Directory.Build.props).
+  -->
+  <Target Name="PkVersionFromGit" BeforeTargets="GetAssemblyVersion" Condition="'$(PkVersionFromGit)' == 'true'">
+    <!-- git.exe direkt suchen: Exec läuft über cmd.exe, und ein fehlerhafter PATH (z. B. ein einzelnes Anführungszeichen)
+         lässt cmd.exe git nicht finden, obwohl PowerShell es findet. Mit -p:PkGit=<Pfad> vorgebbar. -->
+    <PropertyGroup>
+      <_PkGitExe>$(PkGit)</_PkGitExe>
+      <_PkGitExe Condition="'$(_PkGitExe)' == '' and '$(ProgramW6432)' != '' and Exists('$(ProgramW6432)\Git\cmd\git.exe')">$(ProgramW6432)\Git\cmd\git.exe</_PkGitExe>
+      <_PkGitExe Condition="'$(_PkGitExe)' == '' and '$(ProgramFiles)' != '' and Exists('$(ProgramFiles)\Git\cmd\git.exe')">$(ProgramFiles)\Git\cmd\git.exe</_PkGitExe>
+      <_PkGitExe Condition="'$(_PkGitExe)' == '' and '$(VsInstallRoot)' != '' and Exists('$(VsInstallRoot)\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe')">$(VsInstallRoot)\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe</_PkGitExe>
+      <_PkGitExe Condition="'$(_PkGitExe)' == ''">git</_PkGitExe>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_PkGitExe)&quot; --no-optional-locks describe --tags --match &quot;v[0-9]*&quot; --long --dirty" WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" EchoOff="true"
+          ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_PkDescribe" />
+      <Output TaskParameter="ExitCode" PropertyName="_PkDescribeExit" />
+    </Exec>
+    <PropertyGroup>
+      <_PkPattern>^v(\d+\.\d+\.\d+)-(\d+)-g([0-9a-f]+)(-dirty)?$</_PkPattern>
+      <_PkOk>false</_PkOk>
+      <_PkOk Condition="'$(_PkDescribeExit)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_PkDescribe)', '$(_PkPattern)'))">true</_PkOk>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(_PkOk)' == 'true'">
+      <Version>$([System.Text.RegularExpressions.Regex]::Replace('$(_PkDescribe)', '$(_PkPattern)', '$1'))</Version>
+      <_PkAhead>$([System.Text.RegularExpressions.Regex]::Replace('$(_PkDescribe)', '$(_PkPattern)', '$2'))</_PkAhead>
+      <_PkCommit>$([System.Text.RegularExpressions.Regex]::Replace('$(_PkDescribe)', '$(_PkPattern)', '$3'))</_PkCommit>
+      <_PkDirty Condition="$(_PkDescribe.EndsWith('-dirty'))">.dirty</_PkDirty>
+    </PropertyGroup>
+    <!-- Nach dem Tag weitergebaut: Abstand und Commit sichtbar machen (Über-Seite) statt des SDK-Anhangs +<Commit> -->
+    <PropertyGroup Condition="'$(_PkOk)' == 'true' and ('$(_PkAhead)' != '0' or '$(_PkDirty)' != '')">
+      <InformationalVersion>$(Version)+$(_PkAhead).g$(_PkCommit)$(_PkDirty)</InformationalVersion>
+      <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(_PkOk)' != 'true'">
+      <Version>0.0.0</Version>
+    </PropertyGroup>
+  </Target>
+</Project>

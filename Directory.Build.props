@@ -7,7 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>1.2.0</Version>
+    <!-- Version: Release-Workflow übergibt -p:Version=<Tag>; sonst liest Directory.Build.targets den letzten
+         Git-Tag vX.Y.Z (lokaler Build, Visual Studio). -->
+    <PkVersionFromGit Condition="'$(Version)' == ''">true</PkVersionFromGit>
     <Company>Win-ProfileKit</Company>
     <Product>Win-ProfileKit</Product>
     <InvariantGlobalization>false</InvariantGlobalization>

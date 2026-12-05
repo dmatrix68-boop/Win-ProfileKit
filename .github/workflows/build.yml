@@ -14,6 +14,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # mit Tags: die Version kommt aus dem letzten Tag vX.Y.Z (Directory.Build.targets)
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -45,6 +47,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # mit Tags: die Version kommt aus dem letzten Tag vX.Y.Z (Directory.Build.targets)
 
       - uses: actions/setup-dotnet@v6
         with:
