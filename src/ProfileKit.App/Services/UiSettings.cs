@@ -14,6 +14,9 @@ public sealed record UiSettings
     /// <summary>Fensterposition und -größe beim letzten Schließen (physische Pixel, normaler Zustand).</summary>
     public WindowPlacement? Window { get; init; }
 
+    /// <summary>Höhe des Protokolltexts in DIPs (per Ziehgriff eingestellt); null = Standard.</summary>
+    public double? LogHeight { get; init; }
+
     public static string Path => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Win-ProfileKit", "ui.json");
 
