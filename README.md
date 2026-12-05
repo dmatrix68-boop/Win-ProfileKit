@@ -66,7 +66,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   deselect modules (All/None), preview of duplicate and replaced modules), **Settings** (language, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
-"Copy"), running metrics in the status line. Without administrator rights the GUI offers to
+"Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill
+the window), running metrics in the status line. Without administrator rights the GUI offers to
 restart as administrator. Window position and size are remembered.
 
 <table>

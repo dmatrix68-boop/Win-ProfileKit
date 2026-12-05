@@ -72,7 +72,8 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   (Sprache, KI-Stufen, Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
-„Kopieren“), laufende Kennzahlen in der Statuszeile. Ohne Administratorrechte bietet die
+„Kopieren“; Höhe mit dem Griff am oberen Rand ziehbar, Vollbild-Schalter für das ganze Fenster),
+laufende Kennzahlen in der Statuszeile. Ohne Administratorrechte bietet die
 Oberfläche einen Neustart als Administrator an. Fensterposition und -größe bleiben erhalten.
 
 <table>

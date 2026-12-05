@@ -25,7 +25,73 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => SavePlacement();
         AdminBar.IsOpen = !Elevation.IsAdministrator();
         _runner.Line += (line, isError) => DispatcherQueue.TryEnqueue(() => OnCliLine(line, isError));
+        _logHeight = Math.Max(MinLogHeight, UiSettings.Load().LogHeight ?? DefaultLogHeight);
+        LogScroll.Height = _logHeight;
+        LogGrip.DragStarted += () => _dragStartHeight = LogScroll.ActualHeight;
+        LogGrip.Dragging += dy => SetLogHeight(_dragStartHeight - dy);
         Nav.SelectedItem = Nav.MenuItems[0];
+    }
+
+    // ------------------------------------------------------ Protokollhöhe und Vollbild
+
+    private const double DefaultLogHeight = 180, MinLogHeight = 80, MinPageHeight = 160;
+    private double _logHeight;        // gewünschte Höhe (gespeichert); angezeigt wird höchstens, was Platz hat
+    private double _dragStartHeight;
+
+    private bool IsFullView => FullViewButton.IsChecked == true;
+
+    /// <summary>Höhe aller Teile um den Protokolltext herum: Kopfzeile, Ränder, Griff.</summary>
+    private double LogChrome => Math.Max(0, LogPanel.ActualHeight - LogScroll.ActualHeight)
+                                + LogPanel.Margin.Top + LogPanel.Margin.Bottom;
+
+    private double AvailableHeight => RootGrid.ActualHeight - (AdminBar.IsOpen ? AdminBar.ActualHeight : 0) - LogChrome;
+
+    /// <summary>Neue Höhe vom Ziehgriff: begrenzt, damit oben immer noch etwas von der Seite sichtbar bleibt.</summary>
+    private void SetLogHeight(double height)
+    {
+        _logHeight = Math.Max(MinLogHeight, Math.Min(height, AvailableHeight - MinPageHeight));
+        LogScroll.Height = _logHeight;
+    }
+
+    /// <summary>Passt die Höhe an die Fenstergröße an: im Vollbild ganz ausfüllen, sonst die gewünschte Höhe, soweit Platz ist.</summary>
+    private void FitLog()
+    {
+        if (!LogExpander.IsExpanded || RootGrid.ActualHeight <= 0) return;
+        LogScroll.Height = IsFullView
+            ? Math.Max(MinLogHeight, AvailableHeight)
+            : Math.Max(MinLogHeight, Math.Min(_logHeight, AvailableHeight - MinPageHeight));
+    }
+
+    private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e) => FitLog();
+
+    private void LogExpander_Expanding(Expander sender, ExpanderExpandingEventArgs args)
+    {
+        LogGrip.Visibility = IsFullView ? Visibility.Collapsed : Visibility.Visible;
+        DispatcherQueue.TryEnqueue(FitLog);
+    }
+
+    /// <summary>Zugeklapptes Protokoll im Vollbild ließe ein leeres Fenster zurück – also Vollbild verlassen.</summary>
+    private void LogExpander_Collapsed(Expander sender, ExpanderCollapsedEventArgs args)
+    {
+        LogGrip.Visibility = Visibility.Collapsed;
+        FullViewButton.IsChecked = false;
+    }
+
+    /// <summary>Vollbild: Navigation und Seite ausblenden, Protokoll füllt das Fenster. Zurück: alte Höhe.</summary>
+    private void FullView_Changed(object sender, RoutedEventArgs e)
+    {
+        var full = IsFullView;
+        Nav.Visibility = full ? Visibility.Collapsed : Visibility.Visible;
+        LogGrip.Visibility = !full && LogExpander.IsExpanded ? Visibility.Visible : Visibility.Collapsed;
+        LogPanel.Margin = new Thickness(8, full ? 8 : 0, 8, 8);
+        FullViewIcon.Glyph = full ? "" : "";
+        var hint = Localizer.T(full ? "ui-log-fullview-exit" : "ui-log-fullview");
+        ToolTipService.SetToolTip(FullViewButton, hint);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(FullViewButton, hint);
+        if (full) LogExpander.IsExpanded = true;
+        else LogScroll.Height = _logHeight;   // sofort zurück, sonst blitzt die volle Höhe über der Seite auf
+        RootGrid.UpdateLayout();
+        FitLog();
     }
 
     // ------------------------------------------------------ Fensterlage
@@ -69,8 +135,9 @@ public sealed partial class MainWindow : Window
         try
         {
             var maximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
-            if (_normalBounds is not { } b) return;
-            (UiSettings.Load() with { Window = new WindowPlacement(b.X, b.Y, b.Width, b.Height, maximized) }).Save();
+            var settings = UiSettings.Load() with { LogHeight = Math.Round(_logHeight) };
+            if (_normalBounds is { } b) settings = settings with { Window = new WindowPlacement(b.X, b.Y, b.Width, b.Height, maximized) };
+            settings.Save();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { }
     }
