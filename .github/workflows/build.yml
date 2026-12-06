@@ -93,6 +93,27 @@ jobs:
         shell: pwsh
         run: ./tools/gui-startup-test.ps1 -Exe ./artifacts/profilekit-gui/profilekit-gui.exe -Arguments '--page backup' -Seconds 15
 
+      # Light-Paket: Oberfläche ohne WinUI 3 – die Windows App Runtime kommt vom System. Der Runner hat sie nicht;
+      # Install-WindowsAppRuntime.ps1 installiert sie wie der Starter des Light-Pakets und wird so mitgeprüft.
+      - name: Publish GUI (Light, without runtimes)
+        run: >
+          dotnet publish src/ProfileKit.App -c Release -r win-x64 -p:Platform=x64 --no-self-contained
+          -p:WindowsAppSDKSelfContained=false -o artifacts/profilekit-gui-light
+
+      - name: Add CLI next to the GUI (Light)
+        run: Copy-Item artifacts/profilekit-gui/profilekit.exe artifacts/profilekit-gui-light
+
+      - name: Install Windows App Runtime (Light)
+        shell: pwsh
+        run: |
+          Copy-Item tools/Install-WindowsAppRuntime.ps1 artifacts/profilekit-gui-light
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File artifacts/profilekit-gui-light/Install-WindowsAppRuntime.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Install-WindowsAppRuntime.ps1: Exitcode $LASTEXITCODE" }
+
+      - name: Startup test (Light)
+        shell: pwsh
+        run: ./tools/gui-startup-test.ps1 -Exe ./artifacts/profilekit-gui-light/profilekit-gui.exe -Seconds 15
+
       - uses: actions/upload-artifact@v7
         with:
           name: profilekit-gui-win-x64
