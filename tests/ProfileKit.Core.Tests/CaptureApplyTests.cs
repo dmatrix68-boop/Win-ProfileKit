@@ -173,6 +173,54 @@ public class CaptureApplyTests
         Assert.Equal("Profil", opened.ReadManifest().Name);
         Assert.Equal("inhalt", File.ReadAllText(opened.PackagedPathFor("tool", @"%APPDATA%\Tool\ü.ini")));
         Assert.Equal("Vendor.Tool", opened.ReadModule("tool").WingetId);
+        Assert.Equal(ArchiveFormat.Zip, SevenZip.Detect(archive));
+    }
+
+    /// <summary>Wie <see cref="Archive_round_trip"/>, aber als 7z – läuft nur, wenn 7-Zip vorhanden ist (CI: windows-latest).</summary>
+    [Fact]
+    public void Archive_round_trip_7z()
+    {
+        if (!SevenZip.IsAvailable) return;
+        using var root = new TempRoot();
+        var alt = root.User("alt");
+        Write(PathTokens.Expand(@"%APPDATA%\Tool\ü.ini", alt), "inhalt");
+        // eine zweite profile.json tiefer im Baum darf PeekManifest nicht verwirren
+        Write(PathTokens.Expand(@"%APPDATA%\Tool\profile.json", alt), "{}");
+        var package = new ProfilePackage(Path.Combine(root.Path, "Profil"));
+        var entry = new CaptureService().CaptureModule(package, Rule(), alt, new MemoryRegistryBackend()).Entry;
+        package.WriteManifest(new ProfileManifest
+        {
+            Name = "Profil 7z",
+            Source = new SourceInfo { Machine = "m", UserName = "alt", ProfilePath = alt.ProfilePath },
+            Modules = [entry],
+        });
+
+        var archive = Path.Combine(root.Path, "Profil" + ProfilePackage.ArchiveExtension);
+        package.ExportArchive(archive, ArchiveFormat.SevenZip);
+        Assert.Equal(ArchiveFormat.SevenZip, SevenZip.Detect(archive));
+        Assert.Equal("Profil 7z", ProfilePackage.PeekManifest(archive).Name);
+        Assert.Contains("profile.json", SevenZip.List(archive));
+
+        var opened = ProfilePackage.Open(archive);
+        Assert.Equal("Profil 7z", opened.ReadManifest().Name);
+        Assert.Equal("inhalt", File.ReadAllText(opened.PackagedPathFor("tool", @"%APPDATA%\Tool\ü.ini")));
+        Assert.Equal("Vendor.Tool", opened.ReadModule("tool").WingetId);
+
+        // erneutes Packen ersetzt das Archiv, statt es zu ergänzen
+        package.ExportArchive(archive, ArchiveFormat.SevenZip);
+        Assert.Equal(SevenZip.List(archive).Count, SevenZip.List(archive).Distinct().Count());
+    }
+
+    [Fact]
+    public void Detect_treats_short_and_zip_files_as_zip()
+    {
+        using var root = new TempRoot();
+        var tiny = Path.Combine(root.Path, "tiny.pkprofile");
+        File.WriteAllBytes(tiny, [0x37, 0x7A]);
+        Assert.Equal(ArchiveFormat.Zip, SevenZip.Detect(tiny));
+        var fake7z = Path.Combine(root.Path, "fake.pkprofile");
+        File.WriteAllBytes(fake7z, [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C, 0, 4]);
+        Assert.Equal(ArchiveFormat.SevenZip, SevenZip.Detect(fake7z));
     }
 
     [Theory]

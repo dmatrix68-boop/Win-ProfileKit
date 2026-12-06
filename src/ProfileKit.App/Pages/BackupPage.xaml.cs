@@ -30,12 +30,13 @@ public sealed partial class BackupPage : Page
     private int _loadRun;
 
     private static readonly BackupFrequency[] Frequencies = [BackupFrequency.Daily, BackupFrequency.Weekly, BackupFrequency.Monthly, BackupFrequency.Logon];
+    private static readonly BackupFormat[] Formats = [BackupFormat.Archive, BackupFormat.SevenZip, BackupFormat.Folder];
 
     public BackupPage()
     {
         InitializeComponent();
         JobList.ItemsSource = _jobs;
-        FormatBox.ItemsSource = new[] { Localizer.T("ui-backup-format-zip"), Localizer.T("ui-backup-format-folder") };
+        FormatBox.ItemsSource = new[] { Localizer.T("ui-backup-format-zip"), Localizer.T("ui-backup-format-7z"), Localizer.T("ui-backup-format-folder") };
         FrequencyBox.ItemsSource = new[]
         {
             Localizer.T("ui-backup-daily"), Localizer.T("ui-backup-weekly"), Localizer.T("ui-backup-monthly"), Localizer.T("ui-backup-logon"),
@@ -115,7 +116,7 @@ public sealed partial class BackupPage : Page
         var next = job.Enabled && e.NextRun is { } n ? n.ToString("g") : "–";
         var line1 = Localizer.T("ui-backup-item-when", job.Schedule.Describe(), next);
         var line2 = Localizer.T("ui-backup-item-target", job.Target, job.Keep,
-            Localizer.T(job.Format == BackupFormat.Archive ? "backup-format-zip" : "backup-format-folder"), ModuleNames(job.Modules));
+            BackupJob.FormatText(job.Format), ModuleNames(job.Modules));
 
         var status = BackupStatus.Load(e.TaskName);
         var line3 = status is null
@@ -204,7 +205,7 @@ public sealed partial class BackupPage : Page
         FormTitle.Text = editing is null ? Localizer.T("ui-backup-form-new") : Localizer.T("ui-backup-form-edit", editing);
         NameBox.Text = job.Name;
         TargetBox.Text = job.Target;
-        FormatBox.SelectedIndex = job.Format == BackupFormat.Archive ? 0 : 1;
+        FormatBox.SelectedIndex = Math.Max(0, Array.IndexOf(Formats, job.Format));
         KeepBox.Value = job.Keep;
         var s = job.Schedule;
         StartDateBox.Date = new DateTimeOffset(s.Start.Date);
@@ -264,7 +265,7 @@ public sealed partial class BackupPage : Page
             Modules = _modules,
             Target = TargetBox.Text.Trim(),
             Keep = double.IsNaN(KeepBox.Value) ? 5 : (int)KeepBox.Value,
-            Format = FormatBox.SelectedIndex == 1 ? BackupFormat.Folder : BackupFormat.Archive,
+            Format = Formats[Math.Max(0, FormatBox.SelectedIndex)],
             Highest = HighestBox.IsChecked == true,
             CatchUp = CatchUpBox.IsChecked == true,
             Schedule = new BackupSchedule

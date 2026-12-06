@@ -84,6 +84,10 @@ public static partial class Localizer
         ["merge-input"] = "  {0}: {1} Module ({2}@{3})",
         ["merge-conflict"] = "  {0}: aus {1} übernommen, verworfen aus {2}",
         ["merge-done"] = "Zusammengeführt: {0} Module → {1}",
+        // 7-Zip
+        ["sevenzip-missing"] = "7-Zip wurde nicht gefunden. Es liegt den Release-Paketen bei (Ordner 7-Zip neben profilekit.exe); sonst 7-Zip installieren (winget install 7zip.7zip).",
+        ["sevenzip-failed"] = "7-Zip meldet einen Fehler (Exitcode {0}): {1}",
+        ["archive-bad-entry"] = "Ungültiger Eintrag im Archiv (Pfad außerhalb des Profils): {0}",
         // Backup-Jobs (SPEC 4.12)
         ["backup-when-daily"] = "Täglich um {0}",
         ["backup-when-days"] = "Alle {0} Tage um {1}",
@@ -124,6 +128,7 @@ public static partial class Localizer
         ["backup-list-when"] = "Zeitplan: {0} · nächster Lauf: {1}",
         ["backup-list-target"] = "Ziel: {0} · behält {1} Versionen · {2}",
         ["backup-format-zip"] = ".pkprofile",
+        ["backup-format-7z"] = ".pkprofile (7-Zip)",
         ["backup-format-folder"] = "Ordner",
         ["backup-list-modules"] = "{0} Module: {1}",
         ["backup-list-last"] = "Letzter Lauf: {0} · Exitcode {1} · {2}",
@@ -321,6 +326,10 @@ public static partial class Localizer
         ["merge-input"] = "  {0}: {1} modules ({2}@{3})",
         ["merge-conflict"] = "  {0}: taken from {1}, dropped from {2}",
         ["merge-done"] = "Merged: {0} modules → {1}",
+        // 7-Zip
+        ["sevenzip-missing"] = "7-Zip was not found. It ships with the release packages (folder 7-Zip next to profilekit.exe); otherwise install 7-Zip (winget install 7zip.7zip).",
+        ["sevenzip-failed"] = "7-Zip reports an error (exit code {0}): {1}",
+        ["archive-bad-entry"] = "Invalid entry in the archive (path outside the profile): {0}",
         // Backup jobs (SPEC 4.12)
         ["backup-when-daily"] = "Daily at {0}",
         ["backup-when-days"] = "Every {0} days at {1}",
@@ -361,6 +370,7 @@ public static partial class Localizer
         ["backup-list-when"] = "Schedule: {0} · next run: {1}",
         ["backup-list-target"] = "Target: {0} · keeps {1} versions · {2}",
         ["backup-format-zip"] = ".pkprofile",
+        ["backup-format-7z"] = ".pkprofile (7-Zip)",
         ["backup-format-folder"] = "folder",
         ["backup-list-modules"] = "{0} modules: {1}",
         ["backup-list-last"] = "Last run: {0} · exit code {1} · {2}",

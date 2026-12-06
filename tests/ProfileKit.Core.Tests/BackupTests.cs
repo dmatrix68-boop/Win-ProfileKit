@@ -91,6 +91,26 @@ public class BackupTests
             "--out", @"D:\Meine Backups\", "--keep", "7", "--zip-only", "--lang", "en"], args);
     }
 
+    [Theory]
+    [InlineData(BackupFormat.Folder, "folder")]
+    [InlineData(BackupFormat.Archive, "zip")]
+    [InlineData(BackupFormat.SevenZip, "7z")]
+    public void Format_round_trips_through_create_and_run_arguments(BackupFormat format, string key)
+    {
+        var job = Sample(new BackupSchedule()) with { Format = format };
+        var create = job.CreateArgs();
+        Assert.Equal(key, create[create.IndexOf("--format") + 1]);
+        Assert.Equal(format, RoundTripArgs(job).Format);
+
+        var run = job.RunArgs();
+        Assert.Equal(format != BackupFormat.Folder, run.Contains("--zip-only"));
+        Assert.Equal(format == BackupFormat.SevenZip, run.Contains("--7z"));
+        // backup run liest das Format aus --zip-only/--7z zurück
+        var parsed = BackupJob.FromOptions(name => run.IndexOf("--" + name) is var i and >= 0 && i + 1 < run.Count ? run[i + 1] : null,
+            name => run.Contains("--" + name));
+        Assert.Equal(format, parsed.Format);
+    }
+
     [Fact]
     public void Schedule_edited_in_task_scheduler_wins_over_stored_job()
     {

@@ -78,19 +78,29 @@ public sealed class ProfilePackage
         Json.Write(path, values);
     }
 
-    /// <summary>Packt den Ordner als <c>.pkprofile</c> (ZIP).</summary>
-    public void ExportArchive(string archivePath)
+    /// <summary>
+    /// Packt den Ordner als <c>.pkprofile</c>: ZIP (Standard) oder 7z über 7-Zip mit maximaler Kompression. Die Endung
+    /// bleibt in beiden Fällen gleich; beim Lesen wird das Format an der Signatur erkannt.
+    /// </summary>
+    public void ExportArchive(string archivePath, ArchiveFormat format = ArchiveFormat.Zip)
     {
         if (!Exists) throw new InvalidOperationException("Profil ist leer – nichts zu exportieren.");
         if (File.Exists(archivePath)) File.Delete(archivePath);
-        ZipFile.CreateFromDirectory(Root, archivePath, CompressionLevel.Optimal, includeBaseDirectory: false);
+        if (format == ArchiveFormat.SevenZip) SevenZip.Pack(Root, archivePath);
+        else ZipFile.CreateFromDirectory(Root, archivePath, CompressionLevel.Optimal, includeBaseDirectory: false);
     }
 
-    /// <summary>Entpackt ein <c>.pkprofile</c> in einen Ordner (Schutz gegen Pfade außerhalb des Ziels).</summary>
+    /// <summary>Entpackt ein <c>.pkprofile</c> (ZIP oder 7z) in einen Ordner (Schutz gegen Pfade außerhalb des Ziels).</summary>
     public static ProfilePackage ImportArchive(string archivePath, string targetDirectory)
     {
         var root = Path.GetFullPath(targetDirectory);
         Directory.CreateDirectory(root);
+        if (SevenZip.Detect(archivePath) == ArchiveFormat.SevenZip)
+        {
+            SevenZip.Extract(archivePath, root);
+            var extracted = new ProfilePackage(root);
+            return extracted.Exists ? extracted : throw new InvalidDataException($"Archiv enthält kein {ManifestFileName}.");
+        }
         using var zip = ZipFile.OpenRead(archivePath);
         foreach (var entry in zip.Entries)
         {
@@ -109,7 +119,14 @@ public sealed class ProfilePackage
     /// <summary>Liest nur <c>profile.json</c> aus einem Ordner oder Archiv – ohne zu entpacken (für Listen in der Oberfläche).</summary>
     public static ProfileManifest PeekManifest(string pathOrArchive)
     {
-        if (File.Exists(pathOrArchive) && pathOrArchive.EndsWith(ArchiveExtension, StringComparison.OrdinalIgnoreCase))
+        if (IsArchive(pathOrArchive) && SevenZip.Detect(pathOrArchive) == ArchiveFormat.SevenZip)
+        {
+            var json = SevenZip.ReadEntry(pathOrArchive, ManifestFileName);
+            if (json.Length == 0) throw new InvalidDataException($"Archiv enthält kein {ManifestFileName}.");
+            return System.Text.Json.JsonSerializer.Deserialize<ProfileManifest>(json, Json.Options)
+                ?? throw new InvalidDataException($"Ungültiges {ManifestFileName} in {pathOrArchive}.");
+        }
+        if (IsArchive(pathOrArchive))
         {
             using var zip = ZipFile.OpenRead(pathOrArchive);
             var entry = zip.Entries.FirstOrDefault(e => e.FullName.Replace('\\', '/').Equals(ManifestFileName, StringComparison.OrdinalIgnoreCase))
@@ -121,10 +138,13 @@ public sealed class ProfilePackage
         return new ProfilePackage(pathOrArchive).ReadManifest();
     }
 
+    /// <summary>Eine Datei (kein Ordner) gilt als Archiv – <c>.pkprofile</c>, aber auch ein umbenanntes <c>.7z</c>/<c>.zip</c>.</summary>
+    public static bool IsArchive(string path) => File.Exists(path);
+
     /// <summary>Öffnet einen Ordner oder entpackt ein Archiv in einen temporären Ordner.</summary>
     public static ProfilePackage Open(string pathOrArchive)
     {
-        if (File.Exists(pathOrArchive) && pathOrArchive.EndsWith(ArchiveExtension, StringComparison.OrdinalIgnoreCase))
+        if (IsArchive(pathOrArchive))
         {
             var temp = Path.Combine(Path.GetTempPath(), "Win-ProfileKit", Path.GetFileNameWithoutExtension(pathOrArchive) + "-" + Guid.NewGuid().ToString("N")[..8]);
             return ImportArchive(pathOrArchive, temp);

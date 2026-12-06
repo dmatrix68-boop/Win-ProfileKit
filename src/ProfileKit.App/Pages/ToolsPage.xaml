@@ -108,12 +108,15 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="200" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox x:Name="FolderBox" Header="{l:Loc Key=ui-tools-merge-folder}" />
             <Button Grid.Column="1" Content="{l:Loc Key=ui-browse}" Click="Browse_Click" VerticalAlignment="Bottom" />
             <TextBox Grid.Column="2" x:Name="NameBox" Header="{l:Loc Key=ui-capture-name}" />
             <ComboBox Grid.Column="3" x:Name="OutputBox" Header="{l:Loc Key=ui-capture-output}" MinWidth="190" VerticalAlignment="Bottom"
-                      ToolTipService.ToolTip="{l:Loc Key=ui-capture-output-hint}" />
+                      ToolTipService.ToolTip="{l:Loc Key=ui-capture-output-hint}" SelectionChanged="Output_Changed" />
+            <CheckBox Grid.Column="4" x:Name="SevenZipBox" Content="{l:Loc Key=ui-output-7z}" VerticalAlignment="Bottom" MinWidth="0"
+                      ToolTipService.ToolTip="{l:Loc Key=ui-output-7z-hint}" Checked="SevenZip_Changed" Unchecked="SevenZip_Changed" />
         </Grid>
 
         <Button Grid.Row="6" x:Name="MergeButton" Content="{l:Loc Key=ui-tools-merge-start}" Click="Merge_Click"

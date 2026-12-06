@@ -6,8 +6,8 @@ namespace ProfileKit.Core.Backup;
 /// <summary>Wie oft ein Backup-Job läuft.</summary>
 public enum BackupFrequency { Daily, Weekly, Monthly, Logon }
 
-/// <summary>Ablage einer Sicherung: Profilordner oder nur das Archiv <c>.pkprofile</c>.</summary>
-public enum BackupFormat { Folder, Archive }
+/// <summary>Ablage einer Sicherung: Profilordner, Archiv <c>.pkprofile</c> (ZIP) oder <c>.pkprofile</c> mit 7-Zip (7z, maximale Kompression).</summary>
+public enum BackupFormat { Folder, Archive, SevenZip }
 
 /// <summary>
 /// Zeitplan eines Backup-Jobs, wie er in der Aufgabenplanung angelegt wird.
@@ -147,7 +147,8 @@ public sealed record BackupJob
     public List<string> RunArgs()
     {
         var args = new List<string> { "backup", "run", "--name", Name.Trim(), "--modules", string.Join(',', Modules), "--out", Target.Trim(), "--keep", Keep.ToString(CultureInfo.InvariantCulture) };
-        if (Format == BackupFormat.Archive) args.Add("--zip-only");
+        if (Format != BackupFormat.Folder) args.Add("--zip-only");
+        if (Format == BackupFormat.SevenZip) args.Add("--7z");
         return args;
     }
 
@@ -159,7 +160,7 @@ public sealed record BackupJob
         {
             "backup", "create", "--name", Name.Trim(), "--modules", string.Join(',', Modules), "--out", Target.Trim(),
             "--keep", Keep.ToString(CultureInfo.InvariantCulture),
-            "--format", Format == BackupFormat.Archive ? "zip" : "folder",
+            "--format", FormatKey(Format),
             "--schedule", s.Frequency.ToString().ToLowerInvariant(),
         };
         if (s.Frequency != BackupFrequency.Logon)
@@ -199,9 +200,10 @@ public sealed record BackupJob
         if (get("at") is { } atText && !TimeSpan.TryParseExact(atText, ["h\\:mm", "hh\\:mm"], CultureInfo.InvariantCulture, out time))
             throw new FormatException(Localizer.T("backup-bad-time", atText));
 
-        var format = (get("format") ?? (has("zip-only") ? "zip" : "folder")).Trim().ToLowerInvariant() switch
+        var format = (get("format") ?? (has("zip-only") ? (has("7z") ? "7z" : "zip") : "folder")).Trim().ToLowerInvariant() switch
         {
             "zip" or "archive" or "pkprofile" => BackupFormat.Archive,
+            "7z" or "7zip" or "7-zip" or "sevenzip" => BackupFormat.SevenZip,
             "folder" or "ordner" => BackupFormat.Folder,
             var other => throw new FormatException(Localizer.T("backup-bad-format", other)),
         };
@@ -225,6 +227,17 @@ public sealed record BackupJob
             },
         };
     }
+
+    /// <summary>Kürzel für <c>--format</c>: folder, zip, 7z.</summary>
+    public static string FormatKey(BackupFormat format) => format switch
+    {
+        BackupFormat.Folder => "folder",
+        BackupFormat.SevenZip => "7z",
+        _ => "zip",
+    };
+
+    /// <summary>Anzeigetext des Formats (Liste, Protokoll).</summary>
+    public static string FormatText(BackupFormat format) => Localizer.T("backup-format-" + FormatKey(format));
 
     private static int ParseInt(string? text, int fallback) =>
         text is null ? fallback

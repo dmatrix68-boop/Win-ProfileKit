@@ -4,7 +4,7 @@
   Checks whether the .NET runtime (x64) required by Win-ProfileKit is present and installs it if needed.
 
 .DESCRIPTION
-  Gehört zum framework-abhängigen Paket (Win-ProfileKit-<Version>-win-x64-net11.zip).
+  Gehört zum Light-Paket (Win-ProfileKit-<Version>-win-x64-light.zip); WinUI 3: Install-WindowsAppRuntime.ps1.
   Gesucht wird dort, wo auch profilekit.exe / profilekit-gui.exe die Runtime suchen:
   DOTNET_ROOT(_X64), registrierter Installationsort und %ProgramFiles%\dotnet.
   Fehlt sie, wird der offizielle Installer von Microsoft geladen, die Signatur geprüft und

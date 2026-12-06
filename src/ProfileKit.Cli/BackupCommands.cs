@@ -28,6 +28,7 @@ internal sealed partial class Commands
     {
         var job = JobFromArgs();
         ThrowIfInvalid(job);
+        if (job.Format == BackupFormat.SevenZip && !ProfileKit.Core.Packaging.SevenZip.IsAvailable) throw new CliException(T("sevenzip-missing"));
         var replace = args.Get("replace");
         var renaming = replace is not null && !replace.Equals(job.Name, StringComparison.OrdinalIgnoreCase);
         if (!args.Has("force") && (replace is null || renaming) && BackupTasks.Exists(job.Name))
@@ -59,7 +60,7 @@ internal sealed partial class Commands
             Console.WriteLine(t.TaskName + (t.Job?.Enabled == false ? "  " + T("backup-disabled") : string.Empty));
             if (t.Job is not { } job) { Console.WriteLine("  " + T("backup-unreadable")); continue; }
             Console.WriteLine("  " + T("backup-list-when", job.Schedule.Describe(), t.NextRun?.ToString("g") ?? "-"));
-            Console.WriteLine("  " + T("backup-list-target", job.Target, job.Keep, T(job.Format == BackupFormat.Archive ? "backup-format-zip" : "backup-format-folder")));
+            Console.WriteLine("  " + T("backup-list-target", job.Target, job.Keep, BackupJob.FormatText(job.Format)));
             Console.WriteLine("  " + T("backup-list-modules", job.Modules.Count, string.Join(", ", job.Modules)));
             if (BackupStatus.Load(t.TaskName) is { } status)
                 Console.WriteLine("  " + T("backup-list-last", status.LastRunUtc.ToLocalTime().ToString("g"), status.ExitCode, status.Message ?? string.Empty));
@@ -122,7 +123,7 @@ internal sealed partial class Commands
                     code = ExitCodes.Partial;
                 }
             }
-            message = T(code == ExitCodes.Ok ? "backup-run-ok" : "backup-run-partial", job.Format == BackupFormat.Archive ? Path.GetFileName(archive) : version);
+            message = T(code == ExitCodes.Ok ? "backup-run-ok" : "backup-run-partial", job.Format == BackupFormat.Folder ? version : Path.GetFileName(archive));
             Console.WriteLine(message);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException

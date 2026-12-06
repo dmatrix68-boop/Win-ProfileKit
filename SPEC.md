@@ -96,8 +96,14 @@ Manifest (`redactedEntries`).
 
 ### 3.4 Paketformat
 
-Ein Profil ist ein **Ordner** (gut auf Freigaben, diff-bar) und optional eine
-**ZIP-Datei** `<Name>.pkprofile` mit identischem Inhalt.
+Ein Profil ist ein **Ordner** (gut auf Freigaben, diff-bar) und optional ein
+**Archiv** `<Name>.pkprofile` mit identischem Inhalt: ZIP (Standard) oder mit `--7z` 7z
+(7-Zip, LZMA2, `-mx9`, Solid-Archiv – meist deutlich kleiner, aber langsamer). Das Format wird beim Lesen
+an den ersten Bytes erkannt; alle Befehle, die ein `.pkprofile` lesen (`apply`, `info`, `compare`, `merge`,
+GUI), können beide. Einträge mit absolutem Pfad oder `..` werden in beiden Formaten abgewiesen.
+7z wird über das Kommandozeilenprogramm von 7-Zip (`7z.exe` mit `7z.dll`) gelesen und geschrieben. Es
+liegt den Release-Paketen im Ordner `7-Zip\` neben `profilekit.exe` bei (LGPL, `License.txt`); fehlt es dort,
+wird ein installiertes 7-Zip oder eines im Suchpfad verwendet. Ohne 7-Zip sind nur ZIP-Profile möglich.
 
 ```
 Testuser-Dev/
@@ -369,15 +375,18 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
 * Die CLI ist eine **self-contained Single-File-EXE** (keine .NET-Runtime auf dem
   frisch installierten System nötig) und arbeitet ohne Oberfläche und ohne Rückfragen.
   Exitcodes: `0` OK, `1` Fehler, `2` Teilerfolg, `3` ungültige Argumente.
-* Releases (`release.yml`, Tag `v*`) enthalten zusätzlich ein kleineres framework-abhängiges
-  Paket (`…-net11.zip`) für interaktive Nutzung auf Rechnern mit .NET 11 Runtime;
-  `tools/Install-DotNetRuntime.ps1` prüft und installiert die Runtime bei Bedarf. Für den
-  OEM-Lauf bleibt das self-contained Paket maßgeblich.
+* Releases (`release.yml`, Tag `v*`) enthalten zusätzlich ein kleineres **Light-Paket**
+  (`…-light.zip`) für interaktive Nutzung: Es enthält keine Runtimes, sondern nutzt die installierte
+  .NET-11-Runtime und die Windows App Runtime (WinUI 3, Kanal und Mindestversion in
+  `app\windowsappruntime.json`, beim Veröffentlichen aus dem Windows App SDK übernommen).
+  `tools/Install-DotNetRuntime.ps1` und `tools/Install-WindowsAppRuntime.ps1` prüfen und installieren
+  sie bei Bedarf (offizielle Microsoft-Installer, Signatur geprüft; .NET braucht Adminrechte, die
+  Windows App Runtime nicht). Für den OEM-Lauf bleibt das self-contained Paket maßgeblich.
 * Paket-Layout: Im Root liegen nur `profilekit-gui.exe`, `profilekit.exe` und `rules\`; die
   Oberfläche liegt mit allen Abhängigkeiten in `app\`. `profilekit-gui.exe` im Root ist ein
-  kleiner Starter (`src/ProfileKit.Launcher`, .NET Framework 4.8, in Windows enthalten), der bei
-  framework-abhängiger Oberfläche die Runtime prüft, sie bei Bedarf über
-  `app\Install-DotNetRuntime.ps1` installiert und `app\profilekit-gui.exe` startet. Die
+  kleiner Starter (`src/ProfileKit.Launcher`, .NET Framework 4.8, in Windows enthalten), der im
+  Light-Paket die Runtimes prüft, sie bei Bedarf über `app\Install-DotNetRuntime.ps1` bzw.
+  `app\Install-WindowsAppRuntime.ps1` installiert und `app\profilekit-gui.exe` startet. Die
   Oberfläche sucht `profilekit.exe` und `rules\` neben sich oder eine Ebene darüber.
 
 ### 4.10 Profile zusammenführen
@@ -395,7 +404,7 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
 * `source` des Ergebnisses ist die des ersten Eingangs; Module anderer Quellen erhalten ihre
   eigene `source` (3.4). Inventare werden vereinigt.
 * Das Ziel muss leer sein oder wird nur mit `--force` (GUI: Rückfrage) ersetzt. Ausgabe wie beim
-  Erfassen als Ordner, Ordner + `.pkprofile` oder nur `.pkprofile`.
+  Erfassen als Ordner, Ordner + `.pkprofile` oder nur `.pkprofile`, wahlweise mit 7-Zip (`--7z`, 3.4).
 
 ### 4.11 Regel-Editor
 * GUI-Seite *Tools → Regel-Editor*: Liste aller geladenen Regeln (Katalog und eigene, mit winget-ID,
@@ -410,7 +419,7 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
 
 ### 4.12 Backup-Jobs
 * Ein Backup-Job sichert die gewählten Module des **angemeldeten Benutzers dieses PCs** regelmäßig als
-  neue Version `<Job>_JJJJ-MM-TT_HHMMSS` (Ordner oder `.pkprofile`) in einen Zielordner, lokal oder
+  neue Version `<Job>_JJJJ-MM-TT_HHMMSS` (Ordner, `.pkprofile` als ZIP oder mit 7-Zip) in einen Zielordner, lokal oder
   `\\Server\Freigabe`. VHDX- und Netzwerkquellen werden nicht gesichert.
 * Ablage in der **Windows-Aufgabenplanung**, Ordner `\Win-ProfileKit\Backup`, eine Aufgabe je Job
   (Name = Jobname). Die Aufgabe läuft als der anlegende Benutzer, nur solange er angemeldet ist
@@ -435,8 +444,9 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   mit *Bearbeiten*, *Jetzt ausführen*, *Protokoll öffnen*, *Zielordner öffnen*, *Löschen* (Rückfrage)
   und das Formular für Name, Zielordner, Format, Versionen und Zeitplan. Beim Bearbeiten lässt sich die
   aktuelle Auswahl aus *Erfassen* übernehmen.
-* Archive sind ZIP (Deflate, wie alle `.pkprofile`). Vergleich an einem Profil mit 95 Modulen (210 MB):
-  `.pkprofile` 97 MB, 7-Zip ZIP `-mx9` 94 MB, 7-Zip 7z LZMA2 `-mx9` 66 MB (6× langsamer, anderes Format).
+* Format „Archiv mit 7-Zip“ (`--format 7z`) packt das `.pkprofile` als 7z (3.4). Vergleich an einem
+  Profil mit 95 Modulen (210 MB): ZIP-`.pkprofile` 97 MB, 7-Zip ZIP `-mx9` 94 MB, 7z LZMA2 `-mx9` 66 MB
+  (etwa 6× langsamer).
 
 ## 5. Architektur
 
@@ -466,17 +476,17 @@ profilekit inventory [--out datei.json]            installierte Software + passe
 profilekit catalog                                 Regelkatalog anzeigen
 profilekit catalog delete <id>[,<id>…]             Regeldateien in den Papierkorb
 profilekit capture  --out <Ordner> --name <Name> (--modules a,b | --installed)
-                    [--user <Name>]
-profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip]
+                    [--user <Name>] [--zip | --zip-only] [--7z]
+profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip | --zip-only] [--7z]
 profilekit compare  --profile <Ordner>
 profilekit vhdx users --vhdx <Datei>       (capture/collect zusätzlich mit --vhdx <Datei> [--user <Name>])
 profilekit info     --profile <Ordner>
-profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…] [--zip | --zip-only] [--force]
-profilekit backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|folder]
+profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…] [--zip | --zip-only] [--7z] [--force]
+profilekit backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|7z|folder]
                     [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
                     [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <alter Job>]
 profilekit backup list | delete --name <Job>
-profilekit backup run --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--zip-only]
+profilekit backup run --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--zip-only [--7z]]
 profilekit apply    --profile <Ordner>
                     (--current-user | --user <Name> | --default-user | --create-user <Name>)
                     [--install | --installed-only] [--only <muster>] [--dry-run] [--no-backup]

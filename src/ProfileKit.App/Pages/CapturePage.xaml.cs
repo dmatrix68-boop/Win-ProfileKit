@@ -38,6 +38,7 @@ public sealed partial class CapturePage : Page
         SourceKind.ItemsSource = new[] { Localizer.T("ui-source-local"), Localizer.T("ui-source-vhdx"), Localizer.T("ui-source-remote") };
         OutputBox.ItemsSource = new[] { Localizer.T("ui-output-folder"), Localizer.T("ui-output-both"), Localizer.T("ui-output-zip") };
         OutputBox.SelectedIndex = Math.Clamp(UiSettings.Load().CaptureOutput, 0, 2);
+        SevenZipOption.Init(SevenZipBox, OutputBox);
         Loaded += (_, _) => Load();
     }
 
@@ -383,7 +384,10 @@ public sealed partial class CapturePage : Page
     {
         if (OutputBox.SelectedIndex == 1) args.Add("--zip");
         else if (OutputBox.SelectedIndex == 2) args.Add("--zip-only");
+        if (SevenZipOption.IsOn(SevenZipBox)) args.Add("--7z");
     }
+
+    private void SevenZip_Changed(object sender, RoutedEventArgs e) => SevenZipOption.Save(SevenZipBox);
 
     /// <summary>Gewählte Ausgabe für den nächsten Start merken.</summary>
     private void Output_Changed(object sender, SelectionChangedEventArgs e)
@@ -391,6 +395,7 @@ public sealed partial class CapturePage : Page
         if (OutputBox.SelectedIndex < 0) return;
         var settings = UiSettings.Load();
         if (settings.CaptureOutput != OutputBox.SelectedIndex) (settings with { CaptureOutput = OutputBox.SelectedIndex }).Save();
+        SevenZipOption.Update(SevenZipBox, OutputBox);
     }
 
     /// <summary>Sammler: alle installierten Programme mit Regel + Windows + Inventar (SPEC 4.6).</summary>
@@ -427,7 +432,9 @@ public sealed partial class CapturePage : Page
         var parent = Path.GetDirectoryName(folder);
         var target = Path.Combine(string.IsNullOrEmpty(parent) ? DefaultProfileRoot() : parent, "Backup");
         var name = string.IsNullOrWhiteSpace(NameBox.Text) ? Environment.UserName : NameBox.Text.Trim();
-        BackupDraft.Pending = new BackupDraft(selected, name, target, OutputBox.SelectedIndex == 0 ? BackupFormat.Folder : BackupFormat.Archive);
+        var format = OutputBox.SelectedIndex == 0 ? BackupFormat.Folder
+            : SevenZipOption.IsOn(SevenZipBox) ? BackupFormat.SevenZip : BackupFormat.Archive;
+        BackupDraft.Pending = new BackupDraft(selected, name, target, format);
         BackupDraft.IsNew = true;
         App.Window!.NavigateTo("backup");
     }

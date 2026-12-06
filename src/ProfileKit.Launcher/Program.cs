@@ -12,8 +12,9 @@ namespace ProfileKit.Launcher;
 
 /// <summary>
 /// Startet die Oberfläche aus <c>app\</c>, damit im Root des Pakets nur die EXE-Dateien liegen.
-/// Ist die Oberfläche framework-abhängig, wird vorher die .NET-Runtime geprüft und bei Bedarf
-/// über <c>app\Install-DotNetRuntime.ps1</c> installiert.
+/// Ist die Oberfläche framework-abhängig (Light-Paket), werden vorher die .NET-Runtime und die Windows App Runtime
+/// (WinUI 3) geprüft und bei Bedarf über <c>app\Install-DotNetRuntime.ps1</c> bzw.
+/// <c>app\Install-WindowsAppRuntime.ps1</c> installiert.
 /// </summary>
 internal static class Program
 {
@@ -44,9 +45,83 @@ internal static class Program
                             $"Manually: https://dotnet.microsoft.com/download/dotnet/{channel}");
         }
 
+        // Light-Paket: WinUI 3 kommt aus der installierten Windows App Runtime
+        if (RequiredWindowsAppRuntime(Path.Combine(appDir, "windowsappruntime.json")) is { } war &&
+            !WindowsAppRuntimeInstalled(war.Channel, war.MinVersion))
+        {
+            var script = Path.Combine(appDir, "Install-WindowsAppRuntime.ps1");
+            if (!File.Exists(script))
+                return Fail($"Windows App Runtime {war.Channel} fehlt und {script} wurde nicht gefunden.",
+                            $"Windows App Runtime {war.Channel} is missing and {script} was not found.");
+            using var install = Process.Start(new ProcessStartInfo("powershell.exe",
+                $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Channel {war.Channel} -MinVersion {war.MinVersion}") { UseShellExecute = false })!;
+            install.WaitForExit();
+            if (install.ExitCode != 0 || !WindowsAppRuntimeInstalled(war.Channel, war.MinVersion))
+                return Fail($"Windows App Runtime {war.Channel} konnte nicht installiert werden (Exitcode {install.ExitCode}).\n" +
+                            "Manuell: https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads",
+                            $"Windows App Runtime {war.Channel} could not be installed (exit code {install.ExitCode}).\n" +
+                            "Manually: https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads");
+        }
+
         Process.Start(new ProcessStartInfo(gui) { UseShellExecute = false, WorkingDirectory = appDir })?.Dispose();
         return 0;
     }
+
+    private sealed class WindowsAppRuntimeInfo
+    {
+        public string Channel = "";
+        public Version MinVersion = new(0, 0, 0, 0);
+    }
+
+    /// <summary>Kanal und Mindestversion aus <c>windowsappruntime.json</c>; <c>null</c>, wenn WinUI 3 mitgeliefert ist.</summary>
+    private static WindowsAppRuntimeInfo? RequiredWindowsAppRuntime(string infoFile)
+    {
+        if (!File.Exists(infoFile)) return null;
+        var json = File.ReadAllText(infoFile);
+        var channel = Regex.Match(json, "\"channel\"\\s*:\\s*\"(\\d+\\.\\d+)\"");
+        var min = Regex.Match(json, "\"minVersion\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\"");
+        if (!channel.Success) return null;
+        return new WindowsAppRuntimeInfo
+        {
+            Channel = channel.Groups[1].Value,
+            MinVersion = min.Success ? Version.Parse(min.Groups[1].Value) : new Version(0, 0, 0, 0),
+        };
+    }
+
+    /// <summary>
+    /// Ist das Framework-Paket <c>Microsoft.WindowsAppRuntime.&lt;Kanal&gt;</c> (x64, ab Mindestversion) für diesen Benutzer
+    /// registriert? Vollständige Namen haben die Form <c>Microsoft.WindowsAppRuntime.1.8_8000.994.2142.0_x64__8wekyb3d8bbwe</c>.
+    /// </summary>
+    private static bool WindowsAppRuntimeInstalled(string channel, Version minVersion) =>
+        PackagesByFamily($"Microsoft.WindowsAppRuntime.{channel}_8wekyb3d8bbwe").Any(fullName =>
+        {
+            var parts = fullName.Split('_');
+            return parts.Length >= 3 && parts[2].Equals("x64", StringComparison.OrdinalIgnoreCase) &&
+                   Version.TryParse(parts[1], out var version) && version >= minVersion;
+        });
+
+    private static List<string> PackagesByFamily(string family)
+    {
+        var result = new List<string>();
+        uint count = 0, length = 0;
+        // erst Größen abfragen (ERROR_INSUFFICIENT_BUFFER), dann lesen; 0 Pakete → ERROR_SUCCESS mit count 0
+        var rc = GetPackagesByPackageFamily(family, ref count, null, ref length, IntPtr.Zero);
+        if (rc != 122 || count == 0) return result;
+        var names = new IntPtr[count];
+        var buffer = Marshal.AllocHGlobal((int)length * 2);
+        try
+        {
+            if (GetPackagesByPackageFamily(family, ref count, names, ref length, buffer) != 0) return result;
+            for (var i = 0; i < count; i++)
+                if (Marshal.PtrToStringUni(names[i]) is { } name) result.Add(name);
+        }
+        finally { Marshal.FreeHGlobal(buffer); }
+        return result;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetPackagesByPackageFamily(string packageFamilyName, ref uint count, IntPtr[]? packageFullNames,
+        ref uint bufferLength, IntPtr buffer);
 
     /// <summary>„11.0“ bei framework-abhängiger Oberfläche, <c>null</c> wenn sie self-contained ist.</summary>
     private static string? RequiredRuntimeChannel(string runtimeConfig)

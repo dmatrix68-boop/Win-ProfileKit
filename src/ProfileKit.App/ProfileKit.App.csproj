@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- WinUI 3, unpackaged und self-contained: läuft ohne Installation und ohne Windows-App-Runtime.
+       Das Light-Paket (tools/build-release.ps1) veröffentlicht mit -p:WindowsAppSDKSelfContained=false: WinUI 3 kommt
+       dann aus der installierten Windows App Runtime; der Starter prüft und installiert sie (windowsappruntime.json).
        Baut nur unter Windows (XAML-Compiler); deshalb nicht in ProfileKit.sln, sondern eigener CI-Schritt. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -15,13 +17,16 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- ohne mitgelieferte Runtime: fehlt sie beim direkten Start von app\profilekit-gui.exe, bietet Windows den Download an -->
+    <WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI>true</WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI>
+    <PkWindowsAppSdkVersion>1.8.260921001</PkWindowsAppSdkVersion>
     <SelfContained>true</SelfContained>
     <LangVersion>latest</LangVersion>
     <!-- XAML-generierter Code erzeugt teils Warnungen, die wir nicht beeinflussen -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(PkWindowsAppSdkVersion)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ProfileKit.Core\ProfileKit.Core.csproj" />
@@ -33,6 +38,17 @@
     <None Include="..\..\assets\icon\profilekit.ico" Link="profilekit.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\assets\icon\profilekit-256.png" Link="profilekit.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Light-Paket: benötigte Windows App Runtime für den Starter und Install-WindowsAppRuntime.ps1 festhalten
+       (Kanal = Major.Minor des NuGet-Pakets, Mindestversion = Version des Framework-Pakets, gegen das gebaut wurde). -->
+  <Target Name="PkWriteWindowsAppRuntimeInfo" AfterTargets="Publish" Condition="'$(WindowsAppSDKSelfContained)' != 'true'">
+    <Error Condition="'$(MicrosoftWindowsAppSDKFoundationAppXVersion)' == ''" Text="MicrosoftWindowsAppSDKFoundationAppXVersion fehlt (Windows App SDK geändert?)" />
+    <PropertyGroup>
+      <_PkWarChannel>$(PkWindowsAppSdkVersion.Split('.')[0]).$(PkWindowsAppSdkVersion.Split('.')[1])</_PkWarChannel>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(PublishDir)windowsappruntime.json" Overwrite="true"
+                      Lines="{ &quot;channel&quot;: &quot;$(_PkWarChannel)&quot;, &quot;minVersion&quot;: &quot;$(MicrosoftWindowsAppSDKFoundationAppXVersion)&quot; }" />
+  </Target>
 
   <!-- Lokaler Start (Visual Studio, F5): Die Oberfläche führt Aktionen über profilekit.exe aus und sucht sie neben
        sich (AppPaths). Beim normalen Build wird die CLI deshalb mitgebaut und daneben gelegt – self-contained, denn

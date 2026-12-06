@@ -27,7 +27,8 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   **another computer on the network** (`\\PC\C$`, user signed out there).
 * **Capture**: paths are stored neutrally (`%APPDATA%\…`), caches and logs are excluded,
   credentials are removed via `redact`, license keyfiles (e.g. `rarreg.key`) are included. Output
-  as a folder, as a `.pkprofile` archive or both.
+  as a folder, as a `.pkprofile` archive or both; the archive optionally packed with **7-Zip at
+  maximum compression** (`--7z`, usually much smaller). Apply reads both archive formats.
 * **Collector** (`collect`): every installed program with a rule plus Windows settings and an
   inventory in one step – also straight to a network share.
 * **Apply** to the current user, another user (also signed out – the hive is loaded offline), the
@@ -98,15 +99,17 @@ From [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/latest
 | File | Contents |
 |---|---|
 | `Win-ProfileKit-<version>-win-x64.zip` | **Recommended.** GUI + CLI, self-contained – unzip, run `profilekit-gui.exe`, no installation needed. |
-| `Win-ProfileKit-<version>-win-x64-net11.zip` | Smaller variant for computers with the .NET 11 runtime. `profilekit-gui.exe` checks for the runtime, installs it if missing (official Microsoft installer, signature verified, administrator rights required) and starts the GUI. |
+| `Win-ProfileKit-<version>-win-x64-light.zip` | **Light**: much smaller, without runtimes. Uses the installed .NET 11 runtime and Windows App Runtime (WinUI 3). `profilekit-gui.exe` checks both, installs what is missing (official Microsoft installers, signature verified; .NET needs administrator rights) and starts the GUI. |
 | `profilekit-cli-<version>-win-x64.zip` | Only `profilekit.exe` + rule catalog, self-contained – for the OEM run. |
 | `SHA256SUMS.txt` | Checksums. |
 
 The unpacked folder contains only `profilekit-gui.exe` (small launcher), `profilekit.exe` (CLI),
-`rules\` (rule catalog) and `app\` (the actual GUI with all dependencies).
+`rules\` (rule catalog), `app\` (the actual GUI with all dependencies) and `7-Zip\`
+(7-Zip to read and write `.pkprofile` in 7z format, also in the CLI package).
 
-For scripts: `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
-(exit code 0 = runtime present/installed, 2 = missing with `-CheckOnly`, 1 = error).
+For scripts (Light package): `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
+and `… app\Install-WindowsAppRuntime.ps1 [-CheckOnly]` (exit code 0 = runtime present/installed,
+2 = missing with `-CheckOnly`, 1 = error).
 
 ## Examples
 
@@ -116,6 +119,9 @@ profilekit capture --out \\nas\profiles\Dev --name Dev --modules notepadplusplus
 
 :: capture every installed program with a rule, archive only (Dev.pkprofile)
 profilekit capture --out D:\Profiles\Dev --name Dev --installed --modules windows.* --zip-only
+
+:: the same with 7-Zip at maximum compression (7z/LZMA2) – apply reads it just the same
+profilekit capture --out D:\Profiles\Dev --name Dev --installed --modules windows.* --zip-only --7z
 
 :: apply to a new test user and install missing programs (as administrator)
 profilekit apply --profile \\nas\profiles\Dev --create-user test1 --admin --install
@@ -223,6 +229,8 @@ In [OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-gen), add `prof
 the CLI package) and `.pkprofile` files on the *Profiles* page. The generator applies the Windows
 modules to the Default profile in phase 1 and the profiles in phase 2 to the user of the first
 sign-in or to a fixed user – also to accounts from `autounattend.xml` that have never signed in.
+For `.pkprofile` files in 7z format, the `7-Zip\` folder from the CLI package must sit next to
+`profilekit.exe`; without it, use ZIP profiles.
 
 ## Building
 
@@ -260,3 +268,6 @@ network source, machine-wide values are missing while Windows is running there. 
 ## License
 
 [Apache License 2.0](LICENSE) · © Dirk Müller
+
+The release packages include [7-Zip](https://www.7-zip.org) (`7z.exe`, `7z.dll`) by Igor Pavlov
+under the GNU LGPL with the unRAR restriction; license text in `7-Zip\License.txt`.
