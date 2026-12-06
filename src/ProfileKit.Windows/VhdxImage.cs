@@ -166,11 +166,13 @@ public abstract class OfflineWindowsSource : IDisposable
 public sealed class VhdxImage : OfflineWindowsSource
 {
     private readonly bool _attachedByUs;
+    private readonly string? _assignedLetter;
 
-    private VhdxImage(string imagePath, string root, bool attachedByUs) : base(root, GuessMachineName(imagePath))
+    private VhdxImage(string imagePath, string root, bool attachedByUs, string? assignedLetter) : base(root, GuessMachineName(imagePath))
     {
         ImagePath = imagePath;
         _attachedByUs = attachedByUs;
+        _assignedLetter = assignedLetter;
     }
 
     public string ImagePath { get; }
@@ -183,15 +185,26 @@ public sealed class VhdxImage : OfflineWindowsSource
         var full = Path.GetFullPath(imagePath);
         if (!File.Exists(full)) throw new FileNotFoundException(T("vhdx-not-found", full), full);
 
-        var (roots, alreadyAttached) = Attach(full);
-        var root = roots.FirstOrDefault(OfflineImageLayout.IsWindowsRoot);
-        if (root is null)
+        // Eingebunden wird ohne Laufwerksbuchstaben: Windows vergibt sonst u. U. einen Buchstaben, der in einer anderen
+        // Sitzung (Netzlaufwerk, subst) oder für einen gerade nicht angeschlossenen Datenträger schon belegt ist.
+        var (volumes, alreadyAttached) = Attach(full);
+        var windows = volumes.FirstOrDefault(v => OfflineImageLayout.IsWindowsRoot(v.Root));
+        if (windows is null)
         {
             if (!alreadyAttached) Detach(full);
-            throw new InvalidOperationException(T("vhdx-no-windows", full, roots.Count == 0 ? "-" : string.Join(", ", roots)));
+            throw new InvalidOperationException(T("vhdx-no-windows", full, volumes.Count == 0 ? "-" : string.Join(", ", volumes.Select(v => v.Root))));
         }
 
-        var image = new VhdxImage(full, root, !alreadyAttached);
+        var root = windows.Root;
+        string? assigned = null;
+        if (!alreadyAttached && windows.Letter is null && windows.VolumePath is not null)
+        {
+            assigned = DriveLetterScan.AssignFree(windows.VolumePath);
+            if (assigned is null) Console.Error.WriteLine(T("warning", T("vhdx-no-free-letter", windows.VolumePath)));
+            else root = assigned;
+        }
+
+        var image = new VhdxImage(full, root, !alreadyAttached, assigned);
         try
         {
             image.LoadUsers(optional: false);
@@ -206,6 +219,8 @@ public sealed class VhdxImage : OfflineWindowsSource
 
     protected override void Release()
     {
+        // Selbst vergebenen Buchstaben zuerst entfernen, sonst bleibt er in MountedDevices gemerkt
+        if (_assignedLetter is not null) DriveLetterScan.Release(_assignedLetter);
         if (_attachedByUs) Detach(ImagePath);
     }
 
@@ -216,7 +231,13 @@ public sealed class VhdxImage : OfflineWindowsSource
 
     // ----------------------------------------------------------- Einbinden
 
-    private static (List<string> Roots, bool AlreadyAttached) Attach(string path)
+    /// <summary>Volume des Images: Laufwerksbuchstabe (falls vorhanden) und Volume-Pfad <c>\\?\Volume{…}\</c>.</summary>
+    private sealed record ImageVolume(string? Letter, string? VolumePath)
+    {
+        public string Root => Letter ?? VolumePath ?? string.Empty;
+    }
+
+    private static (List<ImageVolume> Volumes, bool AlreadyAttached) Attach(string path)
     {
         var storageType = path.EndsWith(".vhd", StringComparison.OrdinalIgnoreCase) ? "VHD" : "VHDX";
         var script = $$"""
@@ -225,7 +246,7 @@ public sealed class VhdxImage : OfflineWindowsSource
             $p = '{{path.Replace("'", "''")}}'
             $img = Get-DiskImage -ImagePath $p -StorageType {{storageType}} -ErrorAction SilentlyContinue
             $already = [bool]($img -and $img.Attached)
-            if (-not $already) { $img = Mount-DiskImage -ImagePath $p -StorageType {{storageType}} -Access ReadOnly -PassThru }
+            if (-not $already) { $img = Mount-DiskImage -ImagePath $p -StorageType {{storageType}} -Access ReadOnly -NoDriveLetter -PassThru }
             "ALREADY=$already"
             $vols = @()
             for ($i = 0; $i -lt 20; $i++) {
@@ -237,7 +258,8 @@ public sealed class VhdxImage : OfflineWindowsSource
                 Start-Sleep -Milliseconds 500
             }
             foreach ($v in $vols) {
-                if ($v.DriveLetter) { "ROOT=$($v.DriveLetter):\" } elseif ($v.Path) { "ROOT=$($v.Path)" }
+                $letter = if ($v.DriveLetter) { "$($v.DriveLetter):\" } else { '' }
+                if ($letter -or $v.Path) { "VOL=$letter|$($v.Path)" }
             }
             """;
         var (code, output, error) = RunPowerShell(script);
@@ -251,8 +273,11 @@ public sealed class VhdxImage : OfflineWindowsSource
         }
         var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var already = lines.Any(l => l.Equals("ALREADY=True", StringComparison.OrdinalIgnoreCase));
-        var roots = lines.Where(l => l.StartsWith("ROOT=", StringComparison.Ordinal)).Select(l => l[5..]).ToList();
-        return (roots, already);
+        var volumes = lines.Where(l => l.StartsWith("VOL=", StringComparison.Ordinal))
+            .Select(l => l[4..].Split('|', 2))
+            .Select(p => new ImageVolume(p[0].Length > 0 ? p[0] : null, p.Length > 1 && p[1].Length > 0 ? p[1] : null))
+            .ToList();
+        return (volumes, already);
     }
 
     private static void Detach(string path)

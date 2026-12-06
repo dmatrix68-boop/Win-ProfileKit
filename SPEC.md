@@ -211,6 +211,12 @@ des Ziels übernommen. Fehlt der Wert beim Ziel, wird er vollständig geschriebe
    `--vhdx <Datei> [--user <Name>]` aus dem Image. Ablauf:
    * Einbinden **schreibgeschützt** über `Mount-DiskImage` (kein Hyper-V-Modul nötig, Adminrechte);
      war das Image schon eingebunden, bleibt es das danach auch.
+   * Eingebunden wird **ohne Laufwerksbuchstaben**; danach bekommt die Windows-Partition den ersten
+     freien Buchstaben ab `D:`. Als belegt gelten auch Netz- und `subst`-Laufwerke aller
+     Anmeldesitzungen (die erhöhte Sitzung sieht die der normalen nicht) sowie von Windows gemerkte
+     Buchstaben gerade nicht angeschlossener Datenträger (nur, wenn sonst keiner frei ist). Ist kein
+     Buchstabe frei, wird über den Volume-Pfad (`\\?\Volume{…}\`) gelesen. Beim Trennen wird der
+     Buchstabe wieder entfernt.
    * Hives (`SOFTWARE`, `NTUSER.DAT`, `UsrClass.dat` samt `.LOG1/.LOG2`) werden in einen temporären
      Ordner kopiert und von dort geladen – von schreibgeschützten Datenträgern lassen sie sich nicht laden.
    * Benutzer aus der `ProfileList` des Images (echte Profilpfade) bzw. `\Users\*` mit `NTUSER.DAT`.
