@@ -7,6 +7,8 @@
   Gehört zum Light-Paket (Win-ProfileKit-<Version>-win-x64-light.zip). Dessen Oberfläche bringt WinUI 3 nicht mit,
   sondern nutzt die installierte Windows App Runtime. Benötigte Version: Parameter oder windowsappruntime.json neben
   diesem Skript (beim Veröffentlichen erzeugt).
+  Geladen wird der Installer genau der Windows-App-SDK-Version, gegen die gebaut wurde (-SdkVersion); der Link
+  „latest“ eines Kanals zeigt teils auf eine ältere Version und erfüllt dann die Mindestversion nicht.
   Gesucht wird das Framework-Paket Microsoft.WindowsAppRuntime.<Kanal> (x64) für den aktuellen Benutzer. Fehlt es oder
   ist es zu alt, wird der offizielle Installer von Microsoft geladen, die Signatur geprüft und still installiert.
   Administratorrechte sind nicht nötig (ohne sie wird für den aktuellen Benutzer installiert).
@@ -22,6 +24,7 @@
 param(
     [ValidatePattern('^\d+\.\d+$')] [string] $Channel,
     [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')] [string] $MinVersion,
+    [ValidatePattern('^\d+\.\d+\.\d+$')] [string] $SdkVersion,
     [switch] $CheckOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -34,10 +37,11 @@ function Say([string] $German, [string] $English, [string] $Color = 'Gray') {
 
 # Vorgaben aus windowsappruntime.json (vom Build neben das Skript gelegt)
 $info = Join-Path $PSScriptRoot 'windowsappruntime.json'
-if ((-not $Channel -or -not $MinVersion) -and (Test-Path $info)) {
+if ((-not $Channel -or -not $MinVersion -or -not $SdkVersion) -and (Test-Path $info)) {
     $json = Get-Content $info -Raw | ConvertFrom-Json
     if (-not $Channel) { $Channel = $json.channel }
     if (-not $MinVersion) { $MinVersion = $json.minVersion }
+    if (-not $SdkVersion) { $SdkVersion = $json.sdkVersion }
 }
 if (-not $Channel) { $Channel = '1.8' }
 if (-not $MinVersion) { $MinVersion = '0.0.0.0' }
@@ -52,7 +56,8 @@ function Find-Runtime {
 }
 
 function Install-Runtime {
-    $url = "https://aka.ms/windowsappsdk/$Channel/latest/windowsappruntimeinstall-x64.exe"
+    $release = if ($SdkVersion) { $SdkVersion } else { 'latest' }
+    $url = "https://aka.ms/windowsappsdk/$Channel/$release/windowsappruntimeinstall-x64.exe"
     $installer = Join-Path $env:TEMP "WindowsAppRuntimeInstall-$Channel-x64.exe"
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -91,7 +96,10 @@ Install-Runtime
 
 $present = Find-Runtime
 if (-not $present) {
-    Say 'Runtime nach der Installation nicht gefunden.' 'Runtime not found after installation.' Red
+    $found = (Get-AppxPackage -Name "Microsoft.WindowsAppRuntime.$Channel" | ForEach-Object { "$($_.Version) $($_.Architecture)" }) -join ', '
+    if (-not $found) { $found = '-' }
+    Say "Runtime nach der Installation nicht gefunden (vorhanden: $found; benötigt: ab $MinVersion, x64)." `
+        "Runtime not found after installation (present: $found; required: $MinVersion or later, x64)." Red
     exit 1
 }
 Say "Windows App Runtime installiert: $($present.Version)" "Windows App Runtime installed: $($present.Version)" Green

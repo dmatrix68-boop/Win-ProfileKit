@@ -40,14 +40,15 @@
   </ItemGroup>
 
   <!-- Light-Paket: benötigte Windows App Runtime für den Starter und Install-WindowsAppRuntime.ps1 festhalten
-       (Kanal = Major.Minor des NuGet-Pakets, Mindestversion = Version des Framework-Pakets, gegen das gebaut wurde). -->
+       (Kanal = Major.Minor des NuGet-Pakets, Mindestversion = Version des Framework-Pakets, gegen das gebaut wurde,
+       SDK-Version für den passenden Installer – „latest“ des Kanals kann älter sein als das NuGet-Paket). -->
   <Target Name="PkWriteWindowsAppRuntimeInfo" AfterTargets="Publish" Condition="'$(WindowsAppSDKSelfContained)' != 'true'">
     <Error Condition="'$(MicrosoftWindowsAppSDKFoundationAppXVersion)' == ''" Text="MicrosoftWindowsAppSDKFoundationAppXVersion fehlt (Windows App SDK geändert?)" />
     <PropertyGroup>
       <_PkWarChannel>$(PkWindowsAppSdkVersion.Split('.')[0]).$(PkWindowsAppSdkVersion.Split('.')[1])</_PkWarChannel>
     </PropertyGroup>
     <WriteLinesToFile File="$(PublishDir)windowsappruntime.json" Overwrite="true"
-                      Lines="{ &quot;channel&quot;: &quot;$(_PkWarChannel)&quot;, &quot;minVersion&quot;: &quot;$(MicrosoftWindowsAppSDKFoundationAppXVersion)&quot; }" />
+                      Lines="{ &quot;channel&quot;: &quot;$(_PkWarChannel)&quot;, &quot;minVersion&quot;: &quot;$(MicrosoftWindowsAppSDKFoundationAppXVersion)&quot;, &quot;sdkVersion&quot;: &quot;$(PkWindowsAppSdkVersion)&quot; }" />
   </Target>
 
   <!-- Lokaler Start (Visual Studio, F5): Die Oberfläche führt Aktionen über profilekit.exe aus und sucht sie neben
