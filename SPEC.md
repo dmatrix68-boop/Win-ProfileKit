@@ -408,6 +408,36 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   eine eigene Regel eine Katalogregel gleicher ID, gilt danach wieder diese (wird gemeldet).
 * Darunter die dauerhaft ignorierten Programme (4.8) mit „Nicht mehr ignorieren“.
 
+### 4.12 Backup-Jobs
+* Ein Backup-Job sichert die gewählten Module des **angemeldeten Benutzers dieses PCs** regelmäßig als
+  neue Version `<Job>_JJJJ-MM-TT_HHMMSS` (Ordner oder `.pkprofile`) in einen Zielordner, lokal oder
+  `\\Server\Freigabe`. VHDX- und Netzwerkquellen werden nicht gesichert.
+* Ablage in der **Windows-Aufgabenplanung**, Ordner `\Win-ProfileKit\Backup`, eine Aufgabe je Job
+  (Name = Jobname). Die Aufgabe läuft als der anlegende Benutzer, nur solange er angemeldet ist
+  (`InteractiveToken`, kein Kennwort nötig), wahlweise mit höchsten Rechten (nur Administratoren).
+  Aufruf `conhost.exe --headless profilekit.exe backup run …` – ohne Konsolenfenster.
+* Zeitplan: täglich (alle *n* Tage), wöchentlich (alle *n* Wochen an gewählten Wochentagen), monatlich
+  (an Tag 1–31; Monate ohne diesen Tag entfallen) jeweils ab Datum und Uhrzeit, oder bei der Anmeldung
+  (2 Minuten verzögert). Verpasste Läufe werden standardmäßig nachgeholt (`StartWhenAvailable`); ein Lauf
+  darf höchstens 4 Stunden dauern, parallele Läufe werden nicht gestartet.
+* Der Job steht als JSON im Element `Data` der Aufgabe; Zeitplan, Rechte, „nachholen“ und „aktiviert“
+  werden beim Lesen aus der Aufgabe selbst genommen, damit Änderungen in der Aufgabenplanung sichtbar sind.
+  Aufgaben ohne lesbaren Job werden angezeigt und lassen sich nur löschen.
+* **Versionen (FIFO)**: nach einer erfolgreichen Sicherung (Exitcode 0 oder 2) werden die ältesten Versionen
+  über der gewünschten Anzahl (1–999, Standard 5) endgültig gelöscht – nur Einträge mit dem Namensmuster
+  des Jobs, nie andere Dateien im Zielordner. Ein Fehlschlag löscht keine alten Versionen; eine halb
+  geschriebene Version wird entfernt.
+* Da `conhost --headless` den Exitcode nicht weitergibt, schreibt jeder Lauf Status und Protokoll nach
+  `%LOCALAPPDATA%\Win-ProfileKit\backup-jobs\<Job>.json` bzw. `.log` (Protokoll auf ca. 1 MB begrenzt).
+  Beim Umbenennen eines Jobs ziehen beide mit um; beim Löschen bleiben Sicherungen und Protokoll erhalten.
+* GUI: *Erfassen → Backup-Job erstellen …* übergibt die angekreuzten Module an *Tools → Backup*.
+  Dort: Liste aller Jobs (Zeitplan, nächster und letzter Lauf mit Ergebnis, Ziel, Versionen, Module)
+  mit *Bearbeiten*, *Jetzt ausführen*, *Protokoll öffnen*, *Zielordner öffnen*, *Löschen* (Rückfrage)
+  und das Formular für Name, Zielordner, Format, Versionen und Zeitplan. Beim Bearbeiten lässt sich die
+  aktuelle Auswahl aus *Erfassen* übernehmen.
+* Archive sind ZIP (Deflate, wie alle `.pkprofile`). Vergleich an einem Profil mit 95 Modulen (210 MB):
+  `.pkprofile` 97 MB, 7-Zip ZIP `-mx9` 94 MB, 7-Zip 7z LZMA2 `-mx9` 66 MB (6× langsamer, anderes Format).
+
 ## 5. Architektur
 
 ```
@@ -442,6 +472,11 @@ profilekit compare  --profile <Ordner>
 profilekit vhdx users --vhdx <Datei>       (capture/collect zusätzlich mit --vhdx <Datei> [--user <Name>])
 profilekit info     --profile <Ordner>
 profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…] [--zip | --zip-only] [--force]
+profilekit backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|folder]
+                    [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
+                    [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <alter Job>]
+profilekit backup list | delete --name <Job>
+profilekit backup run --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--zip-only]
 profilekit apply    --profile <Ordner>
                     (--current-user | --user <Name> | --default-user | --create-user <Name>)
                     [--install | --installed-only] [--only <muster>] [--dry-run] [--no-backup]
@@ -465,7 +500,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
 | **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅, Netzwerkquelle ✅ |
 | **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
-| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Tools (Zusammenführen, Regel-Editor), Einstellungen |
+| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Tools (Zusammenführen, Regel-Editor, Backup-Jobs), Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |
 
 ## 8. Bewusst ausgeschlossen (Version 1)

@@ -35,6 +35,17 @@ internal static class HelpText
                                           Profile (Ordner oder .pkprofile) zusammenführen; bei gleichen Modulen
                                           gewinnt das spätere Profil (--prefer-first: das frühere); --skip wählt
                                           Module ab, mit @<Nr.> nur im Eingang Nr. (ab 1), z. B. winrar@1,7zip
+          backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|folder]
+                [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
+                [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <alter Job>]
+                                          Backup-Job in der Aufgabenplanung (\Win-ProfileKit\Backup) anlegen: erfasst
+                                          die Module des angemeldeten Benutzers als <Job>_JJJJ-MM-TT_HHMMSS und behält
+                                          die neuesten <n> Versionen (Standard 5)
+          backup list                     Backup-Jobs anzeigen (Zeitplan, Ziel, nächster/letzter Lauf)
+          backup delete --name <Job>      Backup-Job entfernen (Sicherungen bleiben)
+          backup run --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--zip-only]
+                                          eine Sicherung jetzt erstellen und alte Versionen löschen (so ruft die
+                                          Aufgabe auf; Protokoll in %LOCALAPPDATA%\Win-ProfileKit\backup-jobs)
           apply --profile <Ordner|.pkprofile>
                 (--current-user | --user <Name> | --default-user | --create-user <Name>)
                 [--install | --installed-only] [--only <Muster>] [--dry-run] [--no-backup] [--no-machine]
@@ -112,6 +123,17 @@ internal static class HelpText
                                           merge profiles (folders or .pkprofile); for a module present in several,
                                           the later profile wins (--prefer-first: the earlier one); --skip leaves
                                           modules out, with @<no.> only in input no. (from 1), e.g. winrar@1,7zip
+          backup create --name <job> --modules a,b --out <folder> [--keep <n>] [--format zip|folder]
+                [--schedule daily|weekly|monthly|logon] [--start YYYY-MM-DD] [--at HH:mm] [--every <n>]
+                [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <old job>]
+                                          create a backup job in Task Scheduler (\Win-ProfileKit\Backup): captures the
+                                          signed-in user's modules as <job>_YYYY-MM-DD_HHMMSS and keeps the newest
+                                          <n> versions (default 5)
+          backup list                     list backup jobs (schedule, target, next/last run)
+          backup delete --name <job>      remove a backup job (backups stay)
+          backup run --name <job> --modules a,b --out <folder> [--keep <n>] [--zip-only]
+                                          create a backup now and delete old versions (this is what the task
+                                          runs; log in %LOCALAPPDATA%\Win-ProfileKit\backup-jobs)
           apply --profile <folder|.pkprofile>
                 (--current-user | --user <name> | --default-user | --create-user <name>)
                 [--install | --installed-only] [--only <pattern>] [--dry-run] [--no-backup] [--no-machine]

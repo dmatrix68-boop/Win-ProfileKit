@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ProfileKit.App.Pages.BackupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:ProfileKit.App"
+    xmlns:s="using:ProfileKit.App.Services">
+    <Page.Resources>
+        <Style x:Key="StretchItem" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+        <StackPanel Spacing="8" Padding="0,0,0,16">
+            <TextBlock Text="{l:Loc Key=ui-nav-backup}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Loc Key=ui-backup-intro}" TextWrapping="Wrap" />
+
+            <!-- Vorhandene Jobs aus der Aufgabenplanung -->
+            <TextBlock Text="{l:Loc Key=ui-backup-jobs}" Style="{StaticResource SectionTitle}" />
+            <Grid>
+                <ListView x:Name="JobList" SelectionMode="Single" MinHeight="90" MaxHeight="300" BorderThickness="1"
+                          ItemContainerStyle="{StaticResource StretchItem}" SelectionChanged="Job_SelectionChanged" DoubleTapped="Job_DoubleTapped"
+                          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="s:BackupJobItem">
+                            <StackPanel Padding="0,6">
+                                <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Bind Line1}" FontSize="12" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind Line2}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind Line3}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind Warning}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                           Visibility="{x:Bind HasWarning}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <StackPanel Margin="16" Orientation="Horizontal" Spacing="8" IsHitTestVisible="False">
+                    <ProgressRing x:Name="ListRing" IsActive="False" Width="16" Height="16" />
+                    <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="EditButton" Content="{l:Loc Key=ui-backup-edit}" Click="Edit_Click" IsEnabled="False" />
+                <Button x:Name="RunButton" Content="{l:Loc Key=ui-backup-run-now}" Click="RunNow_Click" IsEnabled="False"
+                        ToolTipService.ToolTip="{l:Loc Key=ui-backup-run-now-hint}" />
+                <Button x:Name="LogButton" Content="{l:Loc Key=ui-backup-open-log}" Click="OpenLog_Click" IsEnabled="False" />
+                <Button x:Name="TargetButton" Content="{l:Loc Key=ui-backup-open-target}" Click="OpenTarget_Click" IsEnabled="False" />
+                <Button x:Name="DeleteButton" Content="{l:Loc Key=ui-backup-delete}" Click="Delete_Click" IsEnabled="False" />
+                <Button Content="{l:Loc Key=ui-refresh}" Click="Refresh_Click" />
+            </StackPanel>
+
+            <!-- Formular: neuer Job oder Bearbeiten des gewählten -->
+            <TextBlock x:Name="FormTitle" Style="{StaticResource SectionTitle}" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ModulesText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" x:Name="TakeSelectionButton" Content="{l:Loc Key=ui-backup-take-selection}" Click="TakeSelection_Click"
+                        ToolTipService.ToolTip="{l:Loc Key=ui-backup-take-selection-hint}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="{l:Loc Key=ui-backup-to-capture}" Click="ToCapture_Click" VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnSpacing="8" RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="NameBox" Header="{l:Loc Key=ui-backup-name}" />
+                <TextBox Grid.Column="1" x:Name="TargetBox" Header="{l:Loc Key=ui-backup-target}" PlaceholderText="{l:Loc Key=ui-backup-target-placeholder}" />
+                <Button Grid.Column="2" Content="{l:Loc Key=ui-browse}" Click="Browse_Click" VerticalAlignment="Bottom" />
+                <ComboBox Grid.Column="3" x:Name="FormatBox" Header="{l:Loc Key=ui-backup-format}" MinWidth="150" VerticalAlignment="Bottom" />
+                <NumberBox Grid.Column="4" x:Name="KeepBox" Header="{l:Loc Key=ui-backup-keep}" Minimum="1" Maximum="999" Value="5"
+                           SpinButtonPlacementMode="Compact" ToolTipService.ToolTip="{l:Loc Key=ui-backup-keep-hint}" VerticalAlignment="Bottom" />
+            </Grid>
+
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="FrequencyBox" Header="{l:Loc Key=ui-backup-frequency}" MinWidth="170" SelectionChanged="Frequency_Changed" VerticalAlignment="Bottom" />
+                <CalendarDatePicker Grid.Column="1" x:Name="StartDateBox" Header="{l:Loc Key=ui-backup-start}" VerticalAlignment="Bottom" />
+                <TimePicker Grid.Column="2" x:Name="TimeBox" Header="{l:Loc Key=ui-backup-time}" ClockIdentifier="24HourClock" MinuteIncrement="5" VerticalAlignment="Bottom" />
+                <NumberBox Grid.Column="3" x:Name="IntervalBox" Minimum="1" Maximum="365" Value="1" SpinButtonPlacementMode="Compact" VerticalAlignment="Bottom" />
+                <NumberBox Grid.Column="3" x:Name="DayOfMonthBox" Header="{l:Loc Key=ui-backup-day-of-month}" Minimum="1" Maximum="31" Value="1"
+                           SpinButtonPlacementMode="Compact" ToolTipService.ToolTip="{l:Loc Key=ui-backup-day-of-month-hint}" VerticalAlignment="Bottom" />
+            </Grid>
+            <StackPanel x:Name="DaysPanel" Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{l:Loc Key=ui-backup-days}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            </StackPanel>
+            <TextBlock x:Name="ScheduleText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+            <CheckBox x:Name="CatchUpBox" Content="{l:Loc Key=ui-backup-catch-up}" IsChecked="True" />
+            <CheckBox x:Name="HighestBox" Content="{l:Loc Key=ui-backup-highest}" ToolTipService.ToolTip="{l:Loc Key=ui-backup-highest-hint}" />
+            <TextBlock Text="{l:Loc Key=ui-backup-user-hint}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                <Button x:Name="SaveButton" Content="{l:Loc Key=ui-backup-save}" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
+                <Button Content="{l:Loc Key=ui-backup-new}" Click="New_Click" ToolTipService.ToolTip="{l:Loc Key=ui-backup-new-hint}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

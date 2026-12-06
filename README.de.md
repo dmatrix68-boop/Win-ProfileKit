@@ -43,6 +43,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   späteren Profil (mit `--prefer-first` aus dem früheren); `--skip` lässt einzelne Module weg, bei
   Bedarf nur in einem Profil (`winrar@1`); jedes Modul behält seinen Quellbenutzer für das
   Umschreiben der Pfade.
+* **Backup-Jobs** (`backup`): die gewählten Module regelmäßig (täglich, wöchentlich, monatlich oder
+  bei der Anmeldung) als neue Version in einen Ordner sichern – auch auf ein Netzlaufwerk. Die Jobs
+  stehen in der Windows-Aufgabenplanung (`\Win-ProfileKit\Backup`), laufen ohne Fenster unter dem
+  eigenen Konto und behalten die neuesten *n* Versionen (die älteste wird gelöscht).
 * **Lernmodus**: `learn start` → Einstellungen im Programm ändern → `learn stop --id <modul>`
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
@@ -72,7 +76,9 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
   Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module; **Regel-Editor**:
   Liste aller Regeln, angekreuzte im eigenen Editor öffnen oder in den Papierkorb verschieben, „dauerhaft
-  ignorieren“ zurücknehmen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
+  ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
+  und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
+  angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
   Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
@@ -137,6 +143,10 @@ profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" -
 
 :: zwei Profile zu einem Archiv zusammenführen (bei doppelten Modulen gewinnt das spätere Profil)
 profilekit merge D:\Profile\Anna.pkprofile D:\Profile\Windows-Basis.pkprofile --out D:\Profile\Team --zip-only
+
+:: Backup-Job: montags und freitags um 20 Uhr sichern, die neuesten 10 Versionen behalten
+profilekit backup create --name Anna --modules "windows.*,notepadplusplus" --out \\nas\backup\Anna --keep 10 --schedule weekly --days mon,fri --at 20:00
+profilekit backup list
 
 :: im OEM-Lauf (Phase 2, Benutzerkontext)
 profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install

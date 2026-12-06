@@ -13,7 +13,7 @@ using static ProfileKit.Core.Text.Localizer;
 
 namespace ProfileKit.Cli;
 
-internal sealed class Commands(CliArgs args)
+internal sealed partial class Commands(CliArgs args)
 {
     private static string ToolVersion =>
         typeof(Commands).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";

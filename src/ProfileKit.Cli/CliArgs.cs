@@ -6,7 +6,7 @@ public sealed class CliArgs
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {
         "current-user", "default-user", "install", "dry-run", "no-backup", "installed", "admin",
-        "password-stdin", "verbose", "no-machine", "zip", "zip-only", "prefer-first", "help", "machine", "force", "accept-cloud", "revoke-cloud", "stdin", "all", "uninstall", "retry", "installed-only", "no-windows",
+        "password-stdin", "verbose", "no-machine", "zip", "zip-only", "prefer-first", "help", "machine", "force", "accept-cloud", "revoke-cloud", "stdin", "all", "uninstall", "retry", "installed-only", "no-windows", "highest", "no-catch-up",
     };
 
     private readonly Dictionary<string, string?> _options = new(StringComparer.OrdinalIgnoreCase);

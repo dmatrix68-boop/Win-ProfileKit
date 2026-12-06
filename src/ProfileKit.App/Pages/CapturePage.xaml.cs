@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ProfileKit.App.Services;
+using ProfileKit.Core.Backup;
 using ProfileKit.Core.Inventory;
 using ProfileKit.Core.Model;
 using ProfileKit.Core.Packaging;
@@ -406,6 +407,33 @@ public sealed partial class CapturePage : Page
         (UiSettings.Load() with { LastProfileFolder = parent }).Save();
         await App.Window!.RunCliAsync(args);
     }
+
+    /// <summary>
+    /// Gewählte Module als Backup-Job planen (Tools → Backup). Ein Backup sichert immer den angemeldeten Benutzer dieses
+    /// PCs – die Aufgabe läuft unter seinem Konto.
+    /// </summary>
+    private async void Backup_Click(object sender, RoutedEventArgs e)
+    {
+        var title = Localizer.T("ui-capture-backup");
+        var selected = _modules.Where(m => m.IsSelected).Select(m => m.Id).ToList();
+        if (selected.Count == 0) { await App.Window!.ShowMessageAsync(title, Localizer.T("ui-no-selection")); return; }
+        if (Kind != CaptureSourceKind.Local || (SelectedUser is { } user && !user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)))
+        {
+            await App.Window!.ShowMessageAsync(title, Localizer.T("ui-capture-backup-local-only", Environment.UserName));
+            return;
+        }
+
+        var folder = FolderBox.Text.Trim().TrimEnd('\\');
+        var parent = Path.GetDirectoryName(folder);
+        var target = Path.Combine(string.IsNullOrEmpty(parent) ? DefaultProfileRoot() : parent, "Backup");
+        var name = string.IsNullOrWhiteSpace(NameBox.Text) ? Environment.UserName : NameBox.Text.Trim();
+        BackupDraft.Pending = new BackupDraft(selected, name, target, OutputBox.SelectedIndex == 0 ? BackupFormat.Folder : BackupFormat.Archive);
+        BackupDraft.IsNew = true;
+        App.Window!.NavigateTo("backup");
+    }
+
+    private static string DefaultProfileRoot() =>
+        UiSettings.Load().LastProfileFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Win-ProfileKit");
 
     private async void Start_Click(object sender, RoutedEventArgs e)
     {

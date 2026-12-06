@@ -40,6 +40,10 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   with the Windows settings of another. Duplicate modules are taken from the later profile (or the
   earlier one with `--prefer-first`); `--skip` leaves out individual modules, per profile if needed
   (`winrar@1`); each module keeps its source user for path rewriting.
+* **Backup jobs** (`backup`): back up the selected modules regularly (daily, weekly, monthly or at
+  sign-in) as a new version to a folder – a network drive works too. The jobs live in Windows Task
+  Scheduler (`\Win-ProfileKit\Backup`), run without a window under your own account and keep the
+  newest *n* versions (the oldest one is deleted).
 * **Learning mode**: `learn start` → change the program's settings → `learn stop --id <module>`
   turns the before/after difference into a rule (noise such as caches, logs and MRU lists is
   filtered out).
@@ -65,7 +69,10 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 * **Learning mode**, **AI discovery** (switchable AI tier, batch mode, proposal list),
   **Tools** (merge profiles: pick `.pkprofile` files or folders, set the order, expand a profile to
   deselect modules (All/None), preview of duplicate and replaced modules; **rule editor**: list of all rules,
-  open ticked ones in your editor or move them to the Recycle Bin, undo "ignore permanently"), **Settings**
+  open ticked ones in your editor or move them to the Recycle Bin, undo "ignore permanently"; **backup**: show,
+  change, run right away and delete the backup jobs in Task Scheduler – new jobs come from "Create backup job …"
+  on the *Capture* page with the modules ticked there; schedule, target folder, format and number of versions),
+  **Settings**
   (language, editor for rules – default Notepad++, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
@@ -130,6 +137,10 @@ profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" -
 
 :: merge two profiles into one archive (for duplicate modules the later profile wins)
 profilekit merge D:\Profiles\Anna.pkprofile D:\Profiles\Windows-Base.pkprofile --out D:\Profiles\Team --zip-only
+
+:: backup job: back up on Mondays and Fridays at 8 pm, keep the newest 10 versions
+profilekit backup create --name Anna --modules "windows.*,notepadplusplus" --out \\nas\backup\Anna --keep 10 --schedule weekly --days mon,fri --at 20:00
+profilekit backup list
 
 :: in the OEM run (phase 2, user context)
 profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install

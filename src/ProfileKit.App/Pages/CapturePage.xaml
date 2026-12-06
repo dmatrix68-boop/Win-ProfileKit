@@ -93,7 +93,10 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Content="{l:Loc Key=ui-capture-start}" Click="Start_Click" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Content="{l:Loc Key=ui-capture-start}" Click="Start_Click" Style="{StaticResource AccentButtonStyle}" />
+                <Button Content="{l:Loc Key=ui-capture-backup}" Click="Backup_Click" ToolTipService.ToolTip="{l:Loc Key=ui-capture-backup-hint}" />
+            </StackPanel>
             <TextBlock Grid.Column="1" Text="{l:Loc Key=ui-capture-network-hint}" TextWrapping="Wrap" FontSize="12"
                        VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <Button Grid.Column="2" Content="{l:Loc Key=ui-capture-collect}" Click="Collect_Click" ToolTipService.ToolTip="{l:Loc Key=ui-capture-collect-hint}" VerticalAlignment="Center" />
