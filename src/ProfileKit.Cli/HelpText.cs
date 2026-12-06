@@ -14,11 +14,12 @@ internal static class HelpText
           catalog                         Regelkatalog anzeigen
           catalog delete <id>[,<id>…]     Regeldatei(en) in den Papierkorb
           inventory [--out datei.json]    installierte Software (winget) und passende Regeln
-          capture --out <Ordner> --name <Name> (--modules a,b | --installed) [--user <Name>] [--zip | --zip-only]
+          capture --out <Ordner> --name <Name> (--modules a,b | --installed) [--user <Name>] [--zip | --zip-only] [--7z]
                                           Profil erfassen; Module als Liste oder Muster (windows.*),
                                           --installed = alle installierten Programme mit Regel;
-                                          --zip zusätzlich als .pkprofile, --zip-only nur .pkprofile (kein Ordner)
-          collect --out <Ordner|\\Server\Freigabe> [--user <Name>] [--vhdx <Datei> | --remote <\\PC>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip | --zip-only]
+                                          --zip zusätzlich als .pkprofile, --zip-only nur .pkprofile (kein Ordner),
+                                          --7z .pkprofile mit 7-Zip (7z/LZMA2, max. Kompression; meist deutlich kleiner)
+          collect --out <Ordner|\\Server\Freigabe> [--user <Name>] [--vhdx <Datei> | --remote <\\PC>] [--name <Name>] [--only <Muster>] [--no-windows] [--zip | --zip-only] [--7z]
                                           Sammler für den Quellrechner (auch direkt von einer Freigabe):
                                           alle installierten Programme mit Regel + Windows + Inventar
           compare --profile <Ordner|.pkprofile>
@@ -31,10 +32,21 @@ internal static class HelpText
           info --profile <Ordner|.pkprofile>
                                           Inhalt eines Profils anzeigen
           merge <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…]
-                [--zip | --zip-only] [--force]
+                [--zip | --zip-only] [--7z] [--force]
                                           Profile (Ordner oder .pkprofile) zusammenführen; bei gleichen Modulen
                                           gewinnt das spätere Profil (--prefer-first: das frühere); --skip wählt
                                           Module ab, mit @<Nr.> nur im Eingang Nr. (ab 1), z. B. winrar@1,7zip
+          backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|7z|folder]
+                [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
+                [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <alter Job>]
+                                          Backup-Job in der Aufgabenplanung (\Win-ProfileKit\Backup) anlegen: erfasst
+                                          die Module des angemeldeten Benutzers als <Job>_JJJJ-MM-TT_HHMMSS und behält
+                                          die neuesten <n> Versionen (Standard 5)
+          backup list                     Backup-Jobs anzeigen (Zeitplan, Ziel, nächster/letzter Lauf)
+          backup delete --name <Job>      Backup-Job entfernen (Sicherungen bleiben)
+          backup run --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--zip-only [--7z]]
+                                          eine Sicherung jetzt erstellen und alte Versionen löschen (so ruft die
+                                          Aufgabe auf; Protokoll in %LOCALAPPDATA%\Win-ProfileKit\backup-jobs)
           apply --profile <Ordner|.pkprofile>
                 (--current-user | --user <Name> | --default-user | --create-user <Name>)
                 [--install | --installed-only] [--only <Muster>] [--dry-run] [--no-backup] [--no-machine]
@@ -91,11 +103,12 @@ internal static class HelpText
           catalog                         list the rule catalog
           catalog delete <id>[,<id>…]     move rule file(s) to the Recycle Bin
           inventory [--out file.json]     installed software (winget) and matching rules
-          capture --out <folder> --name <name> (--modules a,b | --installed) [--user <name>] [--zip | --zip-only]
+          capture --out <folder> --name <name> (--modules a,b | --installed) [--user <name>] [--zip | --zip-only] [--7z]
                                           capture a profile; modules as list or pattern (windows.*),
                                           --installed = every installed program that has a rule;
-                                          --zip also as .pkprofile, --zip-only just the .pkprofile (no folder)
-          collect --out <folder|\\server\share> [--user <name>] [--vhdx <file> | --remote <\\PC>] [--name <name>] [--only <pattern>] [--no-windows] [--zip | --zip-only]
+                                          --zip also as .pkprofile, --zip-only just the .pkprofile (no folder),
+                                          --7z .pkprofile packed with 7-Zip (7z/LZMA2, max. compression; usually much smaller)
+          collect --out <folder|\\server\share> [--user <name>] [--vhdx <file> | --remote <\\PC>] [--name <name>] [--only <pattern>] [--no-windows] [--zip | --zip-only] [--7z]
                                           collector for the source computer (also straight from a share):
                                           every installed program with a rule + Windows + inventory
           compare --profile <folder|.pkprofile>
@@ -108,10 +121,21 @@ internal static class HelpText
           info --profile <folder|.pkprofile>
                                           show the contents of a profile
           merge <profile> <profile> … --out <folder> [--name <name>] [--prefer-first] [--skip <module>[@<no.>],…]
-                [--zip | --zip-only] [--force]
+                [--zip | --zip-only] [--7z] [--force]
                                           merge profiles (folders or .pkprofile); for a module present in several,
                                           the later profile wins (--prefer-first: the earlier one); --skip leaves
                                           modules out, with @<no.> only in input no. (from 1), e.g. winrar@1,7zip
+          backup create --name <job> --modules a,b --out <folder> [--keep <n>] [--format zip|7z|folder]
+                [--schedule daily|weekly|monthly|logon] [--start YYYY-MM-DD] [--at HH:mm] [--every <n>]
+                [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <old job>]
+                                          create a backup job in Task Scheduler (\Win-ProfileKit\Backup): captures the
+                                          signed-in user's modules as <job>_YYYY-MM-DD_HHMMSS and keeps the newest
+                                          <n> versions (default 5)
+          backup list                     list backup jobs (schedule, target, next/last run)
+          backup delete --name <job>      remove a backup job (backups stay)
+          backup run --name <job> --modules a,b --out <folder> [--keep <n>] [--zip-only [--7z]]
+                                          create a backup now and delete old versions (this is what the task
+                                          runs; log in %LOCALAPPDATA%\Win-ProfileKit\backup-jobs)
           apply --profile <folder|.pkprofile>
                 (--current-user | --user <name> | --default-user | --create-user <name>)
                 [--install | --installed-only] [--only <pattern>] [--dry-run] [--no-backup] [--no-machine]

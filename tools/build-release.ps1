@@ -6,7 +6,8 @@
 .DESCRIPTION
   Ergebnis in <OutDir>\dist:
     Win-ProfileKit-<Version>-win-x64.zip        Oberfläche + CLI, self-contained (empfohlen)
-    Win-ProfileKit-<Version>-win-x64-net11.zip  Oberfläche + CLI, framework-abhängig (.NET 11 Runtime)
+    Win-ProfileKit-<Version>-win-x64-light.zip  Oberfläche + CLI ohne Runtimes: nutzt die installierte .NET-11-Runtime
+                                                und Windows App Runtime (WinUI 3); der Starter installiert sie bei Bedarf
     profilekit-cli-<Version>-win-x64.zip        nur CLI + Regelkatalog, self-contained (OEM-Lauf)
     SHA256SUMS.txt
   Zwischenstände (entpackte Pakete) in <OutDir>\out.
@@ -14,6 +15,10 @@
   Version: -Version oder der letzte Git-Tag vX.Y.Z. Liegen Commits nach dem Tag oder Änderungen vor, heißen die
   Dateien z. B. …-1.7.0-dev.3.g69c320a.dirty-… (die Programme selbst tragen dann Version 1.7.0, siehe
   Directory.Build.targets).
+
+  7-Zip (7z.exe, 7z.dll, License.txt; LGPL) liegt in allen drei Paketen im Ordner 7-Zip\ neben profilekit.exe,
+  damit .pkprofile im 7z-Format überall gelesen und geschrieben werden können. Quelle: -SevenZipDir
+  (Standard: die installierte 64-Bit-Version unter %ProgramFiles%\7-Zip).
 
   Prüfungen: Unit-Tests, Paket-Layout, Starttests der Oberfläche (-SkipTests / -SkipGuiTest zum Abschalten).
   Der Integrationstest (tools\smoke-test.ps1) läuft nur mit -Smoke: Er braucht Administratorrechte und legt
@@ -30,7 +35,8 @@ param(
     [string] $OutDir = (Join-Path (Split-Path $PSScriptRoot) 'artifacts\release'),
     [switch] $SkipTests,
     [switch] $SkipGuiTest,
-    [switch] $Smoke
+    [switch] $Smoke,
+    [string] $SevenZipDir = (Join-Path $env:ProgramFiles '7-Zip')
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -66,6 +72,15 @@ try {
     New-Item $out, $dist -ItemType Directory -Force | Out-Null
     $sc = Join-Path $out 'sc'; $fd = Join-Path $out 'fd'; $cli = Join-Path $out 'cli'; $launcher = Join-Path $out 'launcher'
 
+    # 7-Zip zum Mitliefern: 7z.exe braucht 7z.dll; License.txt gehört zur LGPL
+    $sevenZipFiles = '7z.exe', '7z.dll', 'License.txt' | ForEach-Object { Join-Path $SevenZipDir $_ }
+    $missing = $sevenZipFiles | Where-Object { -not (Test-Path $_) }
+    if ($missing) { throw "7-Zip fehlt ($($missing -join ', ')) – installieren (winget install 7zip.7zip) oder -SevenZipDir angeben." }
+    function Add-SevenZip([string] $Package) {
+        $target = New-Item (Join-Path $Package '7-Zip') -ItemType Directory -Force
+        Copy-Item $sevenZipFiles $target
+    }
+
     if (-not $SkipTests) {
         Step 'Unit-Tests'
         Invoke-Native dotnet (@('test', 'tests/ProfileKit.Core.Tests', '-c', 'Release', '--logger', 'console;verbosity=minimal') + $versionArgs)
@@ -82,24 +97,32 @@ try {
         '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:DebugType=none', '-o', $sc) + $versionArgs)
     Remove-Item "$sc\app\rules" -Recurse
     Copy-Item "$launcher\profilekit-gui.exe" $sc
+    Add-SevenZip $sc
 
     Step 'Nur CLI (self-contained, für den OEM-Lauf)'
     New-Item $cli -ItemType Directory | Out-Null
     Copy-Item "$sc\profilekit.exe" $cli
     Copy-Item "$sc\rules" "$cli\rules" -Recurse
+    Add-SevenZip $cli
 
-    Step '2) framework-abhängig (Oberfläche + CLI) – braucht die .NET-11-Runtime'
-    Invoke-Native dotnet (@('publish', 'src/ProfileKit.App', '-c', 'Release', '-r', 'win-x64', '-p:Platform=x64', '--no-self-contained', '-o', "$fd\app") + $versionArgs)
+    Step '2) Light (Oberfläche + CLI) – ohne Runtimes: .NET 11 und Windows App Runtime (WinUI 3) kommen vom System'
+    Invoke-Native dotnet (@('publish', 'src/ProfileKit.App', '-c', 'Release', '-r', 'win-x64', '-p:Platform=x64', '--no-self-contained',
+        '-p:WindowsAppSDKSelfContained=false', '-o', "$fd\app") + $versionArgs)
     Invoke-Native dotnet (@('publish', 'src/ProfileKit.Cli', '-c', 'Release', '-r', 'win-x64', '--no-self-contained', '-p:PublishSingleFile=true',
         '-p:DebugType=none', '-o', $fd) + $versionArgs)
     Remove-Item "$fd\app\rules" -Recurse
-    Copy-Item tools/Install-DotNetRuntime.ps1 "$fd\app"
+    Copy-Item tools/Install-DotNetRuntime.ps1, tools/Install-WindowsAppRuntime.ps1 "$fd\app"
+    # ohne mitgelieferte WinUI-3-Runtime, dafür mit Angabe der benötigten Version für den Starter
+    if (Test-Path "$fd\app\Microsoft.ui.xaml.dll") { throw 'Light-Paket enthält WinUI 3 (Microsoft.ui.xaml.dll)' }
+    if (-not (Test-Path "$fd\app\windowsappruntime.json")) { throw 'Light-Paket: windowsappruntime.json fehlt' }
     Copy-Item "$launcher\profilekit-gui.exe" $fd
+    Add-SevenZip $fd
 
-    Step 'Paket-Layout (im Root nur .exe)'
+    Step 'Paket-Layout (im Root nur .exe, 7-Zip dabei)'
     foreach ($d in $sc, $fd, $cli) {
         $loose = Get-ChildItem $d -File | Where-Object Extension -ne '.exe'
         if ($loose) { throw "${d}: Dateien im Root: $($loose.Name -join ', ')" }
+        if (-not (Test-Path "$d\7-Zip\7z.dll")) { throw "${d}: 7-Zip fehlt" }
         "$(Split-Path $d -Leaf): " + ((Get-ChildItem $d).Name -join ', ')
     }
 
@@ -114,17 +137,19 @@ try {
         & ./tools/gui-startup-test.ps1 -Exe "$sc\profilekit-gui.exe" -Launcher
         if ($LASTEXITCODE -ne 0) { throw "gui-startup-test.ps1 (self-contained): Exitcode $LASTEXITCODE" }
 
-        Step 'Starttest Oberfläche über den Starter + Runtime-Prüfung (framework-abhängig)'
+        Step 'Starttest Oberfläche über den Starter + Runtime-Prüfung (Light)'
         Invoke-Native powershell.exe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$fd\app\Install-DotNetRuntime.ps1", '-CheckOnly')
+        # installiert die Windows App Runtime, falls sie fehlt (CI-Runner) – prüft damit auch den Installer
+        Invoke-Native powershell.exe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$fd\app\Install-WindowsAppRuntime.ps1")
         & "$fd\profilekit.exe" help --lang en | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "profilekit.exe (framework-abhängig): Exitcode $LASTEXITCODE" }
+        if ($LASTEXITCODE -ne 0) { throw "profilekit.exe (Light): Exitcode $LASTEXITCODE" }
         & ./tools/gui-startup-test.ps1 -Exe "$fd\profilekit-gui.exe" -Launcher
-        if ($LASTEXITCODE -ne 0) { throw "gui-startup-test.ps1 (framework-abhängig): Exitcode $LASTEXITCODE" }
+        if ($LASTEXITCODE -ne 0) { throw "gui-startup-test.ps1 (Light): Exitcode $LASTEXITCODE" }
     }
 
     Step 'Pakete'
     Compress-Archive "$sc\*" (Join-Path $dist "Win-ProfileKit-$label-win-x64.zip")
-    Compress-Archive "$fd\*" (Join-Path $dist "Win-ProfileKit-$label-win-x64-net11.zip")
+    Compress-Archive "$fd\*" (Join-Path $dist "Win-ProfileKit-$label-win-x64-light.zip")
     Compress-Archive "$cli\*" (Join-Path $dist "profilekit-cli-$label-win-x64.zip")
     Get-ChildItem $dist -Filter *.zip | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
         Set-Content (Join-Path $dist 'SHA256SUMS.txt') -Encoding ascii

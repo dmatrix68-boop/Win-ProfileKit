@@ -13,7 +13,7 @@ using static ProfileKit.Core.Text.Localizer;
 
 namespace ProfileKit.Cli;
 
-internal sealed class Commands(CliArgs args)
+internal sealed partial class Commands(CliArgs args)
 {
     private static string ToolVersion =>
         typeof(Commands).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
@@ -193,6 +193,7 @@ internal sealed class Commands(CliArgs args)
         IReadOnlyDictionary<string, string?> versions, MachineInventory? inventory)
     {
         // --zip-only: in einen temporären Ordner erfassen, nur das .pkprofile neben den Zielordner legen
+        RequireSevenZipIfRequested();
         var zipOnly = args.Has("zip-only");
         var archive = Path.GetFullPath(outDir).TrimEnd(Path.DirectorySeparatorChar) + ProfilePackage.ArchiveExtension;
         var workDir = zipOnly
@@ -200,7 +201,7 @@ internal sealed class Commands(CliArgs args)
             : outDir;
         try
         {
-            return CaptureInto(source, workDir, name, rules, versions, inventory, zipOnly || args.Has("zip") ? archive : null);
+            return CaptureInto(source, workDir, name, rules, versions, inventory, zipOnly || args.Has("zip") || args.Has("7z") ? archive : null);
         }
         finally
         {
@@ -254,7 +255,7 @@ internal sealed class Commands(CliArgs args)
         if (archive is not null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
-            package.ExportArchive(archive);
+            package.ExportArchive(archive, ArchiveFormatArg);
             Console.WriteLine(T("archive-written", archive));
         }
         return warnings > 0 ? ExitCodes.Partial : ExitCodes.Ok;
@@ -381,6 +382,15 @@ internal sealed class Commands(CliArgs args)
         _ => T("presence-windows"),
     };
 
+    /// <summary><c>--7z</c>: Archiv mit 7-Zip (LZMA2, maximale Kompression) statt ZIP; ohne <c>--zip-only</c> wie <c>--zip</c>.</summary>
+    private ArchiveFormat ArchiveFormatArg => args.Has("7z") ? ArchiveFormat.SevenZip : ArchiveFormat.Zip;
+
+    /// <summary>Bricht vor dem Erfassen ab, wenn <c>--7z</c> verlangt ist, 7-Zip aber fehlt – nicht erst nach Minuten.</summary>
+    private void RequireSevenZipIfRequested()
+    {
+        if (args.Has("7z") && !SevenZip.IsAvailable) throw new CliException(T("sevenzip-missing"));
+    }
+
     private IEnumerable<string> RequestedIds() =>
         (args.Get("modules") ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -412,6 +422,7 @@ internal sealed class Commands(CliArgs args)
         catch (FormatException ex) { throw new CliException(T("merge-skip-invalid", ex.Message, inputs.Count)); }
         var outDir = Path.GetFullPath(args.Require("out"));
         var name = args.Get("name") ?? Path.GetFileName(outDir.TrimEnd(Path.DirectorySeparatorChar));
+        RequireSevenZipIfRequested();
         var zipOnly = args.Has("zip-only");
         var archive = outDir.TrimEnd(Path.DirectorySeparatorChar) + ProfilePackage.ArchiveExtension;
 
@@ -446,10 +457,10 @@ internal sealed class Commands(CliArgs args)
             if (result.Manifest.ContainsKeyfiles)
                 Console.WriteLine(T("keyfile-notice", string.Join(", ", result.Manifest.Modules.Where(e => e.ContainsKeyfiles).Select(e => e.Id))));
 
-            if (zipOnly || args.Has("zip"))
+            if (zipOnly || args.Has("zip") || args.Has("7z"))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
-                target.ExportArchive(archive);
+                target.ExportArchive(archive, ArchiveFormatArg);
                 Console.WriteLine(T("archive-written", archive));
             }
             return ExitCodes.Ok;

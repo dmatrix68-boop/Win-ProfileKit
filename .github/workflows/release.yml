@@ -33,7 +33,7 @@ jobs:
           "VERSION=$($Matches[1])" >> $env:GITHUB_ENV
 
       # Bauen, testen und packen – dasselbe Skript wie lokal (tools/build-release.ps1): Unit-Tests, Starter,
-      # self-contained und framework-abhängige Pakete, Paket-Layout, Integrationstest (-Smoke, der Runner ist ein
+      # self-contained und Light-Pakete, Paket-Layout, Integrationstest (-Smoke, der Runner ist ein
       # Wegwerf-System), Starttests der Oberfläche, ZIPs und SHA256SUMS.txt in dist/.
       - name: Build, test and package
         shell: pwsh
@@ -51,11 +51,11 @@ jobs:
           | Datei / File | Inhalt / Contents |
           |---|---|
           | ``Win-ProfileKit-$v-win-x64.zip`` | **Empfohlen.** Oberfläche + CLI, self-contained – keine .NET-Installation nötig. / **Recommended.** GUI + CLI, self-contained – no .NET install needed. |
-          | ``Win-ProfileKit-$v-win-x64-net11.zip`` | Kleiner, für Rechner mit **.NET 11 Runtime**. ``profilekit-gui.exe`` prüft die Runtime, installiert sie bei Bedarf und startet die Oberfläche (für Skripte: ``app\Install-DotNetRuntime.ps1``). / Smaller, for machines with the **.NET 11 runtime**. ``profilekit-gui.exe`` checks for the runtime, installs it if missing and starts the GUI (for scripts: ``app\Install-DotNetRuntime.ps1``). |
+          | ``Win-ProfileKit-$v-win-x64-light.zip`` | **Light** – deutlich kleiner, ohne Runtimes: nutzt die installierte **.NET-11-Runtime** und **Windows App Runtime** (WinUI 3). ``profilekit-gui.exe`` prüft beide, installiert Fehlendes und startet die Oberfläche (für Skripte: ``app\Install-DotNetRuntime.ps1``, ``app\Install-WindowsAppRuntime.ps1``). / **Light** – much smaller, without runtimes: uses the installed **.NET 11 runtime** and **Windows App Runtime** (WinUI 3). ``profilekit-gui.exe`` checks both, installs what is missing and starts the GUI (for scripts: ``app\Install-DotNetRuntime.ps1``, ``app\Install-WindowsAppRuntime.ps1``). |
           | ``profilekit-cli-$v-win-x64.zip`` | Nur ``profilekit.exe`` + Regelkatalog, self-contained – für den OEM-Lauf. / CLI only + rule catalog, self-contained – for the OEM run. |
           | ``SHA256SUMS.txt`` | Prüfsummen / checksums |
 
-          Windows 11 x64. ZIP entpacken, ``profilekit-gui.exe`` starten – keine Installation. Im Ordner liegen nur ``profilekit-gui.exe``, ``profilekit.exe`` (CLI), ``rules\`` und ``app\``. / Unzip and run ``profilekit-gui.exe`` – no installation.
+          Windows 11 x64. ZIP entpacken, ``profilekit-gui.exe`` starten – keine Installation. Im Ordner liegen nur ``profilekit-gui.exe``, ``profilekit.exe`` (CLI), ``rules\``, ``app\`` und ``7-Zip\``. / Unzip and run ``profilekit-gui.exe`` – no installation.
 
           "@ | Set-Content notes.md -Encoding utf8
           $ghArgs = @('release', 'create', $env:TAG) + (Get-ChildItem dist).FullName +

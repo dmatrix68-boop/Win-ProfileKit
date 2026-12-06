@@ -28,7 +28,8 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Hyper-V-VM oder ein **anderer Rechner im Netzwerk** (`\\PC\C$`, Benutzer dort abgemeldet).
 * **Erfassen**: Pfade werden neutral gespeichert (`%APPDATA%\…`), Caches und Logs ausgeschlossen,
   Zugangsdaten per `redact` entfernt, Lizenz-Keyfiles (z. B. `rarreg.key`) mitgenommen. Ausgabe als
-  Ordner, als `.pkprofile`-Archiv oder beides.
+  Ordner, als `.pkprofile`-Archiv oder beides; das Archiv wahlweise mit **7-Zip in maximaler
+  Kompression** (`--7z`, meist deutlich kleiner). Anwenden liest beide Archivformate.
 * **Sammler** (`collect`): alle installierten Programme mit Regel plus Windows-Einstellungen und
   Inventar in einem Schritt – auch direkt auf eine Netzwerkfreigabe.
 * **Anwenden** auf den aktuellen Benutzer, einen anderen Benutzer (auch abgemeldet – der Hive wird
@@ -43,6 +44,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   späteren Profil (mit `--prefer-first` aus dem früheren); `--skip` lässt einzelne Module weg, bei
   Bedarf nur in einem Profil (`winrar@1`); jedes Modul behält seinen Quellbenutzer für das
   Umschreiben der Pfade.
+* **Backup-Jobs** (`backup`): die gewählten Module regelmäßig (täglich, wöchentlich, monatlich oder
+  bei der Anmeldung) als neue Version in einen Ordner sichern – auch auf ein Netzlaufwerk. Die Jobs
+  stehen in der Windows-Aufgabenplanung (`\Win-ProfileKit\Backup`), laufen ohne Fenster unter dem
+  eigenen Konto und behalten die neuesten *n* Versionen (die älteste wird gelöscht).
 * **Lernmodus**: `learn start` → Einstellungen im Programm ändern → `learn stop --id <modul>`
   erzeugt aus dem Vorher/Nachher-Vergleich eine Regel (Rauschen wie Caches, Logs und MRU-Listen
   wird herausgefiltert).
@@ -72,7 +77,9 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
   Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module; **Regel-Editor**:
   Liste aller Regeln, angekreuzte im eigenen Editor öffnen oder in den Papierkorb verschieben, „dauerhaft
-  ignorieren“ zurücknehmen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
+  ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
+  und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
+  angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
   Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
@@ -98,15 +105,17 @@ Unter [Releases](https://github.com/dmatrix68-boop/Win-ProfileKit/releases/lates
 | Datei | Inhalt |
 |---|---|
 | `Win-ProfileKit-<version>-win-x64.zip` | **Empfohlen.** Oberfläche + CLI, self-contained – entpacken, `profilekit-gui.exe` starten, keine Installation nötig. |
-| `Win-ProfileKit-<version>-win-x64-net11.zip` | Kleinere Variante für Rechner mit .NET 11 Runtime. `profilekit-gui.exe` prüft die Runtime, installiert sie bei Bedarf (offizieller Microsoft-Installer, Signatur wird geprüft, Adminrechte nötig) und startet die Oberfläche. |
+| `Win-ProfileKit-<version>-win-x64-light.zip` | **Light**: deutlich kleiner, ohne Runtimes. Nutzt die installierte .NET-11-Runtime und Windows App Runtime (WinUI 3). `profilekit-gui.exe` prüft beide, installiert Fehlendes (offizielle Microsoft-Installer, Signatur wird geprüft; für .NET sind Adminrechte nötig) und startet die Oberfläche. |
 | `profilekit-cli-<version>-win-x64.zip` | Nur `profilekit.exe` + Regelkatalog, self-contained – für den OEM-Lauf. |
 | `SHA256SUMS.txt` | Prüfsummen. |
 
 Im entpackten Ordner liegen nur `profilekit-gui.exe` (kleiner Starter), `profilekit.exe` (CLI),
-`rules\` (Regelkatalog) und `app\` (die eigentliche Oberfläche mit allen Abhängigkeiten).
+`rules\` (Regelkatalog), `app\` (die eigentliche Oberfläche mit allen Abhängigkeiten) und `7-Zip\`
+(7-Zip zum Lesen und Schreiben von `.pkprofile` im 7z-Format, auch im CLI-Paket).
 
-Für Skripte: `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
-(Exitcode 0 = Runtime vorhanden/installiert, 2 = fehlt bei `-CheckOnly`, 1 = Fehler).
+Für Skripte (Light-Paket): `powershell -ExecutionPolicy Bypass -File app\Install-DotNetRuntime.ps1 [-CheckOnly]`
+und `… app\Install-WindowsAppRuntime.ps1 [-CheckOnly]` (Exitcode 0 = Runtime vorhanden/installiert,
+2 = fehlt bei `-CheckOnly`, 1 = Fehler).
 
 ## Beispiele
 
@@ -116,6 +125,9 @@ profilekit capture --out \\nas\profile\Dev --name Dev --modules notepadplusplus,
 
 :: alle installierten Programme mit Regel erfassen, nur als Archiv (Dev.pkprofile)
 profilekit capture --out D:\Profile\Dev --name Dev --installed --modules windows.* --zip-only
+
+:: dasselbe mit 7-Zip in maximaler Kompression (7z/LZMA2) – Anwenden liest es genauso
+profilekit capture --out D:\Profile\Dev --name Dev --installed --modules windows.* --zip-only --7z
 
 :: auf einen neuen Testbenutzer anwenden, fehlende Programme installieren (als Administrator)
 profilekit apply --profile \\nas\profile\Dev --create-user test1 --admin --install
@@ -137,6 +149,10 @@ profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" -
 
 :: zwei Profile zu einem Archiv zusammenführen (bei doppelten Modulen gewinnt das spätere Profil)
 profilekit merge D:\Profile\Anna.pkprofile D:\Profile\Windows-Basis.pkprofile --out D:\Profile\Team --zip-only
+
+:: Backup-Job: montags und freitags um 20 Uhr sichern, die neuesten 10 Versionen behalten
+profilekit backup create --name Anna --modules "windows.*,notepadplusplus" --out \\nas\backup\Anna --keep 10 --schedule weekly --days mon,fri --at 20:00
+profilekit backup list
 
 :: im OEM-Lauf (Phase 2, Benutzerkontext)
 profilekit apply --profile C:\Install\ProfileKit\Profiles\Dev.pkprofile --current-user --install
@@ -219,7 +235,8 @@ Im [OEM-script-gen](https://github.com/dmatrix68-boop/OEM-script-gen) werden `pr
 dem CLI-Paket) und `.pkprofile`-Dateien auf der Seite *Profile* hinzugefügt. Der Generator wendet
 die Windows-Module in Phase 1 auf das Default-Profil an und die Profile in Phase 2 auf den Benutzer
 der ersten Anmeldung oder einen festen Benutzer – auch auf Konten aus der `autounattend.xml`, die
-sich noch nie angemeldet haben.
+sich noch nie angemeldet haben. Für `.pkprofile` im 7z-Format muss der Ordner `7-Zip\` aus dem
+CLI-Paket neben `profilekit.exe` liegen; ohne ihn ZIP-Profile verwenden.
 
 ## Bauen
 
@@ -258,3 +275,6 @@ Details: [SPEC.md](SPEC.md), Abschnitt 8.
 ## Lizenz
 
 [Apache License 2.0](LICENSE) · © Dirk Müller
+
+Die Release-Pakete enthalten [7-Zip](https://www.7-zip.org) (`7z.exe`, `7z.dll`) von Igor Pavlov
+unter der GNU LGPL mit unRAR-Einschränkung; Lizenztext in `7-Zip\License.txt`.

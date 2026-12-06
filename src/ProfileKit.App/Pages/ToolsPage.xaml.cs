@@ -22,10 +22,15 @@ public sealed partial class ToolsPage : Page
         _inputs.CollectionChanged += (_, _) => Refresh();
         OutputBox.ItemsSource = new[] { Localizer.T("ui-output-folder"), Localizer.T("ui-output-both"), Localizer.T("ui-output-zip") };
         OutputBox.SelectedIndex = Math.Clamp(UiSettings.Load().CaptureOutput, 0, 2);
+        SevenZipOption.Init(SevenZipBox, OutputBox);
         if (UiSettings.Load().LastProfileFolder is { } last) FolderBox.Text = Path.Combine(last, "Merged");
         NameBox.Text = "Merged";
         Refresh();
     }
+
+    private void Output_Changed(object sender, SelectionChangedEventArgs e) => SevenZipOption.Update(SevenZipBox, OutputBox);
+
+    private void SevenZip_Changed(object sender, RoutedEventArgs e) => SevenZipOption.Save(SevenZipBox);
 
     private async void AddFiles_Click(object sender, RoutedEventArgs e)
     {
@@ -187,6 +192,7 @@ public sealed partial class ToolsPage : Page
         if (skip.Length > 0) args.AddRange(new[] { "--skip", skip });
         if (OutputBox.SelectedIndex == 1) args.Add("--zip");
         else if (OutputBox.SelectedIndex == 2) args.Add("--zip-only");
+        if (SevenZipOption.IsOn(SevenZipBox)) args.Add("--7z");
 
         // Vorhandenes Ziel nur nach Rückfrage überschreiben
         var archive = folder.TrimEnd('\\') + ProfilePackage.ArchiveExtension;

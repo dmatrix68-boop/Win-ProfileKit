@@ -243,7 +243,7 @@ public sealed partial class MainWindow : Window
         if (item is not null) Nav.SelectedItem = item;
     }
 
-    /// <summary>Einträge samt Untereinträgen (Tools → Profile zusammenführen, Regel-Editor).</summary>
+    /// <summary>Einträge samt Untereinträgen (Tools → Profile zusammenführen, Regel-Editor, Backup).</summary>
     private static IEnumerable<NavigationViewItem> Flatten(IEnumerable<object> items) =>
         items.OfType<NavigationViewItem>().SelectMany(i => Flatten(i.MenuItems).Prepend(i));
 
@@ -258,6 +258,7 @@ public sealed partial class MainWindow : Window
             "ai" => typeof(AiPage),
             "tools" => typeof(ToolsPage),
             "rules" => typeof(RulesPage),
+            "backup" => typeof(BackupPage),
             "settings" => typeof(SettingsPage),
             "about" => typeof(AboutPage),
             _ => typeof(OverviewPage),

@@ -89,6 +89,10 @@ jobs:
         shell: pwsh
         run: ./tools/gui-startup-test.ps1 -Exe ./artifacts/profilekit-gui/profilekit-gui.exe -Arguments '--page rules' -Seconds 15
 
+      - name: Startup test (backup page)
+        shell: pwsh
+        run: ./tools/gui-startup-test.ps1 -Exe ./artifacts/profilekit-gui/profilekit-gui.exe -Arguments '--page backup' -Seconds 15
+
       - uses: actions/upload-artifact@v7
         with:
           name: profilekit-gui-win-x64

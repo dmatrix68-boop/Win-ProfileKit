@@ -11,6 +11,9 @@ public sealed record UiSettings
     /// <summary>Ausgabe beim Erfassen: 0 = Ordner, 1 = Ordner + .pkprofile, 2 = nur .pkprofile.</summary>
     public int CaptureOutput { get; init; }
 
+    /// <summary>.pkprofile mit 7-Zip (7z, maximale Kompression) statt ZIP packen.</summary>
+    public bool SevenZip { get; init; }
+
     /// <summary>Fensterposition und -größe beim letzten Schließen (physische Pixel, normaler Zustand).</summary>
     public WindowPlacement? Window { get; init; }
 
