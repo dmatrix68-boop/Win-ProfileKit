@@ -119,7 +119,7 @@ public static class ProfileMerger
             var entry = manifest.Modules.First(m => m.Id.Equals(item.ModuleId, StringComparison.OrdinalIgnoreCase));
             var source = manifest.SourceOf(entry);
             CopyDirectory(inputs[item.Winner].Package.ModuleDirectory(entry.Id), target.ModuleDirectory(entry.Id));
-            entries.Add(entry with { Source = SameSource(source, mainSource) ? null : source });
+            entries.Add(entry with { Source = source.SameAs(mainSource) ? null : source });
         }
 
         var merged = new ProfileManifest
@@ -134,11 +134,6 @@ public static class ProfileMerger
         MergeInventories(inputs.Select(i => MachineInventory.TryRead(i.Package)).Where(x => x is not null).ToList()!)?.Write(target);
         return new MergeResult(merged, conflicts, plan.Omitted);
     }
-
-    private static bool SameSource(SourceInfo a, SourceInfo b) =>
-        string.Equals(a.ProfilePath, b.ProfilePath, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(a.Machine, b.Machine, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(a.UserName, b.UserName, StringComparison.OrdinalIgnoreCase);
 
     private static MachineInventory? MergeInventories(IReadOnlyList<MachineInventory> inventories)
     {

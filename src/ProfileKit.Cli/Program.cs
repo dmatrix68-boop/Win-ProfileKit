@@ -44,6 +44,12 @@ try
         "remote" when Sub(1) is "users" => commands.OfflineUsers(),
         "info" => commands.Info(),
         "merge" => commands.Merge(),
+        "profile" => Sub(1) switch
+        {
+            "delete" => commands.ProfileDelete(),
+            "update" => commands.ProfileUpdate(),
+            _ => throw new CliException(Localizer.T("unknown-command", ("profile " + Sub(1)).Trim())),
+        },
         "backup" => Sub(1) switch
         {
             "create" => commands.BackupCreate(),
