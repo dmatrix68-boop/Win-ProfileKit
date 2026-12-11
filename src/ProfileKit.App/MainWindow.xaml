@@ -42,6 +42,11 @@
                                 <FontIcon Glyph="&#xE8C8;" />
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
+                        <NavigationViewItem Content="{l:Loc Key=ui-nav-profiles}" Tag="profiles">
+                            <NavigationViewItem.Icon>
+                                <FontIcon Glyph="&#xE8F1;" />
+                            </NavigationViewItem.Icon>
+                        </NavigationViewItem>
                         <NavigationViewItem Content="{l:Loc Key=ui-nav-rules}" Tag="rules">
                             <NavigationViewItem.Icon>
                                 <FontIcon Glyph="&#xE8A5;" />

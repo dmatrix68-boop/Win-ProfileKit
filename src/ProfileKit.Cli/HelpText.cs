@@ -36,6 +36,12 @@ internal static class HelpText
                                           Profile (Ordner oder .pkprofile) zusammenführen; bei gleichen Modulen
                                           gewinnt das spätere Profil (--prefer-first: das frühere); --skip wählt
                                           Module ab, mit @<Nr.> nur im Eingang Nr. (ab 1), z. B. winrar@1,7zip
+          profile delete --profile <Ordner|.pkprofile> --modules a,b
+                                          Module aus einem Profil entfernen (Modulordner bzw. altes Archiv in den
+                                          Papierkorb; ein gleichnamiges .pkprofile neben dem Ordner wird neu geschrieben)
+          profile update --profile <Ordner|.pkprofile> [--modules a,b] [--user <Name>]
+                                          Module neu erfassen (ohne --modules alle) – vom Benutzer laut Profil, wenn
+                                          er von diesem PC stammt, sonst mit --user von einem Benutzer dieses PCs
           backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|7z|folder]
                 [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
                 [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <alter Job>]
@@ -125,6 +131,12 @@ internal static class HelpText
                                           merge profiles (folders or .pkprofile); for a module present in several,
                                           the later profile wins (--prefer-first: the earlier one); --skip leaves
                                           modules out, with @<no.> only in input no. (from 1), e.g. winrar@1,7zip
+          profile delete --profile <folder|.pkprofile> --modules a,b
+                                          remove modules from a profile (module folders or the old archive go to the
+                                          Recycle Bin; a .pkprofile of the same name next to the folder is rewritten)
+          profile update --profile <folder|.pkprofile> [--modules a,b] [--user <name>]
+                                          capture modules again (all without --modules) – from the user recorded in
+                                          the profile if it comes from this PC, otherwise --user names a user of this PC
           backup create --name <job> --modules a,b --out <folder> [--keep <n>] [--format zip|7z|folder]
                 [--schedule daily|weekly|monthly|logon] [--start YYYY-MM-DD] [--at HH:mm] [--every <n>]
                 [--days mon,fri] [--day <1-31>] [--highest] [--no-catch-up] [--force | --replace <old job>]

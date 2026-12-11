@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace ProfileKit.Windows;
 
-/// <summary>Löscht Dateien über den Papierkorb (rückgängig zu machen), ohne Rückfragen der Shell.</summary>
+/// <summary>Löscht Dateien und Ordner über den Papierkorb (rückgängig zu machen), ohne Rückfragen der Shell.</summary>
 public static class RecycleBin
 {
     private const uint FO_DELETE = 0x0003;
@@ -27,7 +27,7 @@ public static class RecycleBin
     public static void Delete(string path)
     {
         var full = Path.GetFullPath(path);
-        if (!File.Exists(full)) throw new FileNotFoundException(full);
+        if (!File.Exists(full) && !Directory.Exists(full)) throw new FileNotFoundException(full);
         var op = new SHFILEOPSTRUCTW
         {
             wFunc = FO_DELETE,
@@ -35,7 +35,7 @@ public static class RecycleBin
             fFlags = (ushort)(FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI),
         };
         var result = SHFileOperation(ref op);
-        if (result != 0 || op.fAnyOperationsAborted || File.Exists(full))
+        if (result != 0 || op.fAnyOperationsAborted || File.Exists(full) || Directory.Exists(full))
             throw new IOException(Core.Text.Localizer.T("recycle-failed", full, $"0x{result:X}"));
     }
 }

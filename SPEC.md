@@ -1,6 +1,6 @@
 # Win-ProfileKit – Spezifikation
 
-Stand: 2026-11-27 · Status: verbindliche Grundlage für die Umsetzung
+Stand: 2026-12-11 · Status: verbindliche Grundlage für die Umsetzung
 
 ## 1. Zweck
 
@@ -117,7 +117,8 @@ Testuser-Dev/
 └─ LIESMICH.txt / README.txt
 ```
 
-`profile.json` enthält u. a. `schemaVersion`, `name`, `createdUtc`, `toolVersion`,
+`profile.json` enthält u. a. `schemaVersion`, `name`, `createdUtc`, `updatedUtc` (nur nach Änderung im
+Profil-Editor, 4.13), `toolVersion`,
 `source` (Rechner, Benutzer, SID, Profilpfad) und `modules[]`. Ein Moduleintrag kann eine
 eigene `source` tragen (nach dem Zusammenführen, 4.10); beim Anwenden werden die Pfade dieses
 Moduls dann vom Profilpfad dieser Quelle umgeschrieben, sonst gilt die `source` des Profils.
@@ -454,6 +455,32 @@ Repository: `dmatrix68-boop/OEM-script-gen`.
   Profil mit 95 Modulen (210 MB): ZIP-`.pkprofile` 97 MB, 7-Zip ZIP `-mx9` 94 MB, 7z LZMA2 `-mx9` 66 MB
   (etwa 6× langsamer).
 
+### 4.13 Profil-Editor
+* GUI-Seite *Tools → Profil-Editor*: listet alle gespeicherten Profile eines Profilordners (Standard: der zuletzt
+  beim Erfassen verwendete, wählbar). Profil ist jeder Unterordner mit `profile.json` und jedes `.pkprofile`; ein
+  Ordner und ein gleichnamiges `.pkprofile` daneben (Ausgabe „Ordner + .pkprofile“) gelten als **ein** Profil.
+  Je Profil: Name, Quelle (Benutzer@Rechner), Anzahl Module, erfasst/aktualisiert am, Ablage.
+* Ein Profil lässt sich aufklappen und zeigt seine Einträge (= Module) mit Häkchen; nichts ist vorausgewählt.
+  „Alle selektieren“ / „Alle deselektieren“ wirken auf die Einträge dieses Profils.
+* *Löschen* entfernt die angekreuzten Module aus dem Profil (`profilekit profile delete`). Modulordner gehen in den
+  Papierkorb, ein umgeschriebenes `.pkprofile` ebenso in seiner alten Fassung. Alle Module eines Profils zu löschen
+  ist nicht möglich (leeres Profil) – dafür das Profil selbst löschen.
+* *Update* erfasst die angekreuzten Module neu (`profilekit profile update --modules …`), *Profil aktualisieren* auf
+  Profilebene alle Module (ohne `--modules`). Grundlage ist die geltende Katalogregel; gibt es keine (mehr), die im
+  Profil gespeicherte `module.json`. Erfasst wird in einen Zwischenordner; erst danach wird das alte Modul ersetzt.
+  Die Version des Moduls bleibt, `profile.json` bekommt `updatedUtc`.
+* **Quelle des Updates** ist ein Benutzer **dieses PCs**: standardmäßig die Quelle laut Profil bzw. Modul (`source`,
+  3.4), sofern sie von diesem Rechner stammt und der Benutzer hier ein Profil hat; sonst (anderer Rechner, VHDX,
+  Netzwerk) muss ein Benutzer ausdrücklich gewählt werden (`--user`). Weicht der gewählte Benutzer von der Quelle des
+  Profils ab, bekommen die aktualisierten Module ihre eigene `source`, damit das Umschreiben beim Anwenden stimmt.
+  VHDX- und Netzwerkquellen werden für Updates nicht unterstützt.
+* Vor dem Ausführen zeigt die Oberfläche eine **Rückfrage** mit Profil (Name und Ablage), betroffenen Einträgen und –
+  beim Update – der Quelle (Benutzer, Profilpfad, Abweichung von der Quelle im Profil). Andere Benutzer als der
+  angemeldete brauchen Administratorrechte (Offline-Hive).
+* `.pkprofile` werden dafür entpackt, bearbeitet und im selben Format (ZIP/7z) neu geschrieben. Gehören Ordner und
+  Archiv zusammen, wird der Ordner bearbeitet und das Archiv danach aus ihm neu geschrieben. `LIESMICH.txt`/`README.txt`
+  wird aktualisiert.
+
 ## 5. Architektur
 
 ```
@@ -487,6 +514,8 @@ profilekit collect  --out <Ordner|\\Server\Freigabe> [--user <Name>] [--name <Na
 profilekit compare  --profile <Ordner>
 profilekit vhdx users --vhdx <Datei>       (capture/collect zusätzlich mit --vhdx <Datei> [--user <Name>])
 profilekit info     --profile <Ordner>
+profilekit profile delete --profile <Ordner|.pkprofile> --modules a,b
+profilekit profile update --profile <Ordner|.pkprofile> [--modules a,b] [--user <Name>]
 profilekit merge    <Profil> <Profil> … --out <Ordner> [--name <Name>] [--prefer-first] [--skip <Modul>[@<Nr.>],…] [--zip | --zip-only] [--7z] [--force]
 profilekit backup create --name <Job> --modules a,b --out <Ordner> [--keep <n>] [--format zip|7z|folder]
                     [--schedule daily|weekly|monthly|logon] [--start JJJJ-MM-TT] [--at HH:mm] [--every <n>]
@@ -516,7 +545,7 @@ Global: --lang de|en, --rules <Ordner>, --verbose
 | **1** | Core, Windows-Schicht, CLI: Katalog, Inventar, Capture, Apply (alle Zielarten), Benutzer anlegen, Windows-Module, CI |
 | **2** | Lernmodus ✅, Sammler über Freigabe ✅, Abgleich Quelle/Ziel ✅, Offline-VHDX ✅, Netzwerkquelle ✅ |
 | **3** | MCP-Server ✅, KI-Stufen 1a (Claude Desktop) ✅ / 1b (Claude Code, Codex CLI, Copilot CLI) ✅ / 2 ✅ / 3 ✅, Regelvorschläge mit Validierung ✅ |
-| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Tools (Zusammenführen, Regel-Editor, Backup-Jobs), Einstellungen |
+| **4** | WinUI-3-Oberfläche (DE/EN) ✅ – Übersicht, Erfassen, Anwenden, Lernmodus, KI-Suche mit Vorschlägen, Tools (Zusammenführen, Regel-Editor, Profil-Editor, Backup-Jobs), Einstellungen |
 | **5** | Integration in den OEM-Skriptgenerator (eigener PR dort) |
 
 ## 8. Bewusst ausgeschlossen (Version 1)

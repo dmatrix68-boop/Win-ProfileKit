@@ -44,6 +44,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   späteren Profil (mit `--prefer-first` aus dem früheren); `--skip` lässt einzelne Module weg, bei
   Bedarf nur in einem Profil (`winrar@1`); jedes Modul behält seinen Quellbenutzer für das
   Umschreiben der Pfade.
+* **Profile bearbeiten** (`profile delete | update`): einzelne Module aus einem gespeicherten Profil
+  entfernen oder neu erfassen – eines, mehrere oder das ganze Profil. Ein Update liest vom Benutzer laut
+  Profil (wenn es von diesem PC stammt) oder von einem gewählten Benutzer dieses PCs; `.pkprofile`-Archive
+  werden in ihrem Format (ZIP/7z) neu geschrieben.
 * **Backup-Jobs** (`backup`): die gewählten Module regelmäßig (täglich, wöchentlich, monatlich oder
   bei der Anmeldung) als neue Version in einen Ordner sichern – auch auf ein Netzlaufwerk. Die Jobs
   stehen in der Windows-Aufgabenplanung (`\Win-ProfileKit\Backup`), laufen ohne Fenster unter dem
@@ -75,7 +79,10 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Rechner, Trockenlauf.
 * **Lernmodus**, **KI-Suche** (KI-Stufe umschaltbar, Stapelmodus, Vorschlagsliste),
   **Tools** (Profile zusammenführen: `.pkprofile`-Dateien oder Ordner wählen, Reihenfolge festlegen,
-  Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module; **Regel-Editor**:
+  Profil aufklappen und Module abwählen (Alle/Keine), Vorschau doppelter und ersetzter Module; **Profil-Editor**:
+  alle Profile eines Ordners, Profil aufklappen und Einträge sehen, „Alle selektieren“/„Alle deselektieren“,
+  angekreuzte Einträge löschen oder aktualisieren oder das ganze Profil aktualisieren – nach einer Rückfrage,
+  die Profil und Quellbenutzer des Updates nennt; **Regel-Editor**:
   Liste aller Regeln, angekreuzte im eigenen Editor öffnen oder in den Papierkorb verschieben, „dauerhaft
   ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
   und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
@@ -150,6 +157,10 @@ profilekit collect --vhdx "D:\Hyper-V\Test-VM\Virtual Hard Disks\Test-VM.vhdx" -
 :: zwei Profile zu einem Archiv zusammenführen (bei doppelten Modulen gewinnt das spätere Profil)
 profilekit merge D:\Profile\Anna.pkprofile D:\Profile\Windows-Basis.pkprofile --out D:\Profile\Team --zip-only
 
+:: Profil bearbeiten: ein Modul entfernen, zwei Module vom Benutzer laut Profil neu erfassen
+profilekit profile delete --profile D:\Profile\Anna --modules winrar
+profilekit profile update --profile D:\Profile\Anna --modules notepadplusplus,windows.mouse
+
 :: Backup-Job: montags und freitags um 20 Uhr sichern, die neuesten 10 Versionen behalten
 profilekit backup create --name Anna --modules "windows.*,notepadplusplus" --out \\nas\backup\Anna --keep 10 --schedule weekly --days mon,fri --at 20:00
 profilekit backup list
@@ -178,7 +189,7 @@ profilekit ai discover --from-oemproj MusterPC2.oemproj.json --dry-run
 profilekit ai discover --from-oemproj MusterPC2.oemproj.json --only wiztree,ditto
 
 :: mit einer bestimmten KI (claude-code, codex, copilot, ollama, openrouter)
-profilekit ai discover --app WizTree --provider ollama --model qwen3.8-profilekit
+profilekit ai discover --app WizTree --provider ollama --model qwen4-profilekit
 
 :: in Claude Desktop nutzen
 profilekit mcp install
@@ -224,6 +235,28 @@ setx OLLAMA_KV_CACHE_TYPE q8_0
 Damit läuft `qwen3.8-profilekit` auf einer RTX 4090 mit 64K Kontext vollständig auf der GPU
 (`ollama ps` → `100% GPU`). Hinweis: Qwen3.8 denkt standardmäßig vor der Antwort nach – gründlicher,
 im Stapelmodus über viele Programme aber spürbar langsamer.
+
+**Variante mit Qwen4 (`qwen4-profilekit`):** `qwen4:35b-a3b` ist ein MoE-Modell (35 B Parameter, davon
+etwa 3 B je Token aktiv) in Q4_K_M mit ca. 36 GB plus 0,9 GB Bild-Projektor – auf einer GPU mit 24 GB liegt
+also ein Teil im Arbeitsspeicher. Es braucht Ollama 0.40.21 oder neuer.
+
+Datei `Modelfile`:
+
+```
+FROM qwen4:35b-a3b
+PARAMETER num_ctx 32768
+PARAMETER draft_num_predict 0
+```
+
+```bat
+ollama pull qwen4:35b-a3b
+ollama create qwen4-profilekit -f Modelfile
+```
+
+`num_ctx 32768` legt den Kontext auf 32K fest, `draft_num_predict 0` schaltet die Entwurfs-Token ab (das
+Basismodell gibt 4 vor). Die übrigen Werte übernimmt die Variante unverändert vom Basismodell:
+`temperature 1`, `top_k 20`, `top_p 0.95`, `min_p 0`, `repeat_penalty 1`, `presence_penalty 0`. Auswahl in
+der Oberfläche oder mit `--model qwen4-profilekit`.
 
 **Timeout:** Ein einzelner Modellaufruf darf standardmäßig 300 s dauern. Für große Modelle mit viel
 Kontext unter *Einstellungen → Ollama-Timeout* erhöhen oder

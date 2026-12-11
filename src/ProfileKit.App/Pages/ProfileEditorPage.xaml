@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ProfileKit.App.Pages.ProfileEditorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:ProfileKit.App"
+    xmlns:s="using:ProfileKit.App.Services">
+    <Page.Resources>
+        <!-- Eintrag (Modul) eines Profils: ankreuzen für Löschen/Update, nichts ist vorausgewählt -->
+        <DataTemplate x:Key="EntryItem" x:DataType="s:SelectableItem">
+            <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" MinWidth="0" AutomationProperties.Name="{x:Bind Title}">
+                <StackPanel>
+                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="160" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="{l:Loc Key=ui-nav-profiles}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Loc Key=ui-profiles-intro}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FolderBox" Header="{l:Loc Key=ui-profiles-folder}" PlaceholderText="{l:Loc Key=ui-capture-folder-placeholder}"
+                     KeyDown="FolderBox_KeyDown" />
+            <Button Grid.Column="1" Content="{l:Loc Key=ui-browse}" Click="Browse_Click" VerticalAlignment="Bottom" />
+            <Button Grid.Column="2" Content="{l:Loc Key=ui-refresh}" Click="Refresh_Click" VerticalAlignment="Bottom" />
+        </Grid>
+
+        <StackPanel Grid.Row="2" Spacing="4">
+            <TextBlock x:Name="CountText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <InfoBar x:Name="ErrorBar" Severity="Warning" IsClosable="True" IsOpen="False" />
+        </StackPanel>
+
+        <Grid Grid.Row="3">
+            <ListView x:Name="ProfileList" SelectionMode="None" BorderThickness="1"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="s:ProfileEditorItem">
+                        <Grid Padding="0,6" RowSpacing="8" ColumnSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" IsChecked="{x:Bind IsExpanded, Mode=TwoWay}" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{l:Loc Key=ui-profiles-entries}"
+                                          ToolTipService.ToolTip="{l:Loc Key=ui-profiles-entries-hint}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{l:Loc Key=ui-profiles-entries}" />
+                                    <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <Button Grid.Column="2" Content="{l:Loc Key=ui-profiles-update-all}" Tag="{x:Bind}" Click="UpdateAll_Click" VerticalAlignment="Center"
+                                    ToolTipService.ToolTip="{l:Loc Key=ui-profiles-update-all-hint}" />
+
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="8" Margin="24,0,0,8" Visibility="{x:Bind IsExpanded, Mode=OneWay}">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" MinWidth="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Header="{l:Loc Key=ui-profiles-source}" ItemsSource="{x:Bind UserLabels}" MinWidth="260"
+                                              SelectedIndex="{x:Bind SourceIndex, Mode=TwoWay}" PlaceholderText="{l:Loc Key=ui-profiles-source-choose}"
+                                              ToolTipService.ToolTip="{l:Loc Key=ui-profiles-source-hint}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind SourceHint, Mode=OneWay}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Bottom"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{l:Loc Key=ui-profiles-select-all}" Tag="{x:Bind}" Click="SelectAll_Click" />
+                                    <Button Content="{l:Loc Key=ui-profiles-select-none}" Tag="{x:Bind}" Click="SelectNone_Click" />
+                                    <Button Content="{l:Loc Key=ui-profiles-delete}" Tag="{x:Bind}" Click="Delete_Click" />
+                                    <Button Content="{l:Loc Key=ui-profiles-update}" Tag="{x:Bind}" Click="Update_Click" Style="{StaticResource AccentButtonStyle}" />
+                                    <TextBlock Text="{x:Bind SelectionText, Mode=OneWay}" VerticalAlignment="Center" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <ItemsRepeater ItemsSource="{x:Bind Modules}" ItemTemplate="{StaticResource EntryItem}">
+                                    <ItemsRepeater.Layout>
+                                        <UniformGridLayout MinItemWidth="300" MinColumnSpacing="16" MinRowSpacing="4" ItemsStretch="Fill" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" Margin="16" IsHitTestVisible="False"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+    </Grid>
+</Page>
