@@ -43,6 +43,8 @@
             <TextBox x:Name="OllamaModelBox" Header="{l:Loc Key=ui-settings-ollama-model}" PlaceholderText="qwen3" />
             <NumberBox x:Name="OllamaTimeoutBox" Header="{l:Loc Key=ui-settings-ollama-timeout}" Minimum="0" Maximum="7200" SmallChange="60" LargeChange="300"
                        SpinButtonPlacementMode="Compact" ToolTipService.ToolTip="{l:Loc Key=ui-settings-ollama-timeout-hint}" />
+            <ToggleSwitch x:Name="OllamaUnloadSwitch" Header="{l:Loc Key=ui-settings-ollama-unload}"
+                          ToolTipService.ToolTip="{l:Loc Key=ui-settings-ollama-unload-hint}" />
             <TextBox x:Name="OpenRouterModelBox" Header="{l:Loc Key=ui-settings-openrouter-model}" PlaceholderText="provider/model" />
             <NumberBox x:Name="MaxStepsBox" Header="{l:Loc Key=ui-settings-max-steps}" Minimum="5" Maximum="100" SpinButtonPlacementMode="Compact" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -50,6 +52,8 @@
                 <Button Content="{l:Loc Key=ui-settings-models-ollama}" Click="ModelsOllama_Click" />
                 <Button Content="{l:Loc Key=ui-settings-models-openrouter}" Click="ModelsOpenRouter_Click" />
                 <Button Content="{l:Loc Key=ui-settings-status}" Click="Status_Click" />
+                <Button Content="{l:Loc Key=ui-settings-unload-now}" Click="Unload_Click"
+                        ToolTipService.ToolTip="{l:Loc Key=ui-settings-ollama-unload-hint}" />
             </StackPanel>
 
             <TextBlock Text="OpenRouter" Style="{StaticResource SectionTitle}" />

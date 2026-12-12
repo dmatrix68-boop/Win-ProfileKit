@@ -79,6 +79,14 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var ollama = AiEnvironment.ProbeOllamaAsync(Http, settings.OllamaUrl, CancellationToken.None).GetAwaiter().GetResult();
         Console.WriteLine(T("ai-status-ollama", settings.OllamaUrl ?? OpenAiCompatibleChatClient.OllamaDefaultUrl,
             ollama is null ? T("ai-status-ollama-off") : ollama.Count == 0 ? T("none") : string.Join(", ", ollama)));
+        if (ollama is not null)
+        {
+            var loaded = LoadedOllamaModels(settings);
+            Console.WriteLine(T("ai-status-ollama-loaded", loaded.Count == 0
+                ? T("none")
+                : string.Join(", ", loaded.Select(m => $"{m.Name} ({VramReport.Gib(m.VramBytes)} / {VramReport.Gib(m.SizeBytes)})"))));
+        }
+        PrintVram();
         var hasKey = CredentialStore.Read(CredentialStore.OpenRouterTarget) is { Length: > 0 };
         Console.WriteLine(T("ai-status-openrouter", hasKey ? T("yes") : T("no"), settings.OpenRouterModel ?? T("none"),
             settings.OpenRouterConsent ? T("yes") : T("no")));
@@ -131,6 +139,18 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
                 throw new CliException("--ollama-timeout <Sekunden> (0 = unbegrenzt)");
             s = s with { OllamaTimeoutSeconds = Math.Min(seconds, AiSettings.MaxOllamaTimeoutSeconds) };
         }
+        if (args.Get("ollama-unload") is { } ou)
+        {
+            s = s with
+            {
+                OllamaUnloadAfterRun = ou.ToLowerInvariant() switch
+                {
+                    "on" or "true" or "yes" or "1" => true,
+                    "off" or "false" or "no" or "0" => false,
+                    _ => throw new CliException("--ollama-unload on | off"),
+                },
+            };
+        }
         if (args.Get("openrouter-model") is { } orm) s = s with { OpenRouterModel = orm };
         if (args.Get("max-steps") is { } ms && int.TryParse(ms, out var steps)) s = s with { MaxSteps = Math.Clamp(steps, 5, 100) };
         if (args.Has("accept-cloud")) s = s with { OpenRouterConsent = true };
@@ -167,11 +187,15 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             ProfilePackage.ValidateId(moduleId);
             var session = PrepareSession();
             if (session is null) return ExitCodes.Partial;
-            var fresh = DiscoverOne(session, program, args.Get("winget"), moduleId);
-            Console.WriteLine();
-            if (fresh.Count == 0) { Console.WriteLine(T("ai-no-proposal")); return ExitCodes.Partial; }
-            foreach (var p in fresh) PrintProposal(p);
-            return ExitCodes.Ok;
+            try
+            {
+                var fresh = DiscoverOne(session, program, args.Get("winget"), moduleId);
+                Console.WriteLine();
+                if (fresh.Count == 0) { Console.WriteLine(T("ai-no-proposal")); return ExitCodes.Partial; }
+                foreach (var p in fresh) PrintProposal(p);
+                return ExitCodes.Ok;
+            }
+            finally { FinishOllama(session); }
         }
 
         // ---- Stapelmodus
@@ -202,7 +226,12 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
 
         var s = PrepareSession();
         if (s is null) return ExitCodes.Partial;
+        try { return RunBatch(s, todo); }
+        finally { FinishOllama(s); }
+    }
 
+    private int RunBatch(DiscoverSession s, List<BatchItem> todo)
+    {
         var results = new List<(BatchItem Item, string Outcome, bool Ok)>();
         RunStats? total = null;
         for (var i = 0; i < todo.Count; i++)
@@ -265,7 +294,64 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
             Console.WriteLine(T("ai-consent-saved"));
         }
         Console.WriteLine(T("ai-choice", choice.Provider, choice.Model is null ? "" : " · " + choice.Model, choice.Reason));
+        if (choice.Provider == AiProviders.Ollama) PrintVram();
         return new DiscoverSession(settings, choice, openRouterKey);
+    }
+
+    /// <summary>Nach dem Lauf: Ollama-Modell entladen, damit der Grafikspeicher sofort wieder frei ist (abschaltbar).</summary>
+    private void FinishOllama(DiscoverSession session)
+    {
+        if (session.Choice.Provider != AiProviders.Ollama || session.Choice.Model is not { } model) return;
+        if (!session.Settings.OllamaUnloadAfterRun || args.Has("keep-loaded")) return;
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            OllamaControl.UnloadAsync(Http, session.Settings.OllamaUrl, model, cts.Token).GetAwaiter().GetResult();
+            Console.WriteLine(T("ai-unloaded", model));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        {
+            Console.Error.WriteLine(T("warning", T("ai-unload-failed", model, ex.Message)));
+        }
+    }
+
+    /// <summary><c>profilekit ai unload</c>: alle Modelle aus Ollama entladen und den Grafikspeicher danach zeigen.</summary>
+    public int Unload()
+    {
+        var settings = AiSettings.Load(SettingsPath);
+        IReadOnlyList<string> names;
+        try
+        {
+            names = OllamaControl.UnloadAllAsync(Http, settings.OllamaUrl, new CancellationTokenSource(TimeSpan.FromSeconds(60)).Token)
+                .GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException)
+        {
+            throw new CliException(T("sel-ollama-off", settings.OllamaUrl ?? OpenAiCompatibleChatClient.OllamaDefaultUrl) + " (" + ex.Message + ")");
+        }
+        Console.WriteLine(names.Count == 0 ? T("ai-unload-none") : T("ai-unloaded", string.Join(", ", names)));
+        if (names.Count > 0) Thread.Sleep(1000);   // der Treiber gibt den Speicher mit kurzer Verzögerung frei
+        PrintVram();
+        return ExitCodes.Ok;
+    }
+
+    private static IReadOnlyList<OllamaLoadedModel> LoadedOllamaModels(AiSettings settings)
+    {
+        try
+        {
+            return OllamaControl.LoadedAsync(Http, settings.OllamaUrl, new CancellationTokenSource(TimeSpan.FromSeconds(3)).Token).GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Grafikspeicher und größte fremde Verbraucher – nur Anzeige, profilekit beendet nichts.</summary>
+    private static void PrintVram()
+    {
+        if (GpuMemory.Read() is not { } report) return;
+        foreach (var line in report.Lines()) Console.WriteLine(line);
     }
 
     /// <summary>Lässt die KI ein Programm untersuchen; liefert die dabei gespeicherten Vorschläge.</summary>

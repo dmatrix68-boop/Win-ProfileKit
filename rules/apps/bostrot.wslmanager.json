@@ -1,0 +1,19 @@
+{
+  "id": "bostrot.wslmanager",
+  "displayName": "WSL Manager",
+  "wingetId": "Bostrot.WSLManager",
+  "files": [
+    {
+      "path": "%APPDATA%\\com.bostrot\\WSL Distro Manager"
+    }
+  ],
+  "excludes": [
+    "*.log",
+    "*.backup"
+  ],
+  "processes": [
+    "wsl2distromanager"
+  ],
+  "origin": "Catalog",
+  "notes": "Flutter-App (MSIX-Paket 9891PhantomDevs.WSL2Manager, Startdatei wsl2distromanager.exe). Die Einstellungen liegen trotzdem unvirtualisiert in %APPDATA%\\com.bostrot\\WSL Distro Manager\\shared_preferences.json (Design, KI-Funktionen, gemerkte Ablageorte der Distributionen als Path_<Name>). Die WSL-Distributionen selbst gehören dem jeweiligen Benutzer und werden nicht kopiert; die gemerkten Pfade zeigen beim Zielbenutzer ins Leere, bis dort dieselbe Distribution liegt. Protokoll (wslmanager_01.log) und shared_preferences.json.backup sind ausgeschlossen, Registry-Schlüssel gibt es keine. Quelle: KI-Vorschlag (Ollama/qwen), auf einem echten System mit Version 2.8.1 nachgeprüft (Prozessname korrigiert)."
+}

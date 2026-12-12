@@ -73,6 +73,7 @@ try
             "config" => ai.Configure(),
             "key" => ai.Key(),
             "discover" => ai.Discover(),
+            "unload" => ai.Unload(),
             "proposals" => ai.ProposalsList(),
             "accept" => ai.Accept(),
             "reject" => ai.Reject(),

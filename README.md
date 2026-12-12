@@ -81,7 +81,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   change, run right away and delete the backup jobs in Task Scheduler – new jobs come from "Create backup job …"
   on the *Capture* page with the modules ticked there; schedule, target folder, format and number of versions),
   **Settings**
-  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout and unloading, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill
@@ -248,13 +248,21 @@ ollama create qwen4-profilekit -f Modelfile
 ```
 
 `num_ctx 32768` fixes the context at 32K, `draft_num_predict 0` turns off the draft tokens (the base model
-sets 4). The variant takes the other values unchanged from the base model: `temperature 1`, `top_k 20`,
+sets 4). Measured on an RTX 4090 with `draft_num_predict 2`, output was 25–40 % slower (76–98 instead of
+110–137 tokens/s for JSON, text and code); the draft layer also pushed about 14 GiB more into system memory. The variant takes the other values unchanged from the base model: `temperature 1`, `top_k 20`,
 `top_p 0.95`, `min_p 0`, `repeat_penalty 1`, `presence_penalty 0`. Select it in the GUI or with
 `--model qwen4-profilekit`.
 
 **Timeout:** a single model call may take 300 s by default. For large models with a big context,
 raise it under *Settings → Ollama timeout* or with `profilekit ai config --ollama-timeout 900`
 (0 = unlimited).
+
+**Video memory:** before a run with Ollama, `ai discover` shows how much video memory is free and which
+other programs hold more than 512 MiB of it – close them if you can, a model that has to move parts into
+system memory gets much slower. Win-ProfileKit only shows them and never ends a program. After the run it
+unloads the model right away instead of keeping it for `OLLAMA_KEEP_ALIVE` (default 5 minutes); turn this
+off under *Settings* or with `profilekit ai config --ollama-unload off`, or for one run with
+`--keep-loaded`. `profilekit ai unload` (*Settings → Release video memory*) unloads all models at once.
 
 ## OEM script generator
 

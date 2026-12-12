@@ -87,7 +87,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
   und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
   angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
-  Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
+  Ollama-Timeout und Entladen, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
 „Kopieren“; Höhe mit dem Griff am oberen Rand ziehbar, Vollbild-Schalter für das ganze Fenster),
@@ -254,13 +254,23 @@ ollama create qwen4-profilekit -f Modelfile
 ```
 
 `num_ctx 32768` legt den Kontext auf 32K fest, `draft_num_predict 0` schaltet die Entwurfs-Token ab (das
-Basismodell gibt 4 vor). Die übrigen Werte übernimmt die Variante unverändert vom Basismodell:
+Basismodell gibt 4 vor). Gemessen auf einer RTX 4090 war die Ausgabe mit `draft_num_predict 2` um 25–40 %
+langsamer (76–98 statt 110–137 Token/s bei JSON, Text und Code); die Entwurfsschicht legte zudem rund
+14 GiB zusätzlich in den Arbeitsspeicher. Die übrigen Werte übernimmt die Variante unverändert vom Basismodell:
 `temperature 1`, `top_k 20`, `top_p 0.95`, `min_p 0`, `repeat_penalty 1`, `presence_penalty 0`. Auswahl in
 der Oberfläche oder mit `--model qwen4-profilekit`.
 
 **Timeout:** Ein einzelner Modellaufruf darf standardmäßig 300 s dauern. Für große Modelle mit viel
 Kontext unter *Einstellungen → Ollama-Timeout* erhöhen oder
 `profilekit ai config --ollama-timeout 900` (0 = unbegrenzt).
+
+**Grafikspeicher:** Vor einem Lauf mit Ollama zeigt `ai discover`, wie viel Grafikspeicher frei ist und
+welche anderen Programme mehr als 512 MiB davon belegen – wer kann, schließt sie; ein Modell, das Teile in
+den Arbeitsspeicher legen muss, wird deutlich langsamer. Win-ProfileKit zeigt sie nur an und beendet keine
+Programme. Nach dem Lauf wird das Modell sofort entladen, statt es `OLLAMA_KEEP_ALIVE` lang (Standard
+5 Minuten) zu halten; abschalten unter *Einstellungen* oder mit `profilekit ai config --ollama-unload off`,
+für einen Lauf mit `--keep-loaded`. `profilekit ai unload` (*Einstellungen → Grafikspeicher freigeben*)
+entlädt alle Modelle auf einmal.
 
 ## OEM-Skriptgenerator
 
