@@ -24,6 +24,7 @@ public sealed partial class SettingsPage : Page
         OllamaUrlBox.Text = s.OllamaUrl ?? string.Empty;
         OllamaModelBox.Text = s.OllamaModel ?? string.Empty;
         OllamaTimeoutBox.Value = s.OllamaTimeoutSeconds;
+        OllamaUnloadSwitch.IsOn = s.OllamaUnloadAfterRun;
         OpenRouterModelBox.Text = s.OpenRouterModel ?? string.Empty;
         MaxStepsBox.Value = s.MaxSteps;
         ConsentSwitch.IsOn = s.OpenRouterConsent;
@@ -86,6 +87,7 @@ public sealed partial class SettingsPage : Page
             OllamaTimeoutSeconds = double.IsNaN(OllamaTimeoutBox.Value)
                 ? AiSettings.DefaultOllamaTimeoutSeconds
                 : Math.Clamp((int)OllamaTimeoutBox.Value, 0, AiSettings.MaxOllamaTimeoutSeconds),
+            OllamaUnloadAfterRun = OllamaUnloadSwitch.IsOn,
             OpenRouterModel = N(OpenRouterModelBox.Text),
             MaxSteps = double.IsNaN(MaxStepsBox.Value) ? 30 : Math.Clamp((int)MaxStepsBox.Value, 5, 100),
             OpenRouterConsent = ConsentSwitch.IsOn,
@@ -101,6 +103,8 @@ public sealed partial class SettingsPage : Page
         await App.Window!.RunCliAsync(["ai", "models", "--provider", "openrouter"]);
 
     private async void Status_Click(object sender, RoutedEventArgs e) => await App.Window!.RunCliAsync(["ai", "status"]);
+
+    private async void Unload_Click(object sender, RoutedEventArgs e) => await App.Window!.RunCliAsync(["ai", "unload"]);
 
     private async void SaveKey_Click(object sender, RoutedEventArgs e)
     {

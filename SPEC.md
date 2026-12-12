@@ -347,6 +347,14 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   CLI: `ai config --ollama-timeout`), bei OpenRouter 5 Minuten, eine Erinnerung, falls das Modell
   ohne Vorschlag aufhört. Modelle werden live abgefragt (`profilekit ai models`), keines ist fest
   verdrahtet; OpenRouter-Modelle werden auf Tool-Unterstützung gefiltert.
+* Ollama und Grafikspeicher: Vor einem Lauf mit Ollama zeigt `ai discover` den Grafikspeicher der größten
+  Grafikkarte (belegt/frei, Anteil von Ollama) und nennt andere Programme ab 512 MiB; ab 1 GiB fremdem
+  Verbrauch als Hinweis. Windows-Bestandteile (dwm, csrss, explorer …) und Ollama selbst zählen nicht.
+  Nur Anzeige: profilekit beendet keine Programme. Nach dem Lauf entlädt profilekit das Modell über die
+  native API (`/api/generate` mit `keep_alive: 0`), statt es `OLLAMA_KEEP_ALIVE` lang im Speicher zu lassen
+  (`ollamaUnloadAfterRun`, Standard an; `ai config --ollama-unload on|off`, je Lauf `--keep-loaded`,
+  Oberfläche: Einstellungen). `ai unload` entlädt alle geladenen Modelle, `ai status` zeigt sie samt
+  Grafikspeicher.
 * Stapelmodus: `ai discover --from-oemproj <Datei> | --from-winget <Datei> | --installed` untersucht
   nacheinander alle Pakete ohne Regel und ohne offenen Vorschlag. Übersprungen werden außerdem
   Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps), Pakete aus `rules/rejected.list`

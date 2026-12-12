@@ -39,6 +39,13 @@ public sealed record AiSettings
 
     /// <summary>Timeout für einen Ollama-Aufruf; null = unbegrenzt.</summary>
     public TimeSpan? OllamaTimeout => OllamaTimeoutSeconds <= 0 ? null : TimeSpan.FromSeconds(Math.Min(OllamaTimeoutSeconds, MaxOllamaTimeoutSeconds));
+
+    /// <summary>
+    /// Nach 'ai discover' das Ollama-Modell sofort entladen, statt es noch <c>OLLAMA_KEEP_ALIVE</c> lang
+    /// (Standard 5 Minuten) im Grafikspeicher zu lassen.
+    /// </summary>
+    public bool OllamaUnloadAfterRun { get; init; } = true;
+
     public string? OpenRouterModel { get; init; }
 
     /// <summary>Der Benutzer hat bestätigt, dass Pfade und Dateiinhalte an OpenRouter gehen dürfen.</summary>

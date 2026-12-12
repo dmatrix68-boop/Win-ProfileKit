@@ -81,7 +81,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   change, run right away and delete the backup jobs in Task Scheduler – new jobs come from "Create backup job …"
   on the *Capture* page with the modules ticked there; schedule, target folder, format and number of versions),
   **Settings**
-  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout, OpenRouter key, Claude Desktop) and **About**.
+  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout and unloading, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill
@@ -255,6 +255,13 @@ sets 4). The variant takes the other values unchanged from the base model: `temp
 **Timeout:** a single model call may take 300 s by default. For large models with a big context,
 raise it under *Settings → Ollama timeout* or with `profilekit ai config --ollama-timeout 900`
 (0 = unlimited).
+
+**Video memory:** before a run with Ollama, `ai discover` shows how much video memory is free and which
+other programs hold more than 512 MiB of it – close them if you can, a model that has to move parts into
+system memory gets much slower. Win-ProfileKit only shows them and never ends a program. After the run it
+unloads the model right away instead of keeping it for `OLLAMA_KEEP_ALIVE` (default 5 minutes); turn this
+off under *Settings* or with `profilekit ai config --ollama-unload off`, or for one run with
+`--keep-loaded`. `profilekit ai unload` (*Settings → Release video memory*) unloads all models at once.
 
 ## OEM script generator
 

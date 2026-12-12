@@ -68,10 +68,13 @@ internal static class HelpText
                                           (Standard: %LOCALAPPDATA%\Win-ProfileKit\rules)
 
         KI:
-          ai status                       gefundene KI-Anwendungen, Ollama, OpenRouter, gewählte Stufe
+          ai status                       gefundene KI-Anwendungen, Ollama (samt geladener Modelle), Grafikspeicher,
+                                          OpenRouter, gewählte Stufe
           ai discover --app <Programm> [--winget <id>] [--id <modul-id>]
                 [--provider auto|claude-code|codex|copilot|ollama|openrouter] [--model <m>] [--accept-cloud]
-                                          KI sucht die Einstellungen und legt einen Regelvorschlag ab
+                [--keep-loaded]
+                                          KI sucht die Einstellungen und legt einen Regelvorschlag ab;
+                                          Ollama-Modell danach entladen (außer --keep-loaded)
           ai discover (--from-oemproj <Datei> | --from-winget <Datei> | --installed)
                 [--limit n] [--retry] [--dry-run] [--only <id,id,…>]
                                           Stapelmodus: alle Programme ohne Regel nacheinander untersuchen
@@ -85,8 +88,9 @@ internal static class HelpText
           ai unignore <Eintrag>           nicht mehr ignorieren
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           verfügbare Modelle (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
-                [--max-steps n] [--accept-cloud | --revoke-cloud]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--ollama-unload on|off]
+                [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
+          ai unload                       alle Modelle aus Ollama entladen, Grafikspeicher freigeben
           ai key set [--stdin] | ai key remove
                                           OpenRouter-Key in der Anmeldeinformationsverwaltung
           mcp                             MCP-Server (stdio) für Claude Desktop, Claude Code u. a.
@@ -163,10 +167,13 @@ internal static class HelpText
                                           (default: %LOCALAPPDATA%\Win-ProfileKit\rules)
 
         AI:
-          ai status                       AI applications found, Ollama, OpenRouter, chosen tier
+          ai status                       AI applications found, Ollama (with loaded models), video memory,
+                                          OpenRouter, chosen tier
           ai discover --app <program> [--winget <id>] [--id <module-id>]
                 [--provider auto|claude-code|codex|copilot|ollama|openrouter] [--model <m>] [--accept-cloud]
-                                          the AI looks for the settings and stores a rule proposal
+                [--keep-loaded]
+                                          the AI looks for the settings and stores a rule proposal;
+                                          unloads the Ollama model afterwards (unless --keep-loaded)
           ai discover (--from-oemproj <file> | --from-winget <file> | --installed)
                 [--limit n] [--retry] [--dry-run] [--only <id,id,…>]
                                           batch mode: examine every program without a rule in turn
@@ -180,8 +187,9 @@ internal static class HelpText
           ai unignore <entry>             stop ignoring
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           available models (live)
-          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--openrouter-model …]
-                [--max-steps n] [--accept-cloud | --revoke-cloud]
+          ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--ollama-unload on|off]
+                [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
+          ai unload                       unload all models from Ollama, release video memory
           ai key set [--stdin] | ai key remove
                                           OpenRouter key in Windows Credential Manager
           mcp                             MCP server (stdio) for Claude Desktop, Claude Code and others

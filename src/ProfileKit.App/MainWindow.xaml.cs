@@ -1,4 +1,5 @@
-using System.Text;
+using System.Collections.ObjectModel;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using global::Windows.Graphics;
@@ -12,7 +13,10 @@ namespace ProfileKit.App;
 public sealed partial class MainWindow : Window
 {
     private readonly CliRunner _runner = new();
-    private readonly StringBuilder _log = new();
+    /// <summary>Protokoll zeilenweise; die Anzeige (ItemsRepeater) erzeugt nur die sichtbaren Zeilen.</summary>
+    private readonly ObservableCollection<string> _log = [];
+    private const int MaxLogLines = 20_000, TrimToLines = 15_000;
+    private bool _scrollPending;
     private RectInt32? _normalBounds;
 
     public MainWindow()
@@ -27,6 +31,7 @@ public sealed partial class MainWindow : Window
         _runner.Line += (line, isError) => DispatcherQueue.TryEnqueue(() => OnCliLine(line, isError));
         _logHeight = Math.Max(MinLogHeight, UiSettings.Load().LogHeight ?? DefaultLogHeight);
         LogScroll.Height = _logHeight;
+        LogLines.ItemsSource = _log;
         LogGrip.DragStarted += () => _dragStartHeight = LogScroll.ActualHeight;
         LogGrip.Dragging += dy => SetLogHeight(_dragStartHeight - dy);
         Nav.SelectedItem = Nav.MenuItems[0];
@@ -204,11 +209,22 @@ public sealed partial class MainWindow : Window
 
     public void AppendLog(string line)
     {
-        _log.AppendLine(line);
-        if (_log.Length > 400_000) _log.Remove(0, _log.Length - 300_000);
-        LogText.Text = _log.ToString();
-        LogScroll.UpdateLayout();
-        LogScroll.ChangeView(null, LogScroll.ScrollableHeight, null, disableAnimation: true);
+        foreach (var part in line.Replace("\r\n", "\n").Split('\n')) _log.Add(part);
+        if (_log.Count > MaxLogLines)
+        {
+            var keep = _log.Skip(_log.Count - TrimToLines).ToList();
+            _log.Clear();
+            foreach (var l in keep) _log.Add(l);
+        }
+        // Ans Ende rollen höchstens einmal je Durchlauf der Nachrichtenschleife, nicht für jede Zeile eines Schwalls
+        if (_scrollPending) return;
+        _scrollPending = true;
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            _scrollPending = false;
+            LogScroll.UpdateLayout();
+            LogScroll.ChangeView(null, LogScroll.ScrollableHeight, null, disableAnimation: true);
+        });
     }
 
     public async Task ShowMessageAsync(string title, string message)
@@ -277,9 +293,9 @@ public sealed partial class MainWindow : Window
     /// <summary>Kopiert das ganze Protokoll in die Zwischenablage; kurze Rückmeldung auf dem Knopf.</summary>
     private async void Copy_Click(object sender, RoutedEventArgs e)
     {
-        if (_log.Length == 0) return;
+        if (_log.Count == 0) return;
         var data = new global::Windows.ApplicationModel.DataTransfer.DataPackage();
-        data.SetText(_log.ToString());
+        data.SetText(string.Join(Environment.NewLine, _log));
         global::Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
         CopyButton.Content = Localizer.T("ui-copied");
         await Task.Delay(1500);
@@ -289,6 +305,5 @@ public sealed partial class MainWindow : Window
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         _log.Clear();
-        LogText.Text = string.Empty;
     }
 }

@@ -87,7 +87,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
   und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
   angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
-  Ollama-Timeout, OpenRouter-Key, Claude Desktop) und **Über**.
+  Ollama-Timeout und Entladen, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
 „Kopieren“; Höhe mit dem Griff am oberen Rand ziehbar, Vollbild-Schalter für das ganze Fenster),
@@ -261,6 +261,14 @@ der Oberfläche oder mit `--model qwen4-profilekit`.
 **Timeout:** Ein einzelner Modellaufruf darf standardmäßig 300 s dauern. Für große Modelle mit viel
 Kontext unter *Einstellungen → Ollama-Timeout* erhöhen oder
 `profilekit ai config --ollama-timeout 900` (0 = unbegrenzt).
+
+**Grafikspeicher:** Vor einem Lauf mit Ollama zeigt `ai discover`, wie viel Grafikspeicher frei ist und
+welche anderen Programme mehr als 512 MiB davon belegen – wer kann, schließt sie; ein Modell, das Teile in
+den Arbeitsspeicher legen muss, wird deutlich langsamer. Win-ProfileKit zeigt sie nur an und beendet keine
+Programme. Nach dem Lauf wird das Modell sofort entladen, statt es `OLLAMA_KEEP_ALIVE` lang (Standard
+5 Minuten) zu halten; abschalten unter *Einstellungen* oder mit `profilekit ai config --ollama-unload off`,
+für einen Lauf mit `--keep-loaded`. `profilekit ai unload` (*Einstellungen → Grafikspeicher freigeben*)
+entlädt alle Modelle auf einmal.
 
 ## OEM-Skriptgenerator
 
