@@ -248,7 +248,8 @@ ollama create qwen4-profilekit -f Modelfile
 ```
 
 `num_ctx 32768` fixes the context at 32K, `draft_num_predict 0` turns off the draft tokens (the base model
-sets 4). The variant takes the other values unchanged from the base model: `temperature 1`, `top_k 20`,
+sets 4). Measured on an RTX 4090 with `draft_num_predict 2`, output was 25–40 % slower (76–98 instead of
+110–137 tokens/s for JSON, text and code); the draft layer also pushed about 14 GiB more into system memory. The variant takes the other values unchanged from the base model: `temperature 1`, `top_k 20`,
 `top_p 0.95`, `min_p 0`, `repeat_penalty 1`, `presence_penalty 0`. Select it in the GUI or with
 `--model qwen4-profilekit`.
 
