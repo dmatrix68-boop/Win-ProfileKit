@@ -4,6 +4,9 @@
   "wingetId": "PeterPawlowski.foobar2000",
   "files": [
     {
+      "path": "%APPDATA%\\foobar2000-v2"
+    },
+    {
       "path": "%APPDATA%\\foobar2000"
     }
   ],
@@ -12,11 +15,17 @@
     "component-updates\\**",
     "index-data\\**",
     "cddb\\**",
-    "database.dat"
+    "database.dat",
+    "metadb.sqlite*",
+    "*.bad",
+    "library\\*\\**",
+    "library-v2.0\\*\\**",
+    "library-error-log.txt",
+    "*.log"
   ],
   "processes": [
     "foobar2000"
   ],
   "origin": "Catalog",
-  "notes": "Alle Einstellungen in %APPDATA%\\foobar2000: configuration (Kern- und Komponenteneinstellungen), Theme, Playlists, Bibliotheksordner, eigene Komponenten. Ausgeschlossen: Crash-Reports, Komponenten-Updates, Index- und Medienbibliotheks-Datenbank, CDDB-Cache. Quelle: KI-Vorschlag (Ollama/qwen3), auf einem echten System gelesen."
+  "notes": "foobar2000 2.x speichert alles in %APPDATA%\\foobar2000-v2, ältere Versionen in %APPDATA%\\foobar2000; erfasst wird, was vorhanden ist. In 2.x liegt die gesamte Konfiguration in config.sqlite (ersetzt configuration\\Core.cfg) – sie gehört in die Regel, ebenso theme.fth, DSP-Presets, Playlists (playlists-v2.0), Komponenteneinstellungen (configuration\\*.cfg) und eigene Komponenten (user-components, user-components-x64). Von der Medienbibliothek bleiben nur die Ordnerliste und Filter (library-v2.0\\folders, filters); der Index darunter, metadb.sqlite bzw. database.dat (Metadaten-Cache, wird neu eingelesen), CDDB-Cache, Crash-Reports, Komponenten-Updates, Protokolle und config.sqlite.bad sind ausgeschlossen. Einen vom Benutzer abgelegten Encoder (z. B. flac-1.5.0-win für den Konverter) nimmt die Regel mit, weil die Konverter-Presets darauf verweisen. Quelle: KI-Vorschlag (Ollama/qwen), auf einem echten System mit foobar2000 2.26 nachgeprüft; der Vorschlag schloss config.sqlite und die Playlists fälschlich aus."
 }

@@ -1,0 +1,20 @@
+{
+  "id": "martcliment.wingetuiwidgets",
+  "displayName": "Widgets for UniGetUI",
+  "wingetId": "9N9PHDT62W94",
+  "files": [
+    {
+      "path": "%LOCALAPPDATA%\\Packages\\9932MartCliment.WingetUIWidgets_g91dtg5srk15g\\Settings"
+    }
+  ],
+  "excludes": [
+    "*.LOG1",
+    "*.LOG2",
+    "roaming.lock"
+  ],
+  "processes": [
+    "Widgets-for-UniGetUI"
+  ],
+  "origin": "Catalog",
+  "notes": "Store-App (MSIX) mit Widgets für die Windows-Widgetleiste. Einziger Speicherort ist Settings\\settings.dat des Pakets (ein Registry-Hive der App, keine ESE-Datenbank und nicht benutzergebunden verschlüsselt). LocalState, RoamingState und AppData sind leer, AC und TempState nur Cache. Welche Widgets angeheftet sind, verwaltet Windows selbst; die Pakete und Updates kommen aus UniGetUI (eigene Regel unigetui). Quelle: KI-Vorschlag (Ollama/qwen), auf einem echten System mit Version 0.9.1 nachgeprüft."
+}
