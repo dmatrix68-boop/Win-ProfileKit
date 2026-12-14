@@ -1,0 +1,33 @@
+{
+  "id": "digiarty.winxvideoai",
+  "displayName": "Winxvideo AI",
+  "wingetId": "Digiarty.WinxvideoAI",
+  "files": [
+    {
+      "path": "%APPDATA%\\Digiarty\\Winxvideo AI"
+    }
+  ],
+  "excludes": [
+    "AIInferCache\\**",
+    "AIMediaFileRecord\\**",
+    "AIMediaFileRecord.xml",
+    "models\\**",
+    "recoder\\**",
+    "temp_image\\**",
+    "temp_*\\**",
+    "youtube\\**",
+    "*.log",
+    "*.txt",
+    "*.dmp",
+    "*.zip",
+    "signature.bin",
+    "update.png",
+    "ffmpeg.exe"
+  ],
+  "processes": [
+    "Winxvideo AI",
+    "aiproc"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Benutzereinstellungen liegen in %APPDATA%\\Digiarty\\Winxvideo AI: config.ini (Sprache, Proxy, Ausgabe- und Medienordner, Hardwarebeschleunigung, KI-Optionen) und der Ordner profile (converter_full.json, converter_quick.json, eigene Profile customProfile_*.json). config.ini enthält viele absolute Pfade (auch auf andere Laufwerke); Pfade im Benutzerprofil werden beim Anwenden auf den Zielbenutzer umgeschrieben. Ausgeschlossen: KI-Cache (AIInferCache), Verarbeitungsverlauf (AIMediaFileRecord*), heruntergeladene KI-Modelle (models, werden neu geladen), Temp-Ordner (recoder, temp_image, temp_*), Daten des YouTube-Downloaders (youtube), Protokolle und Fehlerberichte (*.txt, *.log, *.dmp, *.zip), Werbebild update.png und die entpackte ffmpeg.exe. signature.bin gehört vermutlich zur Aktivierung und ist an Rechner bzw. Installation gebunden; sie wird nicht übernommen, die Lizenz wird am Ziel neu eingegeben. HKLM\\SOFTWARE\\WOW6432Node\\Winxvideo AI enthält nur Installationspfad und Verknüpfungs-Flag, einen HKCU-Schlüssel gibt es nicht. Quelle: KI-Vorschlag (Ollama/qwen), auf einem echten System mit Winxvideo AI 4.11 nachgeprüft (Ausschluss temp_* auf Backslash vereinheitlicht)."
+}

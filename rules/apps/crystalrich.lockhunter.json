@@ -1,0 +1,15 @@
+{
+  "id": "crystalrich.lockhunter",
+  "displayName": "LockHunter",
+  "wingetId": "CrystalRich.LockHunter",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\LockHunter"
+    }
+  ],
+  "processes": [
+    "LockHunter"
+  ],
+  "origin": "Catalog",
+  "notes": "Alle Benutzereinstellungen liegen in HKCU\\Software\\LockHunter: Options (z. B. ShowMoreDetails) und Forms\\MainForm (Fenstergröße, -position, Transparenz). %APPDATA%\\LockHunter enthält nur das Protokoll LockHunter.log.txt, %PROGRAMDATA%\\LockHunter Arbeitslisten des Dienstes (dllstounlock.txt, LHDeleteOnRestartList.ini) – beides Laufzeitdaten, nicht in der Regel. Der Dienst LHService gehört zur Installation. Kein Lizenz-Keyfile (Freeware). Quelle: KI-Vorschlag (Ollama/qwen), auf einem echten System mit LockHunter 3.4.3 nachgeprüft; den nur aus einem Protokoll bestehenden AppData-Ordner aus dem Vorschlag weggelassen."
+}
