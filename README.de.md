@@ -18,7 +18,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
 ## Funktionen
 
 * **Regelkatalog** (`rules/`): je Programm, welche Dateien und Registry-Schlüssel dazugehören –
-  aktuell 102 Programme (u. a. PowerToys, Windows Terminal, Total Commander, WinRAR inkl. Keyfile,
+  aktuell 106 Programme (u. a. PowerToys, Windows Terminal, Total Commander, WinRAR inkl. Keyfile,
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) und Windows-Module für Maus,
   Mauszeiger und Toucheingabe, Farben, Hintergrund, Designs, Sperrbildschirm, Start, Taskleiste,
