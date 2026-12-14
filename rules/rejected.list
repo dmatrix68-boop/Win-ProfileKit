@@ -10,6 +10,7 @@ Amazon.SendToKindle                        # Amazon Send to Kindle: nur die Ger�
 Google.GoogleDrive                         # Google Drive: Sync-Zustand des Kontos (>250 MB)
 Microsoft.OneDrive                         # OneDrive: Sync-Zustand des Kontos
 Microsoft.365Copilot                       # Microsoft 365 Copilot: Browserprofil (>1 GB) mit Konto- und Sitzungsdaten
+XP9CXNGPPJ97XX                             # Microsoft Copilot (Store): WebView-Profil mit Konto- und Sitzungsdaten
 Microsoft.Edge.Beta                        # Edge Beta: Browserprofil, Secure Preferences an den Rechner gebunden – Edge-Synchronisierung nutzen
 Valve.Steam                                # Steam: loginusers.vdf/config.vdf enthalten Anmeldedaten, Einstellungen kommen über Steam Cloud
 
@@ -35,6 +36,9 @@ Futuremark.FuturemarkSystemInfo            # Futuremark SystemInfo: Herstellersc
 Gyan.FFmpeg                                # FFmpeg: Kommandozeile ohne Einstellungen, Pfad enthält die Paketversion
 Intel.IntelDriverAndSupportAssistant       # Intel Driver & Support Assistant: nur Zustandswerte (installiert, letzte Benachrichtigung)
 Microsoft.WindowsApp                       # Windows App: Vorschläge beschrieben andere Programme (winapp-CLI, App Runtime), nur Erststart-Marker
+PrimateLabs.Geekbench.*                    # Geekbench: weder HKCU-Schlüssel noch Ordner in AppData/Dokumente
+PrimateLabs.GeekbenchAI                    # Geekbench AI: weder HKCU-Schlüssel noch Ordner in AppData/Dokumente
 SSHFS-Win.SSHFS-Win                        # SSHFS-Win: nur Cygwin-Standarddateien und Installationspfad
 Unigine.SuperpositionBenchmark             # Unigine Superposition: nur Zustand des Dateidialogs
 Unigine.ValleyBenchmark                    # Unigine Valley: nur Zustand des Dateidialogs
+9N1KVPCJP303                               # WSL2 Manager (Store): settings.dat ist ein leerer App-Hive (8 KB), seit dem Erststart unverändert
