@@ -81,7 +81,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   change, run right away and delete the backup jobs in Task Scheduler – new jobs come from "Create backup job …"
   on the *Capture* page with the modules ticked there; schedule, target folder, format and number of versions),
   **Settings**
-  (language, editor for rules – default Notepad++, AI tiers, Ollama timeout and unloading, OpenRouter key, Claude Desktop) and **About**.
+  (language, color theme – system default, light or dark, editor for rules – default Notepad++, AI tiers, Ollama timeout and unloading, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill

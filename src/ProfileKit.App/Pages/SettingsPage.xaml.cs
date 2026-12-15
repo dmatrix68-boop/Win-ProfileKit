@@ -18,6 +18,14 @@ public sealed partial class SettingsPage : Page
     private void Load()
     {
         LanguageBox.SelectedIndex = Localizer.Language == "de" ? 0 : 1;
+        _loadingTheme = true;
+        ThemeBox.SelectedIndex = AppTheme.Normalize(UiSettings.Load().Theme) switch
+        {
+            AppTheme.Light => 1,
+            AppTheme.Dark => 2,
+            _ => 0,
+        };
+        _loadingTheme = false;
         var s = AiSettings.Load(Data.AiSettingsPath);
         ProviderBox.SelectedItem = s.Provider;
         if (ProviderBox.SelectedIndex < 0) ProviderBox.SelectedIndex = 0;
@@ -33,6 +41,18 @@ public sealed partial class SettingsPage : Page
         var npp = ExternalEditor.FindNotepadPlusPlus();
         EditorBox.PlaceholderText = npp ?? "notepad.exe";
         UpdateEditorInfo();
+    }
+
+    // ------------------------------------------------------------ Farbschema
+
+    private bool _loadingTheme;
+
+    /// <summary>Wirkt sofort und wird gleich gespeichert – kein Neustart nötig.</summary>
+    private void Theme_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingTheme || (ThemeBox.SelectedItem as ComboBoxItem)?.Tag is not string theme) return;
+        (UiSettings.Load() with { Theme = theme }).Save();
+        AppTheme.Apply(App.Window!, theme);
     }
 
     // ------------------------------------------------------------ Editor für Regeln

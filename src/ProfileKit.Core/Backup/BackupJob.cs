@@ -57,7 +57,7 @@ public sealed record BackupSchedule
     public static IReadOnlyList<DayOfWeek> ParseDays(string text)
     {
         var result = new List<DayOfWeek>();
-        foreach (var part in text.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries))
+        foreach (var part in text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
         {
             var p = part.Trim().ToLowerInvariant();
             DayOfWeek? day = p switch
