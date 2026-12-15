@@ -1,0 +1,26 @@
+{
+  "id": "openwhispr.openwhispr",
+  "displayName": "OpenWhispr",
+  "wingetId": "OpenWhispr.OpenWhispr",
+  "files": [
+    {
+      "path": "%APPDATA%\\open-whispr\\Preferences"
+    },
+    {
+      "path": "%APPDATA%\\open-whispr\\Local Storage"
+    },
+    {
+      "path": "%APPDATA%\\open-whispr\\skills"
+    }
+  ],
+  "excludes": [
+    "Local Storage\\leveldb\\LOCK",
+    "Local Storage\\leveldb\\LOG",
+    "Local Storage\\leveldb\\LOG.old"
+  ],
+  "processes": [
+    "OpenWhispr"
+  ],
+  "origin": "Catalog",
+  "notes": "Electron-App (Benutzerinstallation). Fast alle Einstellungen (Tastenkürzel, Sprache, Modellwahl, Design) speichert OpenWhispr im Local Storage von %APPDATA%\\open-whispr; dazu Preferences (Rechtschreibung) und skills (eigene Skills, ihr An/Aus steht in der Datenbank). API-Schlüssel liegen seit 1.x in .env und secure-keys, alte Schlüssel aus dem Local Storage löscht die App beim Start. Nicht übernommen: transcriptions.db (Verlauf, Notizen, Wörterbuch, Kalender-Tokens), .env, secure-keys, auth-token.bin, connectors, Kontobindung, Richtlinien- und Modell-Caches (workspace-policy.json, installed-models.json), Chromium-Caches, Cookies, IndexedDB, Aufnahmen. %USERPROFILE%\\.openwhispr enthält nur cli-bridge.json (lokales Token), Modelle liegen in %USERPROFILE%\\.cache\\openwhispr. Quelle: KI-Vorschlag (Ollama/qwen4), mit dem Quellcode von OpenWhispr 1.12.7 (github.com/OpenWhispr/openwhispr) geprüft."
+}
