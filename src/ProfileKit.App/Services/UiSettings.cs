@@ -6,6 +6,9 @@ namespace ProfileKit.App.Services;
 public sealed record UiSettings
 {
     public string? Language { get; init; }
+
+    /// <summary>Farbschema: <c>system</c> (Standard), <c>light</c> oder <c>dark</c> – siehe <see cref="AppTheme"/>.</summary>
+    public string? Theme { get; init; }
     public string? LastProfileFolder { get; init; }
 
     /// <summary>Ausgabe beim Erfassen: 0 = Ordner, 1 = Ordner + .pkprofile, 2 = nur .pkprofile.</summary>

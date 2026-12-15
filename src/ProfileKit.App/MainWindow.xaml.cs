@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AppTheme.Apply(this, UiSettings.Load().Theme);
         RestorePlacement();
         var icon = Path.Combine(AppContext.BaseDirectory, "profilekit.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
@@ -235,6 +236,7 @@ public sealed partial class MainWindow : Window
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
             CloseButtonText = Localizer.T("ui-ok"),
             XamlRoot = Content.XamlRoot,
+            RequestedTheme = AppTheme.Current(this),
         };
         await dialog.ShowAsync();
     }
@@ -249,6 +251,7 @@ public sealed partial class MainWindow : Window
             CloseButtonText = Localizer.T("ui-cancel"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = Content.XamlRoot,
+            RequestedTheme = AppTheme.Current(this),
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }

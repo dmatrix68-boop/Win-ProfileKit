@@ -370,6 +370,10 @@ public static partial class Localizer
         // Einstellungen
         ["ui-settings-language"] = "Sprache",
         ["ui-settings-apply-language"] = "Übernehmen",
+        ["ui-settings-theme"] = "Farbschema",
+        ["ui-settings-theme-system"] = "Systemstandard",
+        ["ui-settings-theme-light"] = "Hell",
+        ["ui-settings-theme-dark"] = "Dunkel",
         ["ui-settings-restart"] = "Die Sprache wird nach einem Neustart der Oberfläche übernommen.",
         ["ui-settings-restart-now"] = "Jetzt neu starten",
         ["ui-settings-ai"] = "KI",
@@ -768,6 +772,10 @@ public static partial class Localizer
         // settings
         ["ui-settings-language"] = "Language",
         ["ui-settings-apply-language"] = "Apply",
+        ["ui-settings-theme"] = "Color theme",
+        ["ui-settings-theme-system"] = "System default",
+        ["ui-settings-theme-light"] = "Light",
+        ["ui-settings-theme-dark"] = "Dark",
         ["ui-settings-restart"] = "The language is applied after restarting the interface.",
         ["ui-settings-restart-now"] = "Restart now",
         ["ui-settings-ai"] = "AI",

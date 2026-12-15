@@ -30,6 +30,7 @@ Vergleich) und durch einen mitgelieferten, wachsenden Regelkatalog.
 | Passwörter / DPAPI-Daten | werden nicht migriert (an Benutzer und Maschine gebunden) |
 | Transport | Exportordner/-datei, lokal oder auf Netzwerkfreigabe |
 | Sprache | Oberfläche und CLI Deutsch/Englisch, umschaltbar; Standard = Systemsprache |
+| Farbschema | Oberfläche: Systemstandard, Hell oder Dunkel (Einstellungen); wirkt sofort, gespeichert in `ui.json` |
 | Portable Programme | nicht im Umfang |
 
 ## 3. Begriffe und Datenmodell

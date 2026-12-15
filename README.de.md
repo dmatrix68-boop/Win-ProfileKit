@@ -86,7 +86,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   Liste aller Regeln, angekreuzte im eigenen Editor öffnen oder in den Papierkorb verschieben, „dauerhaft
   ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
   und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
-  angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Editor für Regeln – Standard Notepad++, KI-Stufen,
+  angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Farbschema – Systemstandard, Hell oder Dunkel, Editor für Regeln – Standard Notepad++, KI-Stufen,
   Ollama-Timeout und Entladen, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
