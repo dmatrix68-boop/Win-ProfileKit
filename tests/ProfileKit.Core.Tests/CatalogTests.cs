@@ -52,6 +52,15 @@ public class CatalogTests
     }
 
     [Fact]
+    public void OpenWhispr_captures_no_secrets_or_history()
+    {
+        var rule = RuleCatalog.Load(RulesDir).Find("openwhispr.openwhispr")!;
+        string[] forbidden = [".env", "secure-keys", "auth-token.bin", "transcriptions.db", "connectors", ".openwhispr"];
+        Assert.DoesNotContain(rule.Files, f => forbidden.Any(x => f.Path.EndsWith(x, StringComparison.OrdinalIgnoreCase)));
+        Assert.DoesNotContain(rule.Files, f => f.Path.EndsWith(@"\open-whispr", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Later_directories_override_earlier()
     {
         using var root = new TempRoot();
