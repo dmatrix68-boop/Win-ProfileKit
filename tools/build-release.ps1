@@ -4,13 +4,15 @@
   Builds the release packages exactly like a GitHub release – locally or in the release workflow.
 
 .DESCRIPTION
-  Ergebnis in <OutDir>\dist:
+  Ergebnis im Ordner dist\ im Repo-Root (wie bei ExplorerTabUtility; per .gitignore ausgenommen):
     Win-ProfileKit-<Version>-win-x64.zip        Oberfläche + CLI, self-contained (empfohlen)
     Win-ProfileKit-<Version>-win-x64-light.zip  Oberfläche + CLI ohne Runtimes: nutzt die installierte .NET-11-Runtime
                                                 und Windows App Runtime (WinUI 3); der Starter installiert sie bei Bedarf
     profilekit-cli-<Version>-win-x64.zip        nur CLI + Regelkatalog, self-contained (OEM-Lauf)
     SHA256SUMS.txt
-  Zwischenstände (entpackte Pakete) in <OutDir>\out.
+  Zwischenstände (entpackte Pakete) in <ArtifactsDir>\out (Standard: artifacts\release\out).
+  Die CI (build.yml) baut die Pakete bei jedem Push und Pull Request mit diesem Skript und hängt dist\ als
+  Artefakt an den Lauf; release.yml veröffentlicht denselben Ordner als GitHub-Release.
 
   Version: -Version oder der letzte Git-Tag vX.Y.Z. Liegen Commits nach dem Tag oder Änderungen vor, heißen die
   Dateien z. B. …-1.7.0-dev.3.g69c320a.dirty-… (die Programme selbst tragen dann Version 1.7.0, siehe
@@ -32,7 +34,8 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')] [string] $Version,
-    [string] $OutDir = (Join-Path (Split-Path $PSScriptRoot) 'artifacts\release'),
+    [string] $OutDir = (Split-Path $PSScriptRoot),
+    [string] $ArtifactsDir = (Join-Path (Split-Path $PSScriptRoot) 'artifacts\release'),
     [switch] $SkipTests,
     [switch] $SkipGuiTest,
     [switch] $Smoke,
@@ -66,7 +69,7 @@ try {
     }
     Write-Host "Version: $label" -ForegroundColor Green
 
-    $out = Join-Path $OutDir 'out'
+    $out = Join-Path $ArtifactsDir 'out'
     $dist = Join-Path $OutDir 'dist'
     foreach ($d in $out, $dist) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
     New-Item $out, $dist -ItemType Directory -Force | Out-Null

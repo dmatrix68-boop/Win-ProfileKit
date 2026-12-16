@@ -37,7 +37,7 @@ jobs:
       # Wegwerf-System), Starttests der Oberfläche, ZIPs und SHA256SUMS.txt in dist/.
       - name: Build, test and package
         shell: pwsh
-        run: ./tools/build-release.ps1 -Version $env:VERSION -OutDir . -Smoke
+        run: ./tools/build-release.ps1 -Version $env:VERSION -Smoke
 
       - name: Create release
         shell: pwsh

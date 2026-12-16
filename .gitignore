@@ -4,3 +4,6 @@ artifacts/
 *.user
 .vs/
 TestResults/
+
+# Release-Pakete (tools/build-release.ps1)
+dist/

@@ -293,8 +293,9 @@ the GUI runs its actions through the CLI. The version comes from the last Git ta
 builds on `windows-latest` and runs the unit tests, an integration test (`tools/smoke-test.ps1`:
 create users, offline hive, Default profile, VHDX, network source) and GUI startup tests. A tag
 `v*` starts `release.yml`, which builds, tests and publishes the release packages as a GitHub
-release. The same packages can be built locally with `pwsh tools\build-release.ps1` (into
-`artifacts\release\dist`, version from the Git tag or `-Version 1.7.1`; unit and GUI startup tests
+release. The same packages can be built locally with `pwsh tools\build-release.ps1` (into the
+`dist` folder in the repository root, ignored by Git; CI attaches it to every run as the artifact
+`Win-ProfileKit-dist`; version from the Git tag or `-Version 1.7.1`; unit and GUI startup tests
 included, the system-changing integration test only with `-Smoke`). The program icon is an SVG in `assets/icon/`; `node tools/make-icon.js` builds the `.ico`
 from it. `tools/readme-screenshots.ps1` (run as administrator) takes the screenshots in
 `docs/screenshots/` and replaces user and computer names with sample names.
