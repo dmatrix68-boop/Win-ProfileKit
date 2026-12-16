@@ -44,8 +44,8 @@ normale Build der Oberfläche baut die CLI self-contained mit und legt sie daneb
 `PkCopyCliForLocalRun`, nicht beim Veröffentlichen).
 Die Version steht nirgends fest im Code: Ohne `-p:Version` liest `Directory.Build.targets` den letzten
 Git-Tag `vX.Y.Z` (ohne Git: 0.0.0). Ein neues Release ist ein neuer Tag, keine Änderung an Dateien.
-Release-Pakete baut `tools/build-release.ps1` – lokal (`artifacts\release\dist`) und in `release.yml`
-(dasselbe Skript, dort mit `-Smoke`). Änderungen am Paketaufbau nur im Skript.
+Release-Pakete baut `tools/build-release.ps1` – nach `dist\` im Repo-Root (von Git ignoriert),
+lokal, im CI-Job `dist` (Artefakt `Win-ProfileKit-dist`) und in `release.yml` (dasselbe Skript, dort mit `-Smoke`). Änderungen am Paketaufbau nur im Skript.
 Texte der Oberfläche stehen in `src/ProfileKit.Core/Text/LocalizerUi.cs`; in XAML `{l:Loc Key=…}`.
 Ein Test prüft, dass jeder verwendete Schlüssel in beiden Sprachen existiert.
 
