@@ -1,0 +1,16 @@
+{
+  "id": "jrsoftware.innosetup",
+  "displayName": "Inno Setup",
+  "wingetId": "JRSoftware.InnoSetup",
+  "registry": [
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\Options" },
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\State" },
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\ScriptFileHistoryNew" },
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\ParametersHistory" },
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\RichEditFilesHistory" },
+    { "key": "HKCU\\Software\\Jordan Russell\\Inno Setup\\UpdatePanel" }
+  ],
+  "processes": [ "ISIDE", "Compil32" ],
+  "origin": "Catalog",
+  "notes": "Die IDE speichert alles unter HKCU\\Software\\Jordan Russell\\Inno Setup, je Abschnitt ein Unterschlüssel (Shared.ConfigIniFile.pas). Übernommen werden nur Options (Editor, Schrift, Design, Compiler-Optionen), State (Fensterlage), die Verlaufslisten (ScriptFileHistoryNew, ParametersHistory, RichEditFilesHistory) und UpdatePanel. Bewusst nicht: License (Lizenzschlüssel von Inno Setup 7, wird neu eingegeben) und SignTools (Befehlszeilen der Signierwerkzeuge, können Zertifikatskennwörter enthalten; Registry lässt sich nicht wertweise bereinigen). Keine Dateien in %APPDATA%/%LOCALAPPDATA%. Inno Setup 6 heißt die IDE Compil32, ab 7 ISIDE. Quelle: KI-Vorschlag (Ollama/qwen4), Abschnitte aus dem Quellcode jrsoftware/issrc (Projects/Src) geprüft."
+}

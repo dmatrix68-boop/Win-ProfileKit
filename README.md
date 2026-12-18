@@ -17,7 +17,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
 ## Features
 
 * **Rule catalog** (`rules/`): which files and registry keys belong to each program – currently
-  106 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
+  108 programs (including PowerToys, Windows Terminal, Total Commander, WinRAR with keyfile,
   Everything, XnView MP, VLC, HandBrake, Ditto, RustDesk, UniGetUI, Windhawk, Adobe Acrobat,
   calibre, Git, VS Code, foobar2000, Plex, Discord …) and Windows modules for mouse, mouse
   pointer and touch, colors, background, themes, lock screen, Start, taskbar, fonts, text input,

@@ -24,7 +24,7 @@ WireGuard.WireGuard                        # WireGuard: Tunnelkonfiguration mit 
 # rechner- oder hardwaregebunden
 Intel.IntelExtremeTuningUtility            # Intel XTU: Tuning-Profile (Spannung/Takt) sind hardwarespezifisch, Übertragung riskant
 LuculentSystems.BluetoothTweaker           # Bluetooth Tweaker: Einstellungen je Bluetooth-Gerät in HKLM plus rechnergebundene Lizenzdaten
-Microsoft.VisualStudio.*.BuildTools        # Visual Studio Build Tools: keine Benutzereinstellungen, Instanz-ID rechnerspezifisch
+Microsoft.VisualStudio.*BuildTools         # Visual Studio Build Tools: keine eigene Oberfläche; %APPDATA%\Microsoft\VisualStudio\18.0_xxxxxxxx und HKCU\Software\Microsoft\VisualStudio tragen die rechnerspezifische Instanz-ID bzw. Lizenzdaten
 Microsoft.VisualStudio.Community.Insiders  # Visual Studio Insiders: Ordner/Schlüssel enthalten die rechnerspezifische Instanz-ID (18.0_xxxxxxxx)
 Microsoft.WindowsAdminCenter               # Windows Admin Center: Server-Konfiguration mit Rechnername/Zertifikat
 Microsoft.WSL                              # WSL: Lxss registriert die Distributionen (Pfad zur VHDX), Kopieren würde WSL beschädigen
