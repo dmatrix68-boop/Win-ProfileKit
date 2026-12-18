@@ -53,6 +53,51 @@ public class OllamaVramTests
         finally { dir.Delete(recursive: true); }
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("http://localhost:11434", true)]
+    [InlineData("http://127.0.0.1:11434/", true)]
+    [InlineData("http://[::1]:11434", true)]
+    [InlineData("http://LOCALHOST:8080", true)]
+    [InlineData("http://192.168.1.20:11434", false)]
+    [InlineData("http://gpu-server:11434", false)]
+    [InlineData("kein url", false)]
+    public void Only_local_addresses_can_be_started(string? url, bool local) =>
+        Assert.Equal(local, OllamaControl.IsLocal(url));
+
+    [Fact]
+    public void Ollama_host_is_only_set_for_a_different_local_port()
+    {
+        Assert.Null(OllamaControl.ServeHostFor(null));
+        Assert.Null(OllamaControl.ServeHostFor("http://localhost:11434"));
+        Assert.Equal("127.0.0.1:11500", OllamaControl.ServeHostFor("http://localhost:11500"));
+        Assert.Null(OllamaControl.ServeHostFor("http://gpu-server:11500"));
+    }
+
+    [Fact]
+    public void Auto_start_is_off_by_default_and_saved()
+    {
+        Assert.False(new AiSettings().OllamaAutoStart);
+        var dir = Directory.CreateTempSubdirectory("pk-ai-");
+        try
+        {
+            var path = Path.Combine(dir.FullName, "ai.json");
+            File.WriteAllText(path, """{"provider":"ollama"}""");
+            Assert.False(AiSettings.Load(path).OllamaAutoStart);
+            (AiSettings.Load(path) with { OllamaAutoStart = true }).Save(path);
+            Assert.True(AiSettings.Load(path).OllamaAutoStart);
+        }
+        finally { dir.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task Unreachable_server_is_reported_as_not_reachable()
+    {
+        using var http = new HttpClient();
+        // Port 1 ist praktisch nie belegt – die Verbindung wird sofort abgewiesen
+        Assert.False(await OllamaControl.IsReachableAsync(http, "http://127.0.0.1:1", TimeSpan.FromSeconds(2), CancellationToken.None));
+    }
+
     private static VramReport Report(params GpuProcessMemory[] processes) =>
         new("RTX 4090", 24 * GiB, processes.Sum(p => p.DedicatedBytes), processes);
 

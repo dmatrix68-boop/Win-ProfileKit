@@ -74,6 +74,7 @@ try
             "key" => ai.Key(),
             "discover" => ai.Discover(),
             "unload" => ai.Unload(),
+            "start" => ai.Start(),
             "proposals" => ai.ProposalsList(),
             "accept" => ai.Accept(),
             "reject" => ai.Reject(),

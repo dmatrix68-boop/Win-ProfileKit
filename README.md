@@ -81,7 +81,7 @@ Requirements and roadmap: [SPEC.md](SPEC.md) (German)
   change, run right away and delete the backup jobs in Task Scheduler – new jobs come from "Create backup job …"
   on the *Capture* page with the modules ticked there; schedule, target folder, format and number of versions),
   **Settings**
-  (language, color theme – system default, light or dark, editor for rules – default Notepad++, AI tiers, Ollama timeout and unloading, OpenRouter key, Claude Desktop) and **About**.
+  (language, color theme – system default, light or dark, editor for rules – default Notepad++, AI tiers, Ollama timeout, unloading and autostart, OpenRouter key, Claude Desktop) and **About**.
 
 All actions run through `profilekit.exe`; its output appears in the log at the bottom (with
 "Copy"; drag the grip at its top edge to change its height, or use the full-view toggle to fill
@@ -263,6 +263,13 @@ system memory gets much slower. Win-ProfileKit only shows them and never ends a 
 unloads the model right away instead of keeping it for `OLLAMA_KEEP_ALIVE` (default 5 minutes); turn this
 off under *Settings* or with `profilekit ai config --ollama-unload off`, or for one run with
 `--keep-loaded`. `profilekit ai unload` (*Settings → Release video memory*) unloads all models at once.
+
+**Start Ollama on demand:** with *Settings → Start Ollama when ProfileKit starts* (or
+`profilekit ai config --ollama-autostart on`) the app starts the local Ollama server in the background
+(`ollama serve`, no window) if it does not answer – when the app starts and before `ai discover` with
+Ollama. If Ollama is already running, nothing happens. It only works for an address on this computer; a
+different port is passed on as `OLLAMA_HOST`. `profilekit ai start` (*Settings → Start Ollama*) does the
+same once. The server keeps running after Win-ProfileKit is closed.
 
 ## OEM script generator
 

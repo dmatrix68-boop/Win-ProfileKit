@@ -151,6 +151,18 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
                 },
             };
         }
+        if (args.Get("ollama-autostart") is { } oa)
+        {
+            s = s with
+            {
+                OllamaAutoStart = oa.ToLowerInvariant() switch
+                {
+                    "on" or "true" or "yes" or "1" => true,
+                    "off" or "false" or "no" or "0" => false,
+                    _ => throw new CliException("--ollama-autostart on | off"),
+                },
+            };
+        }
         if (args.Get("openrouter-model") is { } orm) s = s with { OpenRouterModel = orm };
         if (args.Get("max-steps") is { } ms && int.TryParse(ms, out var steps)) s = s with { MaxSteps = Math.Clamp(steps, 5, 100) };
         if (args.Has("accept-cloud")) s = s with { OpenRouterConsent = true };
@@ -279,6 +291,13 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
         var settings = AiSettings.Load(SettingsPath);
         var needsOllama = (args.Get("provider") ?? settings.Provider) is AiProviders.Auto or AiProviders.Ollama;
         var ollama = needsOllama ? AiEnvironment.ProbeOllamaAsync(Http, settings.OllamaUrl, CancellationToken.None).GetAwaiter().GetResult() : null;
+        if (needsOllama && ollama is null && settings.OllamaAutoStart && OllamaControl.IsLocal(settings.OllamaUrl))
+        {
+            var started = OllamaLauncher.EnsureRunningAsync(Http, settings.OllamaUrl, OllamaLauncher.DefaultWait, CancellationToken.None).GetAwaiter().GetResult();
+            Console.WriteLine(OllamaLauncher.Describe(started));
+            if (started.State is OllamaStartState.Started or OllamaStartState.AlreadyRunning)
+                ollama = AiEnvironment.ProbeOllamaAsync(Http, settings.OllamaUrl, CancellationToken.None).GetAwaiter().GetResult();
+        }
         var openRouterKey = CredentialStore.Read(CredentialStore.OpenRouterTarget);
         var choice = ProviderSelector.Choose(settings, Availability(settings, ollama, openRouterKey is { Length: > 0 }), args.Get("provider"), args.Get("model"));
 
@@ -316,6 +335,27 @@ internal sealed class AiCommands(CliArgs args, Func<RuleCatalog> loadCatalog)
     }
 
     /// <summary><c>profilekit ai unload</c>: alle Modelle aus Ollama entladen und den Grafikspeicher danach zeigen.</summary>
+    /// <summary><c>ai start</c>: lokalen Ollama-Server im Hintergrund starten, falls er nicht antwortet.</summary>
+    public int Start()
+    {
+        var settings = AiSettings.Load(SettingsPath);
+        var wait = OllamaLauncher.DefaultWait;
+        if (args.Get("wait") is { } w)
+        {
+            if (!int.TryParse(w, out var seconds) || seconds < 0) throw new CliException("--wait <Sekunden>");
+            wait = TimeSpan.FromSeconds(Math.Min(seconds, 600));
+        }
+        var result = OllamaLauncher.EnsureRunningAsync(Http, settings.OllamaUrl, wait, CancellationToken.None).GetAwaiter().GetResult();
+        var message = OllamaLauncher.Describe(result);
+        if (result.State is OllamaStartState.AlreadyRunning or OllamaStartState.Started)
+        {
+            Console.WriteLine(message);
+            return ExitCodes.Ok;
+        }
+        Console.Error.WriteLine(message);
+        return result.State == OllamaStartState.StillStarting ? ExitCodes.Partial : ExitCodes.Error;
+    }
+
     public int Unload()
     {
         var settings = AiSettings.Load(SettingsPath);

@@ -356,6 +356,13 @@ Der Agent kann keine Dateien schreiben, löschen oder Programme starten.
   (`ollamaUnloadAfterRun`, Standard an; `ai config --ollama-unload on|off`, je Lauf `--keep-loaded`,
   Oberfläche: Einstellungen). `ai unload` entlädt alle geladenen Modelle, `ai status` zeigt sie samt
   Grafikspeicher.
+* Ollama bei Bedarf starten (`ollamaAutoStart`, Standard aus; `ai config --ollama-autostart on|off`,
+  Oberfläche: Einstellungen): Antwortet der Server nicht, startet profilekit beim Start der Oberfläche
+  (im Hintergrund, ohne die Oberfläche aufzuhalten) und vor `ai discover` mit Ollama `ollama serve` ohne
+  Fenster und wartet bis zu 30 s auf `/api/version`. Nur für lokale Adressen (localhost, 127.x, ::1); ein
+  anderer Port geht als `OLLAMA_HOST` mit. Läuft schon ein Ollama-Prozess, wird nur gewartet. Gesucht wird
+  `ollama.exe` über PATH, `%LOCALAPPDATA%\Programs\Ollama` und `%ProgramFiles%\Ollama`. Der Server läuft
+  danach unabhängig weiter. `ai start [--wait <s>]` startet einmalig (Oberfläche: Einstellungen → Ollama starten).
 * Stapelmodus: `ai discover --from-oemproj <Datei> | --from-winget <Datei> | --installed` untersucht
   nacheinander alle Pakete ohne Regel und ohne offenen Vorschlag. Übersprungen werden außerdem
   Pakete aus `rules/no-settings.list` (Laufzeitumgebungen, Konto-Apps), Pakete aus `rules/rejected.list`

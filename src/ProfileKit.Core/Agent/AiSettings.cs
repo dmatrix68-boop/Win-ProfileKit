@@ -46,6 +46,12 @@ public sealed record AiSettings
     /// </summary>
     public bool OllamaUnloadAfterRun { get; init; } = true;
 
+    /// <summary>
+    /// Beim Start der Oberfläche (und vor 'ai discover' mit Ollama) den lokalen Ollama-Server im Hintergrund starten,
+    /// falls er nicht läuft. Standard aus.
+    /// </summary>
+    public bool OllamaAutoStart { get; init; }
+
     public string? OpenRouterModel { get; init; }
 
     /// <summary>Der Benutzer hat bestätigt, dass Pfade und Dateiinhalte an OpenRouter gehen dürfen.</summary>
