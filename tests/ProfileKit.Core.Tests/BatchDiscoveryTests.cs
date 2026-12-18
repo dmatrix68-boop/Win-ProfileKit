@@ -132,7 +132,9 @@ public class BatchDiscoveryTests
     {
         var list = PackageSources.ParseRejectList(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "rules", "rejected.list")));
         Assert.All(list, e => Assert.False(string.IsNullOrWhiteSpace(e.Reason), e.Pattern));
-        var packages = new[] { new SourcePackage("Snagit 2028", "TechSmith.Snagit.2028"), new SourcePackage("Python 3.14", "Python.Python.3.14") };
+        var packages = new[] { new SourcePackage("Snagit 2028", "TechSmith.Snagit.2028"), new SourcePackage("Python 3.14", "Python.Python.3.14"),
+                               new SourcePackage("Visual Studio Build Tools 2026", "Microsoft.VisualStudio.BuildTools"),
+                               new SourcePackage("Visual Studio Build Tools 2022", "Microsoft.VisualStudio.2022.BuildTools") };
         var plan = BatchPlanner.Plan(packages, Catalog, [], Skip, rejectedList: list);
         Assert.All(plan, i => Assert.Equal(BatchDecision.Rejected, i.Decision));
         // keine Katalogregel darf gleichzeitig als abgelehnt gelten
