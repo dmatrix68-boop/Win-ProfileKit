@@ -87,7 +87,7 @@ Anforderungen und Fahrplan: [SPEC.md](SPEC.md)
   ignorieren“ zurücknehmen; **Backup**: Backup-Jobs der Aufgabenplanung anzeigen, ändern, sofort ausführen
   und löschen – neue Jobs entstehen über „Backup-Job erstellen …“ auf der Seite *Erfassen* mit den dort
   angekreuzten Modulen; Zeitplan, Zielordner, Format und Anzahl der Versionen), **Einstellungen** (Sprache, Farbschema – Systemstandard, Hell oder Dunkel, Editor für Regeln – Standard Notepad++, KI-Stufen,
-  Ollama-Timeout und Entladen, OpenRouter-Key, Claude Desktop) und **Über**.
+  Ollama-Timeout, Entladen und Autostart, OpenRouter-Key, Claude Desktop) und **Über**.
 
 Alle Aktionen laufen über `profilekit.exe`; die Ausgabe erscheint im Protokoll unten (mit
 „Kopieren“; Höhe mit dem Griff am oberen Rand ziehbar, Vollbild-Schalter für das ganze Fenster),
@@ -271,6 +271,13 @@ Programme. Nach dem Lauf wird das Modell sofort entladen, statt es `OLLAMA_KEEP_
 5 Minuten) zu halten; abschalten unter *Einstellungen* oder mit `profilekit ai config --ollama-unload off`,
 für einen Lauf mit `--keep-loaded`. `profilekit ai unload` (*Einstellungen → Grafikspeicher freigeben*)
 entlädt alle Modelle auf einmal.
+
+**Ollama bei Bedarf starten:** Mit *Einstellungen → Ollama beim Start von ProfileKit starten* (oder
+`profilekit ai config --ollama-autostart on`) startet Win-ProfileKit den lokalen Ollama-Server im Hintergrund
+(`ollama serve`, ohne Fenster), wenn er nicht antwortet – beim Start der Oberfläche und vor `ai discover`
+mit Ollama. Läuft Ollama schon, passiert nichts. Das geht nur für eine Adresse auf diesem Rechner; einen
+anderen Port bekommt der Server als `OLLAMA_HOST`. `profilekit ai start` (*Einstellungen → Ollama starten*)
+macht dasselbe einmalig. Der Server läuft nach dem Schließen von Win-ProfileKit weiter.
 
 ## OEM-Skriptgenerator
 

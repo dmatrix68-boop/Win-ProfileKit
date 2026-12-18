@@ -89,8 +89,9 @@ internal static class HelpText
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           verfügbare Modelle (live)
           ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--ollama-unload on|off]
-                [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
+                [--ollama-autostart on|off] [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai unload                       alle Modelle aus Ollama entladen, Grafikspeicher freigeben
+          ai start [--wait <s>]           lokalen Ollama-Server im Hintergrund starten, falls er nicht läuft
           ai key set [--stdin] | ai key remove
                                           OpenRouter-Key in der Anmeldeinformationsverwaltung
           mcp                             MCP-Server (stdio) für Claude Desktop, Claude Code u. a.
@@ -188,8 +189,9 @@ internal static class HelpText
           ai models --provider ollama|openrouter [--filter <text>] [--all]
                                           available models (live)
           ai config [--provider …] [--ollama-url …] [--ollama-model …] [--ollama-timeout <s>] [--ollama-unload on|off]
-                [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
+                [--ollama-autostart on|off] [--openrouter-model …] [--max-steps n] [--accept-cloud | --revoke-cloud]
           ai unload                       unload all models from Ollama, release video memory
+          ai start [--wait <s>]           start the local Ollama server in the background if it is not running
           ai key set [--stdin] | ai key remove
                                           OpenRouter key in Windows Credential Manager
           mcp                             MCP server (stdio) for Claude Desktop, Claude Code and others

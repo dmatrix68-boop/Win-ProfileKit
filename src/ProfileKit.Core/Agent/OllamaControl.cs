@@ -56,6 +56,45 @@ public static class OllamaControl
         }
     }
 
+    /// <summary>
+    /// Ob die Adresse auf diesen Rechner zeigt (localhost, 127.x, ::1). Nur dann kann profilekit den Server selbst starten.
+    /// </summary>
+    public static bool IsLocal(string? url)
+    {
+        if (!Uri.TryCreate(Base(url), UriKind.Absolute, out var uri)) return false;
+        if (uri.IsLoopback) return true;
+        return uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Wert für <c>OLLAMA_HOST</c>, damit <c>ollama serve</c> dort lauscht, wo profilekit ihn sucht; null = Standard
+    /// (127.0.0.1:11434) genügt bzw. die Adresse ist nicht lokal.
+    /// </summary>
+    public static string? ServeHostFor(string? url)
+    {
+        if (!IsLocal(url) || !Uri.TryCreate(Base(url), UriKind.Absolute, out var uri)) return null;
+        return uri.Port == DefaultPort ? null : $"127.0.0.1:{uri.Port.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    public const int DefaultPort = 11434;
+
+    /// <summary>Kurzer Lebenstest über <c>/api/version</c>; false bei jedem Fehler.</summary>
+    public static async Task<bool> IsReachableAsync(HttpClient http, string? url, TimeSpan timeout, CancellationToken ct)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(timeout);
+            using var response = await http.GetAsync(Base(url) + "/api/version", cts.Token).ConfigureAwait(false);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or InvalidOperationException)
+        {
+            if (ct.IsCancellationRequested) throw;
+            return false;
+        }
+    }
+
     /// <summary>Entlädt alle geladenen Modelle; liefert ihre Namen.</summary>
     public static async Task<IReadOnlyList<string>> UnloadAllAsync(HttpClient http, string? url, CancellationToken ct)
     {
