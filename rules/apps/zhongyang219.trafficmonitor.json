@@ -1,0 +1,15 @@
+{
+  "id": "zhongyang219.trafficmonitor",
+  "displayName": "TrafficMonitor",
+  "wingetId": "zhongyang219.TrafficMonitor.Full",
+  "files": [
+    { "path": "%APPDATA%\\TrafficMonitor\\config.ini" },
+    { "path": "%APPDATA%\\TrafficMonitor\\global_cfg.ini" },
+    { "path": "%APPDATA%\\TrafficMonitor\\plugins" },
+    { "path": "%APPDATA%\\TrafficMonitor\\skins" }
+  ],
+  "excludes": [ "*.dll", "*.log", "*.tmp" ],
+  "processes": [ "TrafficMonitor" ],
+  "origin": "Catalog",
+  "notes": "Einstellungen in %APPDATA%\\TrafficMonitor\\config.ini (Anzeige, Taskleistenfenster, Farben, Warnungen), Plugin-Einstellungen als INI in plugins, eigene Skins in skins. Bewusst eine Positivliste: Das portable Programm kann selbst in diesem Ordner liegen (EXE, DLLs, language). Nicht übernommen: history_traffic.dat (Verbrauchsverlauf), error.log, Plugin-DLLs. skins und global_cfg.ini (portable_mode) gehören zum Programmordner und wirken nur, wenn das Programm in %APPDATA%\\TrafficMonitor liegt; im portablen Modus liegt config.ini neben der EXE und wird nicht erfasst. Netzwerkadapter (connection_name) und Fensterposition sind rechnerabhängig und müssen auf einem anderen PC eventuell neu gewählt werden. Ist das Programm nur entpackt, kennen es weder winget noch Apps & Features. Quelle: auf einem echten System gelesen (Version 1.86)."
+}

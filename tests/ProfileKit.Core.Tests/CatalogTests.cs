@@ -10,6 +10,9 @@ public class CatalogTests
 {
     private static readonly string RulesDir = Path.Combine(AppContext.BaseDirectory, "rules");
 
+    /// <summary>Programme ohne winget-Paket: werden nur über den Namen in „Apps &amp; Features“ erkannt.</summary>
+    private static readonly string[] WithoutWingetPackage = ["rightclicktools"];
+
     [Fact]
     public void Shipped_catalog_is_valid()
     {
@@ -19,7 +22,7 @@ public class CatalogTests
         foreach (var rule in catalog.Rules)
         {
             Assert.False(string.IsNullOrWhiteSpace(rule.Notes), $"{rule.Id}: notes fehlt");
-            Assert.True(rule.IsWindowsModule || rule.WingetId is not null, $"{rule.Id}: winget-ID fehlt");
+            Assert.True(rule.IsWindowsModule || rule.WingetId is not null || WithoutWingetPackage.Contains(rule.Id), $"{rule.Id}: winget-ID fehlt");
             Assert.True(rule.Files.Count + rule.Registry.Count > 0, $"{rule.Id}: leer");
         }
     }
@@ -58,6 +61,23 @@ public class CatalogTests
         string[] forbidden = [".env", "secure-keys", "auth-token.bin", "transcriptions.db", "connectors", ".openwhispr"];
         Assert.DoesNotContain(rule.Files, f => forbidden.Any(x => f.Path.EndsWith(x, StringComparison.OrdinalIgnoreCase)));
         Assert.DoesNotContain(rule.Files, f => f.Path.EndsWith(@"\open-whispr", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void RStudio_captures_no_license_or_run_state()
+    {
+        var rule = RuleCatalog.Load(RulesDir).Find("r-tools.r-studio")!;
+        var root = Assert.Single(rule.Registry, r => r.Key.EndsWith(@"\00000000", StringComparison.Ordinal));
+        Assert.NotEmpty(root.Values);   // leer hieße: alle Werte, auch L2 und RunGuard*
+        Assert.DoesNotContain(root.Values, v => v == "L2" || v.StartsWith("RunGuard", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void ProcessLasso_removes_config_password_hash()
+    {
+        var rule = RuleCatalog.Load(RulesDir).Find("bitsum.processlasso")!;
+        Assert.Contains(rule.Redact, r => r.File == "prolasso.ini" && r.Ini.Contains("Administration.ConfigPasswordMD5"));
+        Assert.DoesNotContain(rule.Registry, r => r.Key.StartsWith("HKLM", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

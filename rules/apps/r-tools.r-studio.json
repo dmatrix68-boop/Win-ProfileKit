@@ -1,0 +1,16 @@
+{
+  "id": "r-tools.r-studio",
+  "displayName": "R-Studio",
+  "wingetId": "R-Tools.R-Studio",
+  "registry": [
+    {
+      "key": "HKCU\\Software\\R-TT\\R-Studio\\00000000",
+      "values": [ "selected_lang_id", "FiltersOrder", "main_bad_sec_pattern" ],
+      "recurse": false
+    },
+    { "key": "HKCU\\Software\\R-TT\\R-Studio\\00000000\\GUI" }
+  ],
+  "processes": [ "RStudio", "RStudio32", "RStudio64" ],
+  "origin": "Catalog",
+  "notes": "Datenrettung von R-Tools Technology. Übernommen werden aus HKCU\\Software\\R-TT\\R-Studio\\00000000 nur Sprache (selected_lang_id), Filterreihenfolge (FiltersOrder) und das Füllmuster für defekte Sektoren (main_bad_sec_pattern) sowie der Unterschlüssel GUI. Nicht übernommen: L2 und RunGuard* (Bedeutung unklar, vermutlich Lizenz- bzw. Startzustand), Produktname, Plattform und Installersprache sowie HKLM (Installationspfad). %APPDATA%\\R-TT\\R-Studio war auf dem geprüften System leer und ist deshalb nicht enthalten. Quelle: KI-Vorschlag (Ollama/qwen4), Registry auf einem echten System nachgeprüft (Version 9.5)."
+}
