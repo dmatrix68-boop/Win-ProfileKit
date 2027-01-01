@@ -1,0 +1,19 @@
+{
+  "id": "bitsum.processlasso",
+  "displayName": "Process Lasso",
+  "wingetId": "BitSum.ProcessLasso",
+  "files": [
+    { "path": "%PROGRAMDATA%\\ProcessLasso\\config\\prolasso.ini" }
+  ],
+  "registry": [
+    {
+      "key": "HKCU\\Software\\ProcessLasso",
+      "values": [ "Language", "ShowProcessIcons", "nosortpowerprofiles", "HideGraph", "GUIColorScheme", "TreeViewMode", "UpperTabView", "gridlines" ],
+      "recurse": false
+    }
+  ],
+  "redact": [ { "file": "prolasso.ini", "ini": [ "Administration.ConfigPasswordMD5" ] } ],
+  "processes": [ "ProcessLasso", "ProcessGovernor", "bitsumsessionagent" ],
+  "origin": "Catalog",
+  "notes": "Alle Regeln und Optionen (ProBalance, Prioritäten, Affinitäten, Effizienzmodus, Energiesparpläne, Protokollierung) liegen maschinenweit in %PROGRAMDATA%\\ProcessLasso\\config\\prolasso.ini und gelten für alle Benutzer; Schreiben braucht Adminrechte. Der Dienst ProcessGovernor läuft mit und sollte vor dem Anwenden beendet sein. Je Benutzer werden aus HKCU\\Software\\ProcessLasso nur Ansichtsoptionen übernommen. Nicht übernommen: HKLM\\SOFTWARE\\ProcessLasso (Lizenz- und Hardwarewerte), SystemState* und ValidCPU, Fenster- und Spaltenlayout, Logs und Speicherabbilder. Der Hash des Konfigurationskennworts (ConfigPasswordMD5) wird beim Erfassen entfernt. Regeln mit CPU-Affinitäten passen nur zu Rechnern mit gleicher Kernzahl, Regeln mit vollem Programmpfad nur bei gleichem Installationsort. Quelle: auf einem echten System gelesen (Version 19.3)."
+}

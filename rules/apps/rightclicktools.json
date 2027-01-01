@@ -1,0 +1,12 @@
+{
+  "id": "rightclicktools",
+  "displayName": "RightClickTools",
+  "files": [
+    { "path": "%LOCALAPPDATA%\\RightClickTools\\RightClickTools.ini" },
+    { "path": "%LOCALAPPDATA%\\RightClickTools\\Launcher.ini" },
+    { "path": "%LOCALAPPDATA%\\RightClickTools\\MoreTools.ini" }
+  ],
+  "processes": [ "RightClickTools" ],
+  "origin": "Catalog",
+  "notes": "Kein winget-Paket vorhanden, das Programm wird über den Namen in Apps & Features erkannt und muss selbst installiert werden. Einstellungen in %LOCALAPPDATA%\\RightClickTools: RightClickTools.ini (Sprache, Ausführungsart je Werkzeug, Schutzliste), Launcher.ini und MoreTools.ini (Menüeinträge, auch eigene). Eigene Einträge können absolute Programmpfade enthalten, diese Programme müssen auf dem Ziel vorhanden sein. Nicht übernommen: die *.ini.bak-Kopien und HKCU\\Software\\RightClickTools (nur der zuletzt benutzte Ordner). Quelle: auf einem echten System gelesen (Version 2.0.7)."
+}
